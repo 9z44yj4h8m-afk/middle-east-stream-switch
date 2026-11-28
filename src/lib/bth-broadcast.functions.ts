@@ -2,7 +2,17 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  BTH_LABELS_SETTING_KEY,
+  normalizeBthButtonLabels,
+  type BthButtonLabels,
+} from "./bth-labels";
 import { parseBthStream, type BthPublicBroadcast } from "./bth-stream";
+
+const saveLabelsInput = z.object({
+  labels: z.record(z.string(), z.string().max(80)).optional(),
+  reset: z.boolean().optional(),
+});
 
 const saveBroadcastInput = z.discriminatedUnion("action", [
   z.object({
@@ -76,4 +86,28 @@ export const saveBthPublicBroadcast = createServerFn({ method: "POST" })
     if (error) throw new Error("تعذر حفظ حالة البث حالياً؛ حاول مرة أخرى.");
 
     return { ok: true as const, state };
+  });
+
+export const saveBthButtonLabels = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => saveLabelsInput.parse(input))
+  .handler(async ({ data, context }): Promise<{ ok: true; labels: BthButtonLabels }> => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !admin) throw new Error("تعديل مسميات الأزرار متاح للمالك فقط.");
+
+    const labels = normalizeBthButtonLabels(data.reset ? null : data.labels);
+    const now = new Date().toISOString();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("site_settings").upsert({
+      key: BTH_LABELS_SETTING_KEY,
+      value: labels as never,
+      updated_at: now,
+    });
+    if (error) throw new Error("تعذر حفظ مسميات الأزرار حالياً؛ حاول مرة أخرى.");
+
+    return { ok: true as const, labels };
   });

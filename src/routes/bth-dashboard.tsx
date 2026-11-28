@@ -3,9 +3,17 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
+import { BthAiChat } from "@/components/bth-ai-chat";
+import { BthLabelsEditor } from "@/components/bth-labels-editor";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
+import {
+  BTH_LABELS_SETTING_KEY,
+  DEFAULT_BTH_BUTTON_LABELS,
+  normalizeBthButtonLabels,
+  type BthButtonLabels,
+} from "@/lib/bth-labels";
 import { getBthSession, setBthPublicState, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
 import { formatBthViewerCount, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthPresence } from "@/lib/bth-webrtc";
@@ -46,6 +54,7 @@ function BthDashboardPage() {
   const stopBroadcast = useServerFn(saveBthPublicBroadcast);
   const [checked, setChecked] = useState<{ userId: string; admin: boolean } | null>(null);
   const [publicState, setPublicState] = useState<BthPublicBroadcast | null>(null);
+  const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
   const [presenceViewers, setPresenceViewers] = useState(0);
   const [hostOnline, setHostOnline] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -67,10 +76,16 @@ function BthDashboardPage() {
 
   const loadState = useCallback(async () => {
     setLoading(true);
-    const { data, error: readError } = await supabase.from("site_settings").select("value").eq("key", "bth_public_stream").maybeSingle();
+    const { data, error: readError } = await supabase
+      .from("site_settings")
+      .select("key, value")
+      .in("key", ["bth_public_stream", BTH_LABELS_SETTING_KEY]);
     if (readError) setError("تعذر تحديث حالة البث حالياً.");
     else {
-      setPublicState(normalizeBthPublicBroadcast(data?.value));
+      const streamRow = data?.find((row) => row.key === "bth_public_stream");
+      const labelsRow = data?.find((row) => row.key === BTH_LABELS_SETTING_KEY);
+      setPublicState(normalizeBthPublicBroadcast(streamRow?.value));
+      setButtonLabels(normalizeBthButtonLabels(labelsRow?.value));
       setError("");
     }
     setLoading(false);
@@ -179,6 +194,10 @@ function BthDashboardPage() {
         </section>
 
         {error && <p className="bth-form-error" role="alert">{error}</p>}
+
+        <BthAiChat userId={user.id} />
+        <BthLabelsEditor labels={buttonLabels} onSaved={setButtonLabels} />
+
         <p className="bth-dashboard-note">عدد المشاهدين يُحسب من المتصلين الفعليين بصفحة البث فقط، ولا يتضمن المالك أو الزيارات السابقة.</p>
       </main>
     </div>

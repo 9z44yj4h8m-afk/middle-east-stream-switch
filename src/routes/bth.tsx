@@ -34,6 +34,12 @@ import {
 } from "@/lib/bth-stream";
 import { checkBthOwner, saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
 import {
+  BTH_LABELS_SETTING_KEY,
+  DEFAULT_BTH_BUTTON_LABELS,
+  normalizeBthButtonLabels,
+  type BthButtonLabels,
+} from "@/lib/bth-labels";
+import {
   getBthLiveViewerCount,
   getBthSession,
   setBthAudienceLive,
@@ -105,6 +111,7 @@ function BroadcastPage() {
   const [pendingPublish, setPendingPublish] = useState(false);
   const [shareUrl, setShareUrl] = useState("https://almoghani.net/bth");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
 
   const activeChip = BTH_PROVIDERS.find((p) => p.id === selectedProvider) ?? BTH_PROVIDERS[0];
   const statusChip = STATUS_COPY[playbackState];
@@ -113,6 +120,11 @@ function BroadcastPage() {
     viewerRef.current?.stop();
     viewerRef.current = null;
     setRemoteMedia(null);
+  }, []);
+
+  const loadButtonLabels = useCallback(async () => {
+    const { data } = await supabase.from("site_settings").select("value").eq("key", BTH_LABELS_SETTING_KEY).maybeSingle();
+    setButtonLabels(normalizeBthButtonLabels(data?.value));
   }, []);
 
   const loadPublicBroadcast = useCallback(async () => {
@@ -166,10 +178,12 @@ function BroadcastPage() {
     setShareUrl(getBthShareUrl(window.location.origin, window.location.hostname));
     setBthPageMounted(true);
     void loadPublicBroadcast();
+    void loadButtonLabels();
     const ch = supabase
       .channel(BTH_NOTIFY_CHANNEL, { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "public-refresh" }, () => {
         void loadPublicBroadcast();
+        void loadButtonLabels();
       })
       .subscribe();
     return () => {
@@ -177,7 +191,7 @@ function BroadcastPage() {
       stopViewer();
       setBthPageMounted(false);
     };
-  }, [loadPublicBroadcast, stopViewer]);
+  }, [loadButtonLabels, loadPublicBroadcast, stopViewer]);
 
   const copyText = async (text: string) => {
     try {
@@ -520,15 +534,15 @@ function BroadcastPage() {
           <nav className="bth-shortcuts" aria-label="اختصارات البث">
             <Link to="/" className="bth-shortcut-btn bth-shortcut-silver">
               <MonitorPlay className="h-3.5 w-3.5" />
-              <span>معاينة الموقع</span>
+              <span>{buttonLabels.previewSite}</span>
             </Link>
             <Link to="/bth-dashboard" className="bth-shortcut-btn bth-shortcut-silver">
               <LayoutDashboard className="h-3.5 w-3.5" />
-              <span>لوحة البث</span>
+              <span>{buttonLabels.broadcastPanel}</span>
             </Link>
             <Link to="/bth-dashboard" className="bth-shortcut-btn bth-shortcut-gold">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>لوحة التحكم</span>
+              <span>{buttonLabels.controlPanel}</span>
             </Link>
           </nav>
         </div>
@@ -563,7 +577,7 @@ function BroadcastPage() {
               onClick={() => setBthCaptureSource("screen")}
             >
               <MonitorUp className="h-3.5 w-3.5" />
-              <span>الشاشة</span>
+              <span>{buttonLabels.screenSource}</span>
             </button>
             <button
               type="button"
@@ -574,7 +588,7 @@ function BroadcastPage() {
               onClick={() => setBthCaptureSource("camera")}
             >
               <Camera className="h-3.5 w-3.5" />
-              <span>الكاميرا</span>
+              <span>{buttonLabels.cameraSource}</span>
             </button>
             <button
               type="button"
@@ -597,7 +611,7 @@ function BroadcastPage() {
               onClick={() => void handleStartPreview()}
             >
               <MonitorPlay className="h-4 w-4" />
-              <span>{busyAction === "capture" ? "جارٍ التجهيز..." : "بداية البث"}</span>
+              <span>{busyAction === "capture" ? "جارٍ التجهيز..." : buttonLabels.startBroadcast}</span>
             </button>
 
             {audienceLive ? (
@@ -608,7 +622,7 @@ function BroadcastPage() {
                 onClick={() => void handleStopAudience()}
               >
                 <Square className="h-4 w-4 fill-current" />
-                <span>إنهاء بث الجمهور</span>
+                <span>{buttonLabels.stopAudience}</span>
               </button>
             ) : (
               <button
@@ -618,7 +632,7 @@ function BroadcastPage() {
                 onClick={() => void handleStartAudience()}
               >
                 <Radio className="h-4 w-4" />
-                <span>{busyAction === "publish" ? "جارٍ البدء..." : "بدء البث للجمهور"}</span>
+                <span>{busyAction === "publish" ? "جارٍ البدء..." : buttonLabels.startAudience}</span>
               </button>
             )}
 
@@ -628,7 +642,7 @@ function BroadcastPage() {
               onClick={() => playerRef.current?.toggleMinimize()}
             >
               {minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
-              <span>{minimized ? "تكبير الشاشة" : "تصغير الشاشة"}</span>
+              <span>{minimized ? buttonLabels.maximizeScreen : buttonLabels.minimizeScreen}</span>
             </button>
           </div>
 
@@ -653,11 +667,11 @@ function BroadcastPage() {
                 onClick={() => void handleCopyShareLink()}
               >
                 {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copiedLink ? "تم النسخ" : "نسخ الرابط"}</span>
+                <span>{copiedLink ? "تم النسخ" : buttonLabels.copyLink}</span>
               </button>
               <button type="button" className="bth-share-btn" onClick={() => void handleShareLink()}>
                 <Share2 className="h-4 w-4" />
-                <span>مشاركة</span>
+                <span>{buttonLabels.shareLink}</span>
               </button>
             </div>
           </div>
@@ -730,7 +744,7 @@ function BroadcastPage() {
               title="إعادة تشغيل البث"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>تحديث</span>
+              <span>{buttonLabels.refreshStream}</span>
             </button>
           </div>
         </section>
@@ -804,7 +818,7 @@ function BroadcastPage() {
 
             <button type="submit" className="bth-gold-btn bth-play-submit">
               <Play className="h-4 w-4 fill-current" />
-              <span>تشغيل</span>
+              <span>{buttonLabels.playStream}</span>
             </button>
           </div>
 
