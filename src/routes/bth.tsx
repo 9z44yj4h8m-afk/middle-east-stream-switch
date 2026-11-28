@@ -21,6 +21,7 @@ import {
   Maximize2,
   Mic,
   MicOff,
+  MessageCircle,
   Minimize2,
   MonitorPlay,
   MonitorUp,
@@ -34,6 +35,7 @@ import {
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
 import { useMember } from "@/components/member-provider";
+import { Button } from "@/components/ui/button";
 import {
   BTH_PROVIDERS,
   formatBthViewerCount,
@@ -519,7 +521,7 @@ function BroadcastPage() {
         ? publicState.label
         : stream
           ? `بث ${stream.label}`
-          : "شاشتي — البث الشخصي";
+          : null;
 
   const broadcastSubtitle = audienceLive
     ? `البث مستمر حتى عند التنقل داخل الموقع · ${formatBthViewerCount(viewerCount)}`
@@ -755,7 +757,13 @@ function BroadcastPage() {
 
         <section className="bth-info-bar" aria-label="حالة البث الحالي">
           <div className="bth-info-copy">
-            <h1>{broadcastHeading}</h1>
+            <Button asChild className="bth-shortcut-btn bth-shortcut-gold whitespace-normal h-auto text-center">
+              <Link to="/ai">
+                <MessageCircle className="h-4 w-4" />
+                <span>دردش مع الذكاء الاصطناعي</span>
+              </Link>
+            </Button>
+            {broadcastHeading && <h1>{broadcastHeading}</h1>}
             <p>{broadcastSubtitle}</p>
           </div>
           <div className="bth-info-actions">
