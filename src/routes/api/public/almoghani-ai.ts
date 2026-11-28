@@ -10,6 +10,7 @@ import { z } from "zod";
 
 import { requireApiUser } from "@/lib/auth-request.server";
 import { channels } from "@/lib/channels";
+import { AiAttachmentsSchema, attachmentInput } from "@/lib/ai-attachments";
 
 const CATALOG = channels
   .map((c) => `- ${c.name} | ${c.category} | /live?channel=${c.id}`)
@@ -32,6 +33,7 @@ ${CATALOG}
 في الأسئلة العامة (أفكار، كتابة، تصميم، تقنية، معلومات) أجب مباشرة وباحترافية.`;
 
 const RequestSchema = z.object({
+  attachments: AiAttachmentsSchema.optional().default([]),
   messages: z
     .array(
       z.object({
@@ -63,14 +65,29 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
         if (!auth.ok) return auth.response;
         let raw: unknown;
         try {
-          raw = await request.json();
+          const reader = request.body?.getReader();
+          if (!reader) return Response.json({ error: "طلب غير صالح." }, { status: 400 });
+          const decoder = new TextDecoder();
+          let text = "";
+          let bytes = 0;
+          while (true) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            bytes += chunk.value.byteLength;
+            if (bytes > 12 * 1024 * 1024) {
+              await reader.cancel();
+              return Response.json({ error: "حجم المرفقات كبير جدًا." }, { status: 413 });
+            }
+            text += decoder.decode(chunk.value, { stream: true });
+          }
+          raw = JSON.parse(text + decoder.decode());
         } catch {
           return Response.json({ error: "طلب غير صالح." }, { status: 400 });
         }
 
         const parsed = RequestSchema.safeParse(raw);
         if (!parsed.success) {
-          return Response.json({ error: "تأكد من كتابة رسالتك بشكل صحيح." }, { status: 400 });
+          return Response.json({ error: "تأكد من رسالتك والمرفقات: صور JPG وPNG وWebP، أو PDF وملفات نصية، حتى 3 ملفات." }, { status: 400 });
         }
 
         const turns = parsed.data.messages;
@@ -81,7 +98,10 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
             {
               model: "openai/gpt-6-astra",
               instructions: INSTRUCTIONS,
-              input: turns.map((m) => ({ role: "user" as const, content: m.content })),
+              input: turns.map((m, index) => ({ role: "user" as const, content: [
+                { type: "input_text" as const, text: m.content },
+                ...(index === turns.length - 1 ? parsed.data.attachments.map(attachmentInput) : []),
+              ] })),
               reasoning: { effort: "low" },
             },
             { signal: request.signal },

@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- AI chat attachments share browser-safe validation and picker; send bounded inline images/PDF/text only to the authenticated AI endpoint, never persist attachment bytes in history, to protect privacy and storage.
 - Render /bth as a standalone mobile-first broadcast studio with a persistent client session store and floating return dock so navigation never drops live broadcasts, admin-gated public broadcasts and customizable button labels persisted in site_settings, Realtime Presence viewer count, shareable link copy/share, screen minimize/PiP, and YouTube/Kick/Twitch/X/HLS playback with no fake live state; /bth also carries the AI Elements chat (lazy-loaded, signed-in members reply, guests see a sign-in hint) backed by /api/public/almoghani-ai; /bth-dashboard is the owner-only monitor sharing the same saved state and Presence, with the button-label editor and that same chat.
 - Keep /manage-channels as the imported dashboard shell backed by this site's existing owner login, channel panel and section editor; never copy the source project's backend or private records, so all saves update this site's shared catalogs under admin RLS.
 - Keep /iptv as a public standalone installable viewing app using public channel/movie/series catalogs and the shared LivePlayer; namespace favorites by content kind and bare /vip renders the same public IptvApp with no site/member gate, while /vip?kind=… private library deep links keep the member gate.

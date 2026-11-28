@@ -9,6 +9,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { parseAiLibrary, type AiConversation } from "@/lib/ai-workspace";
 import { AiMessageBody } from "@/components/ai-message-body";
+import { AiAttachmentPicker, AiAttachmentPreview } from "@/components/ai-attachment-picker";
+import type { AiAttachment } from "@/lib/ai-attachments";
 import { Button } from "@/components/ui/button";
 import {
   contrastOnHex,
@@ -17,7 +19,7 @@ import {
   useAiPageConfig,
 } from "@/lib/ai-page-config";
 
-type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
+type ChatMessage = { id: string; role: "user" | "assistant"; content: string; attachments?: AiAttachment[] };
 
 const STORAGE_KEY = "almoghani_ai_chat_v1";
 
@@ -59,6 +61,8 @@ export function AlmoghaniAiPage() {
   const [hydrated, setHydrated] = useState(false);
   const [hydratedKey, setHydratedKey] = useState("");
   const [input, setInput] = useState("");
+  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
+  const [readingAttachments, setReadingAttachments] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -69,6 +73,7 @@ export function AlmoghaniAiPage() {
   useEffect(() => {
     if (!ready) return;
     stopReply();
+    setAttachments([]);
     setMessages(loadSaved(storageKey));
     try {
       setConversations(parseAiLibrary(JSON.parse(localStorage.getItem(`${storageKey}:library`) ?? "[]")));
@@ -80,7 +85,7 @@ export function AlmoghaniAiPage() {
 
   useEffect(() => {
     if (!hydrated || hydratedKey !== storageKey || streaming || !chatId) return;
-    const completed = messages.filter((m) => m.content.trim().length > 0).slice(-30);
+    const completed = messages.filter((m) => m.content.trim().length > 0).slice(-30).map(({ id, role, content }) => ({ id, role, content }));
     try {
       localStorage.setItem(storageKey, JSON.stringify(completed));
       localStorage.setItem(`${storageKey}:id`, chatId);
@@ -121,6 +126,7 @@ export function AlmoghaniAiPage() {
 
   function startNewChat() {
     stopReply();
+    setAttachments([]);
     setMessages([]);
     setError("");
     setInput("");
@@ -129,7 +135,7 @@ export function AlmoghaniAiPage() {
     try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
   }
 
-  function selectChat(chat: AiConversation) { stopReply(); setChatId(chat.id); setMessages(chat.messages); setError(""); setInput(""); }
+  function selectChat(chat: AiConversation) { stopReply(); setAttachments([]); setChatId(chat.id); setMessages(chat.messages); setError(""); setInput(""); }
   function deleteChat(id: string) {
     setConversations((prev) => { const next = prev.filter((chat) => chat.id !== id); try { localStorage.setItem(`${storageKey}:library`, JSON.stringify(next)); } catch { /* storage unavailable */ } return next; });
     if (chatId === id) startNewChat();
@@ -147,8 +153,8 @@ export function AlmoghaniAiPage() {
   }
 
   async function sendMessage(rawText: string) {
-    const text = rawText.trim();
-    if (!text || streaming) return;
+    const text = rawText.trim() || (attachments.length ? "اقرأ المرفقات وساعدني بشأنها." : "");
+    if (!text || streaming || readingAttachments) return;
     if (!user) {
       setError("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
       return;
@@ -157,7 +163,9 @@ export function AlmoghaniAiPage() {
     setInput("");
     if (textareaRef.current) textareaRef.current.style.height = "auto";
 
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text };
+    const sentAttachments = attachments;
+    setAttachments([]);
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text, attachments: sentAttachments };
     const assistantId = `a-${Date.now() + 1}`;
     const history = [...messages.filter((m) => m.content.trim().length > 0).slice(-28), userMsg];
 
@@ -175,7 +183,7 @@ export function AlmoghaniAiPage() {
       const res = await fetch("/api/public/almoghani-ai", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: userTurns }),
+        body: JSON.stringify({ messages: userTurns, attachments: sentAttachments }),
         signal: controller.signal,
       });
 
@@ -216,6 +224,8 @@ export function AlmoghaniAiPage() {
     } catch (err) {
       if ((err as Error)?.name !== "AbortError") {
         setError((err as Error)?.message || "تعذّر الحصول على رد، حاول مرة أخرى.");
+        setAttachments(sentAttachments);
+        setInput(rawText);
         setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.content.trim())));
       }
     } finally {
@@ -329,7 +339,7 @@ export function AlmoghaniAiPage() {
                 )}
                 <div className="almoghani-ai-bubble">
                   {m.role === "user" ? (
-                    <p>{m.content}</p>
+                    <><AiAttachmentPreview attachments={m.attachments ?? []} /><p>{m.content}</p></>
                   ) : m.content ? (
                     <AiMessageBody content={m.content} />
                   ) : (
@@ -352,7 +362,9 @@ export function AlmoghaniAiPage() {
       )}
 
       <form className="almoghani-ai-composer" onSubmit={handleSubmit}>
+        <AiAttachmentPreview attachments={attachments} {...(!streaming && !readingAttachments ? { onRemove: (index: number) => setAttachments((files) => files.filter((_, i) => i !== index)) } : {})} />
         <div className="almoghani-ai-input-wrap">
+          <AiAttachmentPicker attachments={attachments} onChange={setAttachments} onError={setError} disabled={streaming} onBusyChange={setReadingAttachments} />
           <textarea
             ref={textareaRef}
             rows={1}
@@ -371,7 +383,7 @@ export function AlmoghaniAiPage() {
               <Square />
             </Button>
           ) : (
-            <Button type="submit" variant="broadcast" size="icon" className="almoghani-ai-send" disabled={!input.trim()} aria-label="إرسال السؤال">
+            <Button type="submit" variant="broadcast" size="icon" className="almoghani-ai-send" disabled={readingAttachments || (!input.trim() && !attachments.length)} aria-label="إرسال السؤال">
               <ArrowUp />
             </Button>
           )}

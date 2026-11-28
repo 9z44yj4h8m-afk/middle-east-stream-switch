@@ -24,8 +24,10 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { supabase } from "@/integrations/supabase/client";
+import { AiAttachmentPicker, AiAttachmentPreview } from "@/components/ai-attachment-picker";
+import type { AiAttachment } from "@/lib/ai-attachments";
 
-type ChatItem = { id: string; role: "user" | "assistant"; content: string };
+type ChatItem = { id: string; role: "user" | "assistant"; content: string; attachments?: AiAttachment[] };
 
 const STORAGE_PREFIX = "bth_dashboard_ai_chat_v1";
 
@@ -61,12 +63,15 @@ export function BthAiChat({
   const [messages, setMessages] = useState<ChatItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [input, setInput] = useState("");
+  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
+  const [readingAttachments, setReadingAttachments] = useState(false);
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    setAttachments([]);
     setMessages(loadHistory(storageKey));
     setHydrated(true);
   }, [storageKey]);
@@ -74,7 +79,7 @@ export function BthAiChat({
   useEffect(() => {
     if (!hydrated || status === "submitted" || status === "streaming") return;
     try {
-      const completed = messages.filter((m) => m.content.trim().length > 0).slice(-24);
+      const completed = messages.filter((m) => m.content.trim().length > 0).slice(-24).map(({ id, role, content }) => ({ id, role, content }));
       localStorage.setItem(storageKey, JSON.stringify(completed));
     } catch {
       /* storage unavailable */
@@ -91,6 +96,7 @@ export function BthAiChat({
 
   function resetChat() {
     stopReply();
+    setAttachments([]);
     setMessages([]);
     setInput("");
     setError("");
@@ -112,12 +118,14 @@ export function BthAiChat({
   }
 
   async function handlePromptSubmit(message: PromptInputMessage) {
-    const text = message.text.trim();
-    if (!text || status === "submitted" || status === "streaming") return;
+    const text = message.text.trim() || (attachments.length ? "اقرأ المرفقات وساعدني بشأنها." : "");
+    if (!text || readingAttachments || status === "submitted" || status === "streaming") return;
 
     setError("");
     setInput("");
-    const userMsg: ChatItem = { id: `u-${Date.now()}`, role: "user", content: text };
+    const sentAttachments = attachments;
+    setAttachments([]);
+    const userMsg: ChatItem = { id: `u-${Date.now()}`, role: "user", content: text, attachments: sentAttachments };
     const assistantId = `a-${Date.now() + 1}`;
     const nextHistory = [
       ...messages.filter((m) => m.content.trim().length > 0).slice(-22),
@@ -141,7 +149,7 @@ export function BthAiChat({
       const response = await fetch("/api/public/almoghani-ai", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: userTurns }),
+        body: JSON.stringify({ messages: userTurns, attachments: sentAttachments }),
         signal: controller.signal,
       });
 
@@ -191,6 +199,8 @@ export function BthAiChat({
         setStatus("ready");
       } else {
         setError(err instanceof Error ? err.message : "تعذّر الحصول على رد، حاول مرة أخرى.");
+        setAttachments(sentAttachments);
+        setInput(message.text);
         setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.content.trim())));
         setStatus("error");
       }
@@ -248,7 +258,7 @@ export function BthAiChat({
                           {msg.content}
                         </MessageResponse>
                       ) : (
-                        <p className="bth-ai-user-text">{msg.content}</p>
+                        <><AiAttachmentPreview attachments={msg.attachments ?? []} /><p className="bth-ai-user-text">{msg.content}</p></>
                       )}
                     </MessageContent>
                     {msg.role === "assistant" &&
@@ -284,6 +294,7 @@ export function BthAiChat({
         {authHint}
 
         <PromptInput onSubmit={handlePromptSubmit} className="bth-ai-composer">
+          <AiAttachmentPreview attachments={attachments} {...(!isBusy && !readingAttachments ? { onRemove: (index: number) => setAttachments((files) => files.filter((_, i) => i !== index)) } : {})} />
           <PromptInputTextarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -291,11 +302,12 @@ export function BthAiChat({
             dir="rtl"
             className="bth-ai-textarea"
           />
-          <PromptInputFooter className="bth-ai-composer-footer justify-end">
+          <PromptInputFooter className="bth-ai-composer-footer justify-between">
+            <AiAttachmentPicker attachments={attachments} onChange={setAttachments} onError={setError} disabled={isBusy} onBusyChange={setReadingAttachments} />
             <PromptInputSubmit
               status={status}
               onStop={stopReply}
-              disabled={!isBusy && !input.trim()}
+              disabled={!isBusy && (readingAttachments || (!input.trim() && !attachments.length))}
               size="icon-sm"
               className="bth-ai-submit"
               aria-label={isBusy ? "إيقاف الرد" : "إرسال"}
