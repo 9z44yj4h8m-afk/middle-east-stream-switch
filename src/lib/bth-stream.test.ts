@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   countBthPresenceViewers,
   formatBthViewerCount,
+  getBthOperationalStatus,
   getBthShareUrl,
+  hasBthPresenceHost,
   normalizeBthPublicBroadcast,
   parseBthStream,
 } from "./bth-stream";
@@ -104,10 +106,21 @@ describe("parseBthStream", () => {
     };
     expect(countBthPresenceViewers(state)).toBe(2);
     expect(countBthPresenceViewers({})).toBe(0);
+    expect(hasBthPresenceHost(state)).toBe(true);
+    expect(hasBthPresenceHost({ viewer1: [{ role: "viewer" }] })).toBe(false);
     expect(formatBthViewerCount(0)).toBe("0 مشاهد");
     expect(formatBthViewerCount(1)).toBe("1 مشاهد");
     expect(formatBthViewerCount(2)).toBe("2 مشاهدين");
     expect(formatBthViewerCount(5)).toBe("5 مشاهدين");
     expect(formatBthViewerCount(12)).toBe("12 مشاهد");
+  });
+
+  it("reports real dashboard states from the saved broadcast and connected host", () => {
+    const waiting = normalizeBthPublicBroadcast({ active: true, mode: "webrtc", sessionId: "bth_session_12345", source: "screen" });
+    expect(getBthOperationalStatus(null, false)).toBe("offline");
+    expect(getBthOperationalStatus(waiting, false)).toBe("waiting");
+    expect(getBthOperationalStatus(waiting, true)).toBe("live");
+    const linked = normalizeBthPublicBroadcast({ active: true, mode: "link", sourceUrl: "https://youtu.be/dQw4w9WgXcQ" });
+    expect(getBthOperationalStatus(linked, false)).toBe("link");
   });
 });

@@ -8,6 +8,7 @@ import {
   Eye,
   Link2,
   Lock,
+  LayoutDashboard,
   Maximize2,
   Mic,
   MicOff,
@@ -520,6 +521,10 @@ function BroadcastPage() {
             <Link to="/" className="bth-shortcut-btn bth-shortcut-silver">
               <MonitorPlay className="h-3.5 w-3.5" />
               <span>معاينة الموقع</span>
+            </Link>
+            <Link to="/bth-dashboard" className="bth-shortcut-btn bth-shortcut-silver">
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span>لوحة البث</span>
             </Link>
             <Link to="/admin" className="bth-shortcut-btn bth-shortcut-gold">
               <ShieldCheck className="h-3.5 w-3.5" />

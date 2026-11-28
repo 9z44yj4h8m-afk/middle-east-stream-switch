@@ -102,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   },
   head: ({ matches }) => {
     const leafPath = matches[matches.length - 1]?.pathname ?? "/";
-    const manifestHref = ADMIN_MANIFESTS[leafPath] ?? "/manifest.webmanifest";
+    const manifestHref = ADMIN_MANIFESTS[leafPath] ?? `/api/public/app-manifest?start=${encodeURIComponent(leafPath)}`;
     return ({
     meta: [
       { charSet: "utf-8" },
@@ -187,7 +187,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const embeddedChat = useRouterState({ select: (state) => state.location.pathname === "/admin_ai" || state.location.pathname === "/manage-channels" || state.location.pathname === "/iptv" || state.location.pathname === "/control" || state.location.pathname === "/" || state.location.pathname === "/live" || state.location.pathname === "/chat" || state.location.pathname === "/live-chat" || state.location.pathname === "/voice-chat" || state.location.pathname === "/22" || state.location.pathname === "/ai" || state.location.pathname === "/ai1" || state.location.pathname === "/bth" || state.location.pathname === "/unlock" });
+  const embeddedChat = useRouterState({ select: (state) => state.location.pathname === "/admin_ai" || state.location.pathname === "/manage-channels" || state.location.pathname === "/iptv" || state.location.pathname === "/control" || state.location.pathname === "/" || state.location.pathname === "/live" || state.location.pathname === "/chat" || state.location.pathname === "/live-chat" || state.location.pathname === "/voice-chat" || state.location.pathname === "/22" || state.location.pathname === "/ai" || state.location.pathname === "/ai1" || state.location.pathname === "/bth" || state.location.pathname === "/bth-dashboard" || state.location.pathname === "/unlock" });
 
   return (
     <QueryClientProvider client={queryClient}>

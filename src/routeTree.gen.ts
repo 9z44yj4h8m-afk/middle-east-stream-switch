@@ -23,6 +23,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BedouinDramaRouteImport } from './routes/bedouin-drama'
 import { Route as BthRouteImport } from './routes/bth'
+import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
@@ -49,6 +50,7 @@ import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
 import { Route as ApiPublicAlmoghaniAiRouteImport } from './routes/api/public/almoghani-ai'
+import { Route as ApiPublicAppManifestRouteImport } from './routes/api/public/app-manifest'
 import { Route as ApiPublicBotAvatarRouteImport } from './routes/api/public/bot-avatar'
 import { Route as ApiPublicBotVoiceRouteImport } from './routes/api/public/bot-voice'
 import { Route as ApiPublicBotVoiceTurnRouteImport } from './routes/api/public/bot-voice-turn'
@@ -125,6 +127,11 @@ const BedouinDramaRoute = BedouinDramaRouteImport.update({
 const BthRoute = BthRouteImport.update({
   id: '/bth',
   path: '/bth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BthDashboardRoute = BthDashboardRouteImport.update({
+  id: '/bth-dashboard',
+  path: '/bth-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRoute = ChatRouteImport.update({
@@ -257,6 +264,11 @@ const ApiPublicAlmoghaniAiRoute = ApiPublicAlmoghaniAiRouteImport.update({
   path: '/api/public/almoghani-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAppManifestRoute = ApiPublicAppManifestRouteImport.update({
+  id: '/api/public/app-manifest',
+  path: '/api/public/app-manifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBotAvatarRoute = ApiPublicBotAvatarRouteImport.update({
   id: '/api/public/bot-avatar',
   path: '/api/public/bot-avatar',
@@ -309,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
+  '/bth-dashboard': typeof BthDashboardRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -335,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
+  '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
@@ -358,6 +372,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
+  '/bth-dashboard': typeof BthDashboardRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -384,6 +399,7 @@ export interface FileRoutesByTo {
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
+  '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
@@ -408,6 +424,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
+  '/bth-dashboard': typeof BthDashboardRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -434,6 +451,7 @@ export interface FileRoutesById {
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
+  '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
@@ -459,6 +477,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bedouin-drama'
     | '/bth'
+    | '/bth-dashboard'
     | '/chat'
     | '/contact'
     | '/control'
@@ -485,6 +504,7 @@ export interface FileRouteTypes {
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
     | '/api/public/almoghani-ai'
+    | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
@@ -508,6 +528,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bedouin-drama'
     | '/bth'
+    | '/bth-dashboard'
     | '/chat'
     | '/contact'
     | '/control'
@@ -534,6 +555,7 @@ export interface FileRouteTypes {
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
     | '/api/public/almoghani-ai'
+    | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
@@ -557,6 +579,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bedouin-drama'
     | '/bth'
+    | '/bth-dashboard'
     | '/chat'
     | '/contact'
     | '/control'
@@ -583,6 +606,7 @@ export interface FileRouteTypes {
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
     | '/api/public/almoghani-ai'
+    | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
@@ -607,6 +631,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BedouinDramaRoute: typeof BedouinDramaRoute
   BthRoute: typeof BthRoute
+  BthDashboardRoute: typeof BthDashboardRoute
   ChatRoute: typeof ChatRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
@@ -633,6 +658,7 @@ export interface RootRouteChildren {
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
   ApiPublicAlmoghaniAiRoute: typeof ApiPublicAlmoghaniAiRoute
+  ApiPublicAppManifestRoute: typeof ApiPublicAppManifestRoute
   ApiPublicBotAvatarRoute: typeof ApiPublicBotAvatarRoute
   ApiPublicBotVoiceRoute: typeof ApiPublicBotVoiceRoute
   ApiPublicBotVoiceTurnRoute: typeof ApiPublicBotVoiceTurnRoute
@@ -740,6 +766,13 @@ declare module '@tanstack/react-router' {
       path: '/bth'
       fullPath: '/bth'
       preLoaderRoute: typeof BthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bth-dashboard': {
+      id: '/bth-dashboard'
+      path: '/bth-dashboard'
+      fullPath: '/bth-dashboard'
+      preLoaderRoute: typeof BthDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -924,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAlmoghaniAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/app-manifest': {
+      id: '/api/public/app-manifest'
+      path: '/api/public/app-manifest'
+      fullPath: '/api/public/app-manifest'
+      preLoaderRoute: typeof ApiPublicAppManifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/bot-avatar': {
       id: '/api/public/bot-avatar'
       path: '/api/public/bot-avatar'
@@ -991,6 +1031,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BedouinDramaRoute: BedouinDramaRoute,
   BthRoute: BthRoute,
+  BthDashboardRoute: BthDashboardRoute,
   ChatRoute: ChatRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,
@@ -1017,6 +1058,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,
   ApiPublicAlmoghaniAiRoute: ApiPublicAlmoghaniAiRoute,
+  ApiPublicAppManifestRoute: ApiPublicAppManifestRoute,
   ApiPublicBotAvatarRoute: ApiPublicBotAvatarRoute,
   ApiPublicBotVoiceRoute: ApiPublicBotVoiceRoute,
   ApiPublicBotVoiceTurnRoute: ApiPublicBotVoiceTurnRoute,

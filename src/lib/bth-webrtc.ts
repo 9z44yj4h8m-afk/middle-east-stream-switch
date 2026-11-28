@@ -1,6 +1,6 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { countBthPresenceViewers, type BthPresenceRole } from "./bth-stream";
+import { countBthPresenceViewers, hasBthPresenceHost, type BthPresenceRole } from "./bth-stream";
 
 export const BTH_SIGNAL_CHANNEL = "almoghani-bth-live-signal";
 export const BTH_NOTIFY_CHANNEL = "almoghani-bth-public-notify";
@@ -279,6 +279,7 @@ export type BthPresenceHandle = {
 export function startBthPresence(
   initialRole: BthPresenceRole,
   onViewerCountChange: (count: number) => void,
+  onHostOnlineChange?: (online: boolean) => void,
 ): BthPresenceHandle {
   const clientId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   let closed = false;
@@ -289,7 +290,9 @@ export function startBthPresence(
     .channel(BTH_PRESENCE_CHANNEL, { config: { presence: { key: clientId } } })
     .on("presence", { event: "sync" }, () => {
       if (closed) return;
-      onViewerCountChange(countBthPresenceViewers(ch.presenceState()));
+      const state = ch.presenceState();
+      onViewerCountChange(countBthPresenceViewers(state));
+      onHostOnlineChange?.(hasBthPresenceHost(state));
     })
     .subscribe((status) => {
       if (status !== "SUBSCRIBED" || closed) return;

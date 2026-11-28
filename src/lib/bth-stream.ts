@@ -245,6 +245,22 @@ export function countBthPresenceViewers(state: Record<string, unknown>): number 
   return count;
 }
 
+export function hasBthPresenceHost(state: Record<string, unknown>): boolean {
+  return Object.values(state).some(
+    (entries) => Array.isArray(entries) && entries.some(
+      (entry) => Boolean(entry) && typeof entry === "object" && (entry as Record<string, unknown>)["role"] === "host",
+    ),
+  );
+}
+
+export type BthOperationalStatus = "offline" | "waiting" | "live" | "link";
+
+export function getBthOperationalStatus(state: BthPublicBroadcast | null, hostOnline: boolean): BthOperationalStatus {
+  if (!state?.active) return "offline";
+  if (state.mode === "link") return "link";
+  return hostOnline ? "live" : "waiting";
+}
+
 export function formatBthViewerCount(count: number): string {
   const safe = Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
   if (safe === 2) return "2 مشاهدين";
