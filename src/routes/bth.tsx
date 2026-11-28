@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Camera,
@@ -24,6 +33,7 @@ import {
   X,
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
+import { useMember } from "@/components/member-provider";
 import {
   BTH_PROVIDERS,
   formatBthViewerCount,
@@ -74,6 +84,10 @@ export const Route = createFileRoute("/bth")({
   component: BroadcastPage,
 });
 
+const BthAiChatLazy = lazy(() =>
+  import("@/components/bth-ai-chat").then((m) => ({ default: m.BthAiChat })),
+);
+
 const STATUS_COPY: Record<BthPlaybackState, { ar: string; code: string }> = {
   idle: { ar: "جاهز", code: "IDLE" },
   preview: { ar: "معاينة", code: "PRE" },
@@ -90,6 +104,7 @@ function BroadcastPage() {
   const checkOwnerFn = useServerFn(checkBthOwner);
   const saveBroadcastFn = useServerFn(saveBthPublicBroadcast);
   const ownerLoginFn = useServerFn(loginOwner);
+  const { user } = useMember();
   const session = useBthSession();
   const { stream, localMedia, captureSource, micEnabled, audienceLive, publicState, minimized } = session;
   const viewerCount = getBthLiveViewerCount(session);
@@ -112,6 +127,20 @@ function BroadcastPage() {
   const [shareUrl, setShareUrl] = useState("https://almoghani.net/bth");
   const [copiedLink, setCopiedLink] = useState(false);
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
+  const [chatReady, setChatReady] = useState(false);
+
+  useEffect(() => setChatReady(true), []);
+
+  const aiAuthHint: ReactNode = user
+    ? null
+    : (
+        <p className="bth-ai-auth-hint">
+          <Link to="/auth" className="bth-ai-auth-link">
+            سجّل الدخول
+          </Link>
+          <span>لإرسال أسئلتك والحصول على ردود فورية من مساعد المغني الذكي.</span>
+        </p>
+      );
 
   const activeChip = BTH_PROVIDERS.find((p) => p.id === selectedProvider) ?? BTH_PROVIDERS[0];
   const statusChip = STATUS_COPY[playbackState];
@@ -832,6 +861,12 @@ function BroadcastPage() {
             </p>
           )}
         </form>
+
+        {chatReady && (
+          <Suspense fallback={null}>
+            <BthAiChatLazy userId={user?.id ?? "guest"} authHint={aiAuthHint} />
+          </Suspense>
+        )}
       </main>
     </div>
   );

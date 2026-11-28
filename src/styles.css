@@ -3297,6 +3297,32 @@ body:has(.voice-studio-page) { overflow: hidden; }
   margin: 0;
 }
 
+.bth-ai-auth-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--bth-border-gold);
+  background: color-mix(in oklab, var(--bth-gold) 8%, transparent);
+  color: var(--bth-silver);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.bth-ai-auth-link {
+  color: var(--bth-gold-bright);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bth-ai-auth-link:hover {
+  color: var(--bth-gold);
+}
+
 .bth-ai-composer [data-slot="input-group"] {
   border-radius: 14px;
   border: 1px solid var(--bth-border-strong);

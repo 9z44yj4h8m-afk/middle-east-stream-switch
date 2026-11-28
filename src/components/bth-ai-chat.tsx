@@ -1,6 +1,6 @@
 import type { ChatStatus } from "ai";
 import { Check, Copy, Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import aiAssistantIcon from "@/assets/ai-assistant-icon.png";
 import {
   Conversation,
@@ -50,7 +50,13 @@ function loadHistory(key: string): ChatItem[] {
   }
 }
 
-export function BthAiChat({ userId }: { userId: string }) {
+export function BthAiChat({
+  userId = "guest",
+  authHint,
+}: {
+  userId?: string;
+  authHint?: ReactNode;
+}) {
   const storageKey = `${STORAGE_PREFIX}:${userId}`;
   const [messages, setMessages] = useState<ChatItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -127,7 +133,7 @@ export function BthAiChat({ userId }: { userId: string }) {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("أعد تسجيل الدخول للمتابعة.");
+      if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
 
       const userTurns = nextHistory
         .filter((m) => m.role === "user")
@@ -274,6 +280,8 @@ export function BthAiChat({ userId }: { userId: string }) {
             {error}
           </p>
         )}
+
+        {authHint}
 
         <PromptInput onSubmit={handlePromptSubmit} className="bth-ai-composer">
           <PromptInputTextarea
