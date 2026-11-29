@@ -1,5 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { Share, PlusSquare, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { defaultRoyalConfig, resolveRouteBrand } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 const KEY = "ios-install-dismissed";
 
@@ -7,6 +11,9 @@ const KEY = "ios-install-dismissed";
 export function IosInstallBanner() {
   const [show, setShow] = useState(false);
   const [safari, setSafari] = useState(true);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { data: platform } = useQuery(royalConfigQuery);
+  const brand = resolveRouteBrand(platform ?? defaultRoyalConfig, path);
 
   useEffect(() => {
     const ua = navigator.userAgent;
@@ -32,9 +39,9 @@ export function IosInstallBanner() {
           <X className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-3">
-          <img src="/apple-touch-icon.png" alt="" className="h-12 w-12 rounded-xl" />
+          <img src={brand.hasCustomIcon ? brand.appIcon : "/apple-touch-icon.png"} alt="" className="h-12 w-12 rounded-xl object-contain" />
           <div>
-            <p className="font-black" dir="ltr">Almoghani Smarter pro</p>
+            <p className="font-black" dir="ltr">{brand.appName}</p>
             <p className="text-sm text-muted-foreground">ثبّت التطبيق على آيفونك بخطوتين</p>
           </div>
         </div>

@@ -19,15 +19,21 @@ import { Button } from "@/components/ui/button";
 import { LivePlayer } from "@/components/live-player";
 import { useCatalog, useSiteConfig } from "@/lib/site-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
-import { type RoyalConfig, defaultRoyalConfig, royalDestinations } from "@/lib/royal-config";
+import {
+  type RoyalConfig,
+  defaultRoyalConfig,
+  resolveRouteBrand,
+  royalDestinations,
+} from "@/lib/royal-config";
 import "./royal.css";
 
 export function RoyalLogo({ config, large = false }: { config: RoyalConfig; large?: boolean }) {
   const id = useId();
+  const logoSrc = resolveRouteBrand(config, "/").royalHomeLogo;
   return (
     <span className={`royal-logo ${large ? "royal-logo-large" : ""}`}>
-      {config.logo ? (
-        <img src={config.logo} alt={config.brand} />
+      {logoSrc ? (
+        <img src={logoSrc} alt={config.brand} />
       ) : (
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <defs>

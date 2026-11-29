@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Crown, Film, Heart, Home, LayoutGrid, Menu, Newspaper, Search, Settings, Tv } from "lucide-react";
 import { useCatalog } from "@/lib/site-config";
 import { LivePlayer } from "@/components/live-player";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { royalConfigQuery } from "@/lib/royal-config-query";
+import { resolveRouteBrand } from "@/lib/royal-config";
 
 const categories = [
   { label: "الكل", value: "all", icon: Tv },
@@ -29,6 +32,9 @@ const destinations = [
 export function LiveConsole({ themeStyle }: { themeStyle?: CSSProperties }) {
   const catalog = useCatalog();
   const search = useRouterState({ select: s => s.location.search as { channel?: string } });
+  const path = useRouterState({ select: s => s.location.pathname });
+  const { data: platform } = useQuery(royalConfigQuery);
+  const headerLogo = platform ? resolveRouteBrand(platform, path).headerLogo : "";
   const list = useMemo(() => catalog.filter(c => c.streamUrl || c.youtubeId || c.youtubeChannelId), [catalog]);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -53,7 +59,7 @@ export function LiveConsole({ themeStyle }: { themeStyle?: CSSProperties }) {
     <div className="live-reference-wrap">
       <header className="live-reference-header" dir="ltr">
         <Button variant="ghost" size="icon" title="القائمة" aria-label="القائمة" onClick={() => setMenuOpen(true)}><Menu /></Button>
-        <Link to="/" className="live-reference-brand"><Crown aria-hidden="true" /><h1>ALMOGHANI LIVE</h1></Link>
+        <Link to="/" className="live-reference-brand">{headerLogo ? <img src={headerLogo} alt="" className="h-7 w-7 rounded object-contain" /> : <Crown aria-hidden="true" />}<h1>ALMOGHANI LIVE</h1></Link>
         <Button variant="ghost" size="icon" title="إعدادات المشغل" aria-label="إعدادات المشغل" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v => !v)}><Settings /></Button>
       </header>
       <label className="live-reference-search"><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="البحث عن قناة أو محتوى…" aria-label="البحث عن قناة أو محتوى" /><Search aria-hidden="true" /></label>

@@ -10,6 +10,9 @@ import { ScheduleManager } from "@/components/admin/schedule-manager";
 import { ContentManager } from "@/components/admin/content-manager";
 import { SectionEditor } from "@/components/admin/section-editor";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
+import { StandaloneBrandLinksManager } from "@/components/admin/brand-links-manager";
+import { resolveRouteBrand } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 import { channels as baseChannels } from "@/lib/channels";
 import { movies as baseMovies } from "@/lib/movies";
@@ -21,6 +24,7 @@ import {
 } from "@/lib/site-config";
 
 const ADMIN_SECTIONS = [
+  { id: "branding", label: "الشعارات واسم التطبيق", content: StandaloneBrandLinksManager },
   { id: "sections", label: "الصور وترتيب الأقسام", content: SectionEditor },
   { id: "channels", label: "القنوات", content: ChannelsTab },
   { id: "movies", label: "الأفلام", content: MoviesTab },
@@ -45,7 +49,6 @@ export const Route = createFileRoute("/admin")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex" },
-    { name: "apple-mobile-web-app-title", content: "اللوحة" },
   ],
   }),
   component: AdminPage,
@@ -56,6 +59,7 @@ const input = "h-11 w-full rounded-lg border border-border bg-card px-3 text-for
 function AdminPage() {
   const { user, ready } = useMember();
   const { tab } = Route.useSearch();
+  const { data: platform } = useQuery(royalConfigQuery);
   const [admin, setAdmin] = useState<boolean | null>(null);
   useEffect(() => { setAdmin(null); if (user) void supabase.rpc("claim_owner_admin").then(({ data }) => setAdmin(!!data)); }, [user]);
   useEffect(() => {
@@ -66,12 +70,14 @@ function AdminPage() {
   if (!user) return <AdminPasswordLogin />;
   if (admin === null) return <Center>جارٍ التحقق…</Center>;
   if (!admin) return <AdminPasswordLogin />;
+  const adminLogo = platform ? resolveRouteBrand(platform, "/admin").headerLogo : "";
 
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border px-4 py-4 sm:px-6"><Link to="/" className="flex items-center gap-2 font-bold"><ArrowRight className="h-5 w-5" />ALMOGHANI LIVE</Link></header>
+      <header className="border-b border-border px-4 py-4 sm:px-6"><Link to="/" className="flex items-center gap-2 font-bold"><ArrowRight className="h-5 w-5" />{adminLogo && <img src={adminLogo} alt="" className="h-7 w-7 rounded object-contain" />}ALMOGHANI LIVE</Link></header>
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-3xl font-black">لوحة التحكم</h1>
+        <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/platform-admin">لوحة الهوية والموقعين</Link></Button>
         <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/control">لوحة القنوات السهلة</Link></Button>
         <Button asChild className="mt-4"><Link to="/admin-chat">لوحة الشات (المستخدمين والأصوات)</Link></Button>
         <nav aria-label="أقسام لوحة التحكم" className="my-6 flex flex-wrap gap-2">

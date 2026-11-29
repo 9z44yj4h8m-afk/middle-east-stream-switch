@@ -18,7 +18,7 @@ import {
   ArrowDown,
   Plus,
   Trash2,
-  Upload,
+  Smartphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMember } from "@/components/member-provider";
@@ -36,16 +36,19 @@ import {
 import { useCatalog } from "@/lib/site-config";
 import { RoyalHome, RoyalLogo, royalThemeStyle } from "@/components/royal-home";
 import { AdminPasswordLogin } from "./password-login";
+import { BrandLinksEditor } from "./brand-links-manager";
 import { EasyChannelPanel } from "./easy-channel-panel";
 import { SectionEditor } from "./section-editor";
+import { uploadBrandImage } from "@/lib/brand-upload";
 const tabs = [
   { id: "overview", title: "نظرة عامة", icon: Crown },
+  { id: "branding", title: "الشعارات واسم التطبيق", icon: Smartphone },
   { id: "buttons", title: "الأزرار والروابط", icon: Link2 },
   { id: "screen", title: "شاشة العرض والبث", icon: Radio },
   { id: "banners", title: "البنرات والصور", icon: Image },
   { id: "sections", title: "أقسام الموقع", icon: LayoutGrid },
   { id: "catalog", title: "القنوات والأفلام", icon: Film },
-  { id: "appearance", title: "الهوية والألوان والتطبيق", icon: Palette },
+  { id: "appearance", title: "الألوان والخط والرئيسية", icon: Palette },
   { id: "preview", title: "المعاينة", icon: Eye },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
@@ -122,51 +125,14 @@ function RoyalDashboardEditor() {
     }
   }
   async function upload(file: File, id: string, onUrl: (url: string, path: string) => void) {
-    if (
-      !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-      file.size > 5 * 1024 * 1024
-    ) {
-      setNotice("اختر صورة PNG أو JPG أو WebP لا تتجاوز 5 ميجابايت");
-      return;
-    }
     setUploading(true);
     try {
-      if (id === "appIcon") {
-        const image = await createImageBitmap(file);
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("تعذّر تجهيز الأيقونة");
-        const size = Math.min(512 / image.width, 512 / image.height);
-        ctx.fillStyle = draft.theme.background;
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.drawImage(
-          image,
-          (512 - image.width * size) / 2,
-          (512 - image.height * size) / 2,
-          image.width * size,
-          image.height * size,
-        );
-        const blob = await new Promise<Blob>((resolve, reject) =>
-          canvas.toBlob(
-            (b) => (b ? resolve(b) : reject(new Error("تعذّر تجهيز الأيقونة"))),
-            "image/png",
-          ),
-        );
-        file = new File([blob], "icon.png", { type: "image/png" });
-        image.close();
-      }
-      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = `brand/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage
-        .from("site-brand-media")
-        .upload(path, file, { upsert: false });
-      if (error) throw new Error("تعذّر رفع الصورة");
-      const url = `/api/public/brand-media?id=${id}&v=${Date.now()}`;
-      const local = URL.createObjectURL(file);
-      setLocalImages((c) => ({ ...c, [url]: local }));
-      onUrl(url, path);
+      const res = await uploadBrandImage(file, id, {
+        squareIcon: id === "appIcon",
+        background: draft.theme.background,
+      });
+      setLocalImages((c) => ({ ...c, [res.url]: res.previewUrl }));
+      onUrl(res.url, res.path);
       setNotice("تم رفع الصورة؛ اضغط حفظ التعديلات لاعتمادها");
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "تعذّر رفع الصورة");
@@ -360,11 +326,17 @@ function RoyalDashboardEditor() {
     heroImage: localImages[draft.heroImage] ?? draft.heroImage,
     sections: draft.sections.map((s) => ({ ...s, image: localImages[s.image] ?? s.image })),
     banners: draft.banners.map((s) => ({ ...s, image: localImages[s.image] ?? s.image })),
+    routeApps: Object.fromEntries(
+      Object.entries(draft.routeApps).map(([k, v]) => [
+        k,
+        { ...v, logo: localImages[v.logo] ?? v.logo },
+      ]),
+    ),
   };
   return (
     <div className="royal-app royal-admin" style={royalThemeStyle(defaultRoyalConfig)} dir="rtl">
       <aside className="royal-sidebar">
-        <RoyalLogo config={draft} />
+        <RoyalLogo config={preview} />
         <nav aria-label="أقسام لوحة التحكم">
           {tabs.map((t) => (
             <Button
@@ -452,6 +424,19 @@ function RoyalDashboardEditor() {
           </>
         )}
         {(tab === "buttons" || tab === "sections" || tab === "banners") && listEditor(tab)}
+        {tab === "branding" && (
+          <section className="royal-admin-section">
+            <BrandLinksEditor
+              draft={draft}
+              setDraft={setDraft}
+              localImages={localImages}
+              setLocalImages={setLocalImages}
+              uploading={uploading}
+              setUploading={setUploading}
+              onNotice={setNotice}
+            />
+          </section>
+        )}
         {tab === "sections" && (
           <details className="royal-details">
             <summary>تعديل بطاقات الصفحات السابقة</summary>
@@ -522,22 +507,6 @@ function RoyalDashboardEditor() {
                   onChange={(e) => update({ subtitle: e.target.value })}
                 />
               </Field>
-              <Field label="اسم التطبيق عند التنزيل">
-                <input
-                  value={draft.appName}
-                  maxLength={40}
-                  onChange={(e) => update({ appName: e.target.value })}
-                />
-              </Field>
-              <Field label="اسم الأيقونة المختصر">
-                <input
-                  value={draft.shortName}
-                  maxLength={12}
-                  onChange={(e) => update({ shortName: e.target.value })}
-                />
-              </Field>
-              {imageField("شعار الموقع", "logo")}
-              {imageField("أيقونة التطبيق", "appIcon")}
               {imageField("صورة أعلى الرئيسية", "heroImage")}
               <Field label="عنوان الرئيسية">
                 <input

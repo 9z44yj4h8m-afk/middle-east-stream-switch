@@ -27,7 +27,7 @@ import { BthFloatingDock } from "@/components/bth-floating-dock";
 import { getGateStatus } from "@/lib/site-gate.functions";
 import { redirect } from "@tanstack/react-router";
 import { siteShellModeQuery } from "@/lib/royal-config-query";
-import { royalIcon } from "@/lib/royal-config";
+import { defaultRoyalConfig, resolveRouteBrand } from "@/lib/royal-config";
 
 let gateUnlocked = false;
 
@@ -124,13 +124,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const ADMIN_MANIFESTS: Record<string, string> = {
-  "/iptv": "/iptv.webmanifest",
-  "/22": "/22.webmanifest",
-  "/admin": "/admin.webmanifest",
-  "/admin-chat": "/admin-chat.webmanifest",
-};
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
     const p = location.pathname;
@@ -143,10 +136,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   loader: ({ context }) => context.queryClient.ensureQueryData(siteShellModeQuery),
   head: ({ matches, loaderData }) => {
     const leafPath = matches[matches.length - 1]?.pathname ?? "/";
-    const royal = loaderData?.isRoyalHost ? loaderData.platform : null;
-    const manifestHref = royal
-      ? `/api/public/app-manifest?start=${encodeURIComponent(leafPath)}`
-      : (ADMIN_MANIFESTS[leafPath] ?? `/api/public/app-manifest?start=${encodeURIComponent(leafPath)}`);
+    const isRoyalHost = loaderData?.isRoyalHost ?? false;
+    const platform = loaderData?.platform ?? defaultRoyalConfig;
+    const brand = resolveRouteBrand(platform, leafPath, {
+      isRoyalHost,
+      bthOverride: loaderData?.customBthAppName ?? null,
+    });
+    const manifestHref = `/api/public/app-manifest?start=${encodeURIComponent(leafPath)}`;
     return ({
     meta: [
       { charSet: "utf-8" },
@@ -156,11 +152,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "المغني لايف" },
       { name: "description", content: "منصة عربية لمشاهدة البث المباشر داخل الموقع." },
       { name: "author", content: "المغني لايف" },
-      { name: "theme-color", content: royal ? royal.theme.background : "#090A18" },
+      { name: "theme-color", content: isRoyalHost ? platform.theme.background : "#090A18" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: royal ? royal.shortName : "المغني" },
+      { name: "apple-mobile-web-app-title", content: brand.shortName },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "المغني لايف" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -199,14 +195,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      ...(royal
-        ? [{ rel: "icon", href: royal.appIcon || "/almoghani-favicon.png", type: "image/png" }]
+      ...(brand.hasCustomIcon || isRoyalHost
+        ? [{ rel: "icon", href: brand.favicon, type: "image/png" }]
         : [
             { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
             { rel: "icon", href: "/favicon.png", type: "image/png" },
           ]),
       { rel: "manifest", href: manifestHref },
-      { rel: "apple-touch-icon", href: royal ? royalIcon(royal) : "/apple-touch-icon.png" },
+      { rel: "apple-touch-icon", href: brand.hasCustomIcon || isRoyalHost ? brand.appIcon : "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&family=Outfit:wght@600;700;800;900&family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri+Quran&family=Tajawal:wght@400;700;900&family=Almarai:wght@400;700;800&family=Noto+Kufi+Arabic:wght@400;700;900&family=Changa:wght@400;700;800&family=Readex+Pro:wght@400;700&family=El+Messiri:wght@400;700&display=swap" },

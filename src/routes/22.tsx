@@ -12,7 +12,6 @@ export const Route = createFileRoute("/22")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex" },
-    { name: "apple-mobile-web-app-title", content: "الأصوات" },
   ],
   }),
   component: () => <VoicePinGate><AdminVoicesPage /></VoicePinGate>,

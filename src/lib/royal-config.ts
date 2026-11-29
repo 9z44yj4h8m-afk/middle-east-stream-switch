@@ -2,6 +2,32 @@ import { z } from "zod";
 import { homeCategoryCards } from "./section-content";
 
 export const ROYAL_SETTING_KEY = "almoghani_platform";
+export const SITE_BRAND_LINKS = [
+  { path: "/", label: "الرئيسية" },
+  { path: "/live", label: "البث المباشر" },
+  { path: "/bth", label: "البث الشخصي" },
+  { path: "/bth-dashboard", label: "لوحة البث" },
+  { path: "/iptv", label: "تطبيق IPTV" },
+  { path: "/vip", label: "سمارتر والمكتبة الخاصة" },
+  { path: "/ai", label: "الذكاء الاصطناعي" },
+  { path: "/mic", label: "المايك وتحويل الصوت" },
+  { path: "/movies", label: "الأفلام" },
+  { path: "/quran", label: "القرآن الكريم" },
+  { path: "/chat", label: "الدردشة" },
+  { path: "/voice-chat", label: "الشات الصوتي" },
+  { path: "/bedouin-drama", label: "البدوية دراما" },
+  { path: "/auth", label: "دخول الأعضاء" },
+  { path: "/contact", label: "التواصل" },
+  { path: "/portal", label: "الأقسام السابقة" },
+  { path: "/sections", label: "الأقسام" },
+  { path: "/admin", label: "لوحة التحكم" },
+  { path: "/platform-admin", label: "لوحة الهوية والمحتوى" },
+  { path: "/admin-chat", label: "لوحة الشات" },
+  { path: "/22", label: "لوحة الأصوات" },
+  { path: "/control", label: "لوحة القنوات" },
+  { path: "/100", label: "إعدادات الصوت" },
+  { path: "/manage-channels", label: "إدارة القنوات" },
+] as const;
 export const royalDestinations = [
   "/",
   "/ai",
@@ -50,6 +76,11 @@ export const RoyalItemSchema = z.object({
   image: media,
   enabled: z.boolean(),
 });
+export const RouteAppBrandSchema = z.object({
+  logo: media.default(""),
+  appName: z.string().trim().max(40).default(""),
+  shortName: z.string().trim().max(12).default(""),
+});
 export const RoyalConfigSchema = z.object({
   brand: text,
   subtitle: z.string().max(160),
@@ -76,9 +107,11 @@ export const RoyalConfigSchema = z.object({
   banners: z.array(RoyalItemSchema).max(20),
   fallback: z.object({ title: text, message: z.string().max(500), channelId: z.string().max(100) }),
   mediaPaths: z.record(z.string().regex(/^[a-zA-Z0-9_/-]+\.(png|jpg|webp)$/)).default({}),
+  routeApps: z.record(z.string().regex(/^\/[A-Za-z0-9/_-]{0,80}$/), RouteAppBrandSchema).default({}),
 });
 export type RoyalConfig = z.infer<typeof RoyalConfigSchema>;
 export type RoyalItem = z.infer<typeof RoyalItemSchema>;
+export type RouteAppBrand = z.infer<typeof RouteAppBrandSchema>;
 const item = (
   id: string,
   title: string,
@@ -133,13 +166,59 @@ export const defaultRoyalConfig: RoyalConfig = {
     channelId: "",
   },
   mediaPaths: {},
+  routeApps: {},
 };
 export function normalizeRoyalConfig(raw: unknown): RoyalConfig {
   const parsed = RoyalConfigSchema.safeParse(raw);
   return parsed.success ? parsed.data : structuredClone(defaultRoyalConfig);
 }
+export function normalizeRoutePath(pathname: string): string {
+  const clean = pathname.split(/[?#]/)[0]?.trim() || "/";
+  if (clean === "/") return "/";
+  return clean.replace(/\/+$/, "") || "/";
+}
+export function routeMediaId(routePath: string): string {
+  const normalized = normalizeRoutePath(routePath);
+  if (normalized === "/") return "route_root";
+  return `route_${normalized.slice(1).replace(/[^a-zA-Z0-9_-]/g, "_")}`.slice(0, 64);
+}
 export function royalIcon(config: RoyalConfig): string {
-  return config.appIcon || "/almoghani-icon-512.png";
+  return config.appIcon || config.logo || "/almoghani-icon-512.png";
+}
+export function resolveRouteBrand(
+  config: RoyalConfig,
+  pathname: string,
+  opts?: { isRoyalHost?: boolean; bthOverride?: { name: string; shortName: string } | null },
+) {
+  const key = normalizeRoutePath(pathname);
+  const override = config.routeApps[key];
+  const isRoyal = opts?.isRoyalHost ?? true;
+  const customIcon = override?.logo || config.appIcon || config.logo || "";
+  const defaultIcon = isRoyal ? "/almoghani-icon-512.png" : "/icon-512.png";
+  const defaultFavicon = isRoyal ? "/almoghani-favicon.png" : "/favicon-32.png";
+  const bthFallback = key === "/bth" && opts?.bthOverride ? opts.bthOverride : null;
+  return {
+    path: key,
+    headerLogo: override?.logo || config.logo || config.appIcon || "",
+    royalHomeLogo: override?.logo || config.logo || "",
+    appIcon: customIcon || defaultIcon,
+    favicon: customIcon || defaultFavicon,
+    hasCustomIcon: Boolean(customIcon),
+    appName: override?.appName || bthFallback?.name || config.appName,
+    shortName: override?.shortName || bthFallback?.shortName || config.shortName,
+    hasRouteOverride: Boolean(override && (override.logo || override.appName || override.shortName)),
+  };
+}
+export function isApprovedBrandMedia(config: RoyalConfig, id: string): boolean {
+  const prefix = `/api/public/brand-media?id=${id}&v=`;
+  return [
+    config.logo,
+    config.appIcon,
+    config.heroImage,
+    ...config.sections.map((s) => s.image),
+    ...config.banners.map((s) => s.image),
+    ...Object.values(config.routeApps).map((r) => r.logo),
+  ].some((url) => url.startsWith(prefix));
 }
 export function royalManifestIdentity(config: RoyalConfig) {
   return {

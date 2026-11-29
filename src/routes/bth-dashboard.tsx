@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
@@ -9,6 +10,8 @@ import { BthLabelsEditor } from "@/components/bth-labels-editor";
 import { BthBroadcastControls } from "@/components/bth-broadcast-controls";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveRouteBrand } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
 import {
   BTH_APP_NAME_SETTING_KEY,
@@ -58,6 +61,7 @@ function formatDate(value: string | undefined): string {
 
 function BthDashboardPage() {
   const { user, ready } = useMember();
+  const { data: platform } = useQuery(royalConfigQuery);
   const session = useBthSession();
   const stopBroadcast = useServerFn(saveBthPublicBroadcast);
   const [checked, setChecked] = useState<{ userId: string; admin: boolean } | null>(null);
@@ -160,7 +164,7 @@ function BthDashboardPage() {
       <header className="bth-topbar">
         <div className="bth-topbar-inner">
           <div className="bth-brand">
-            <div className="bth-brand-mark" aria-hidden="true"><span className="bth-brand-wave" /><LayoutDashboard className="h-4 w-4" /></div>
+            <div className="bth-brand-mark" aria-hidden="true"><span className="bth-brand-wave" />{platform && resolveRouteBrand(platform, "/bth-dashboard").headerLogo ? <img src={resolveRouteBrand(platform, "/bth-dashboard").headerLogo} alt="" className="h-7 w-7 rounded object-contain" /> : <LayoutDashboard className="h-4 w-4" />}</div>
             <div className="bth-brand-text">
               <div className="bth-wordmark" dir="ltr"><span>ALMOGHANI</span><strong>LIVE</strong></div>
               <span className="bth-brand-sub">لوحة البث</span>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Crown, Tv, Film, Clapperboard, Heart, Search, Settings, ChevronLeft, ChevronRight, Play, X, LockKeyhole, Download, House, Radio, ListVideo } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { useCatalog, useSiteConfig, applyMovieConfig, channelCategories } from "
 import { movies as baseMovies, type Movie } from "@/lib/movies";
 import { bedouinSeries, type BedouinSeries, type BedouinEpisode } from "@/lib/bedouin-series";
 import { publicIptvChannels, favoriteCatalog, type IptvView } from "@/lib/iptv-app";
+import { defaultRoyalConfig, resolveRouteBrand } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 const views = [{ id: "live", label: "البث المباشر", icon: Tv }, { id: "movies", label: "الأفلام", icon: Film }, { id: "series", label: "المسلسلات", icon: Clapperboard }, { id: "favorites", label: "المفضلة", icon: Heart }] as const;
 type Playing = { youtubeId: string; title: string; subtitle: string };
@@ -16,6 +19,8 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 export function IptvApp({ view }: { view: IptvView }) {
   const catalog = publicIptvChannels(useCatalog());
   const { data: config } = useSiteConfig();
+  const { data: platform } = useQuery(royalConfigQuery);
+  const iptvBrand = resolveRouteBrand(platform ?? defaultRoyalConfig, "/iptv");
   const movies = applyMovieConfig(baseMovies, config);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -56,7 +61,7 @@ export function IptvApp({ view }: { view: IptvView }) {
   const movieGrid = <div className="iptv-movie-grid">{movieList.map((m) => <article className="iptv-movie" key={m.id}>{heart(`movie:${m.id}`,m.title)}<Button variant="ghost" className="iptv-movie-play" aria-label={`شاهد ${m.title}`} onClick={() => watchMovie(m)}><span className="iptv-poster"><img src={`https://i.ytimg.com/vi/${m.youtubeId}/hqdefault.jpg`} alt="" loading="lazy" /><span><Play /></span></span><strong>{m.title}</strong><small>{m.lang} · {m.duration}</small></Button></article>)}</div>;
   const seriesGrid = <div className="iptv-series-grid">{seriesList.map((s) => <article className="iptv-series" key={s.id}>{heart(`series:${s.id}`,s.title)}<Button variant="ghost" className="iptv-series-play" aria-label={`حلقات ${s.title}`} onClick={() => { setOpened(s); setQuery(""); if(view === "favorites") void navigate({ to:"/iptv", search:{view:"series"} }); }}><img src={s.coverImage ?? s.episodes[0]?.image} alt={s.title} loading="lazy" /><span><strong>{s.title}</strong><small><ListVideo />{s.episodes.length} حلقة متاحة</small><ChevronLeft /></span></Button></article>)}</div>;
   return <div className="owner-panel iptv-app" dir="rtl">
-    <header className="iptv-header"><Link to="/iptv" search={{ view:"live" }} className="iptv-wordmark"><Crown /><span><strong dir="ltr">ALMOGHANI</strong><small dir="ltr">IPTV</small></span></Link><nav aria-label="أقسام التطبيق" className="iptv-desktop-nav">{views.map(({id,label,icon:Icon}) => <Button key={id} variant="ghost" className={view === id ? "active" : ""} onClick={() => changeView(id)}><Icon />{label}</Button>)}</nav><div className="iptv-header-actions"><Button variant="ghost" size="icon" aria-label="تثبيت التطبيق" title="تثبيت التطبيق" onClick={async () => { if(install) { await install.prompt(); await install.userChoice; setInstall(null); } else setInstallHelp(true); }}><Download /></Button><Button variant="ghost" size="icon" aria-label="المزيد" title="المزيد" onClick={() => setMenu(true)}><Settings /></Button></div></header>
+    <header className="iptv-header"><Link to="/iptv" search={{ view:"live" }} className="iptv-wordmark">{iptvBrand.headerLogo ? <img src={iptvBrand.headerLogo} alt="" className="h-8 w-8 rounded object-contain" /> : <Crown />}<span><strong dir="ltr">ALMOGHANI</strong><small dir="ltr">IPTV</small></span></Link><nav aria-label="أقسام التطبيق" className="iptv-desktop-nav">{views.map(({id,label,icon:Icon}) => <Button key={id} variant="ghost" className={view === id ? "active" : ""} onClick={() => changeView(id)}><Icon />{label}</Button>)}</nav><div className="iptv-header-actions"><Button variant="ghost" size="icon" aria-label="تثبيت التطبيق" title="تثبيت التطبيق" onClick={async () => { if(install) { await install.prompt(); await install.userChoice; setInstall(null); } else setInstallHelp(true); }}><Download /></Button><Button variant="ghost" size="icon" aria-label="المزيد" title="المزيد" onClick={() => setMenu(true)}><Settings /></Button></div></header>
     <main className="iptv-main"><div className="iptv-page-heading"><div><span className="iptv-eyebrow">ALMOGHANI IPTV</span><h1>{opened?.title ?? title}</h1></div><span className="iptv-count">{count} {view === "movies" ? "فيلم" : view === "series" ? opened ? "حلقة" : "مسلسل" : view === "favorites" ? "عنصر" : "قناة"}</span></div>
       <div className="iptv-workspace">
         <aside className="iptv-sidebar"><span className="iptv-sidebar-title">المكتبة</span>{views.map(({ id,label,icon:Icon }) => <Button variant="ghost" key={id} className={view === id ? "active" : ""} onClick={() => changeView(id)}><Icon />{label}<ChevronLeft /></Button>)}<div className="iptv-sidebar-divider" /><Button asChild variant="ghost"><Link to="/vip"><LockKeyhole />سمارتر الخاص<ChevronLeft /></Link></Button><Button asChild variant="ghost"><Link to="/"><House />الموقع الرئيسي<ChevronLeft /></Link></Button></aside>
@@ -74,6 +79,6 @@ export function IptvApp({ view }: { view: IptvView }) {
     </main>
     <nav className="iptv-bottom-nav" aria-label="التنقل السريع للتطبيق">{views.map(({id,label,icon:Icon}) => <Button variant="ghost" key={id} className={view === id ? "active" : ""} onClick={() => changeView(id)}><Icon /><span>{label}</span></Button>)}</nav>
     <Dialog open={menu} onOpenChange={setMenu}><DialogContent className="owner-panel w-[calc(100%-32px)] rounded-lg" dir="rtl"><DialogTitle>المزيد</DialogTitle><DialogDescription className="sr-only">الحساب والمكتبة</DialogDescription>{[{to:"/auth",label:"دخول الأعضاء"},{to:"/vip",label:"سمارتر الخاص"},{to:"/chat",label:"الدردشة"},{to:"/contact",label:"التواصل"},{to:"/",label:"الموقع الرئيسي"}].map((d) => <Button asChild variant="outline" key={d.to}><Link to={d.to} onClick={() => setMenu(false)}>{d.label}<ChevronLeft /></Link></Button>)}</DialogContent></Dialog>
-    <Dialog open={installHelp} onOpenChange={setInstallHelp}><DialogContent className="owner-panel w-[calc(100%-32px)] rounded-lg" dir="rtl"><DialogTitle>تثبيت ALMOGHANI IPTV</DialogTitle><DialogDescription>على الآيفون: المشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد: قائمة المتصفح ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</DialogDescription><img src="/icon-192.png" alt="ALMOGHANI IPTV" className="mx-auto h-20 w-20 rounded-lg" /></DialogContent></Dialog>
+    <Dialog open={installHelp} onOpenChange={setInstallHelp}><DialogContent className="owner-panel w-[calc(100%-32px)] rounded-lg" dir="rtl"><DialogTitle>تثبيت {iptvBrand.appName}</DialogTitle><DialogDescription>على الآيفون: المشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد: قائمة المتصفح ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</DialogDescription><img src={iptvBrand.appIcon} alt={iptvBrand.appName} className="mx-auto h-20 w-20 rounded-lg object-contain" /></DialogContent></Dialog>
   </div>;
 }

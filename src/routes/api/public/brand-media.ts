@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { normalizeRoyalConfig, ROYAL_SETTING_KEY } from "@/lib/royal-config";
+import { isApprovedBrandMedia, normalizeRoyalConfig, ROYAL_SETTING_KEY } from "@/lib/royal-config";
 
 export const Route = createFileRoute("/api/public/brand-media")({
   server: {
@@ -18,15 +18,12 @@ export const Route = createFileRoute("/api/public/brand-media")({
           .maybeSingle();
         const config = normalizeRoyalConfig(data?.value);
         const path = config.mediaPaths[id];
-        const approved = [
-          config.logo,
-          config.appIcon,
-          config.heroImage,
-          ...config.sections.map((s) => s.image),
-          ...config.banners.map((s) => s.image),
-        ].some((url) => url.startsWith(`/api/public/brand-media?id=${id}&v=`));
+        const approved = isApprovedBrandMedia(config, id);
         if (!path || !approved) return new Response("Not found", { status: 404 });
-        const { data: image, error } = await client.storage.from("site-brand-media").download(path);
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: image, error } = await supabaseAdmin.storage
+          .from("site-brand-media")
+          .download(path);
         if (error || !image) return new Response("Not found", { status: 404 });
         return new Response(image, {
           headers: {

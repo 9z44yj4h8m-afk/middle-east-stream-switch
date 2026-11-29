@@ -8,9 +8,11 @@ export const getRoyalConfig = createServerFn({ method: "GET" }).handler(async ()
   return (await readPublicBrandSettings()).platform;
 });
 
-export type SiteShellMode =
-  | { isRoyalHost: true; platform: RoyalConfig }
-  | { isRoyalHost: false; platform: null };
+export type SiteShellMode = {
+  isRoyalHost: boolean;
+  platform: RoyalConfig;
+  customBthAppName: { name: string; shortName: string } | null;
+};
 
 export const getSiteShellMode = createServerFn({ method: "GET" }).handler(
   async (): Promise<SiteShellMode> => {
@@ -19,8 +21,12 @@ export const getSiteShellMode = createServerFn({ method: "GET" }).handler(
       getRequestHeader("x-forwarded-host") ??
       getRequestHeader("host") ??
       getRequestHost({ xForwardedHost: true });
-    if (!isRoyalDesignHost(host)) return { isRoyalHost: false, platform: null };
-    return { isRoyalHost: true, platform: (await readPublicBrandSettings()).platform };
+    const settings = await readPublicBrandSettings();
+    return {
+      isRoyalHost: isRoyalDesignHost(host),
+      platform: settings.platform,
+      customBthAppName: settings.customBth ? settings.bth : null,
+    };
   },
 );
 

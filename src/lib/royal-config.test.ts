@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   defaultRoyalConfig,
+  isApprovedBrandMedia,
   normalizeRoyalConfig,
+  resolveRouteBrand,
+  routeMediaId,
   RoyalConfigSchema,
   royalManifestIdentity,
 } from "./royal-config";
@@ -43,6 +46,69 @@ describe("almoghani owner identity settings", () => {
     expect(
       RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, mediaPaths: { logo: "../secret.png" } })
         .success,
+    ).toBe(false);
+  });
+
+  it("applies global logo and app name to all links on both sites", () => {
+    const config = normalizeRoyalConfig({
+      ...defaultRoyalConfig,
+      appName: "المغني برو",
+      shortName: "المغني",
+      appIcon: "/api/public/brand-media?id=appIcon&v=500",
+    });
+    const onRoyal = resolveRouteBrand(config, "/live", { isRoyalHost: true });
+    const onFallback = resolveRouteBrand(config, "/iptv", { isRoyalHost: false });
+    expect(onRoyal.appName).toBe("المغني برو");
+    expect(onRoyal.appIcon).toBe("/api/public/brand-media?id=appIcon&v=500");
+    expect(onFallback.appName).toBe("المغني برو");
+    expect(onFallback.shortName).toBe("المغني");
+    expect(onFallback.appIcon).toBe("/api/public/brand-media?id=appIcon&v=500");
+  });
+
+  it("lets each link override its own logo and app name across both sites", () => {
+    const id = routeMediaId("/bth");
+    const bthLogo = `/api/public/brand-media?id=${id}&v=777`;
+    const config = normalizeRoyalConfig({
+      ...defaultRoyalConfig,
+      appName: "المغني العام",
+      shortName: "عام",
+      appIcon: "/api/public/brand-media?id=appIcon&v=500",
+      mediaPaths: { [id]: "brand/bth-logo.png" },
+      routeApps: {
+        "/bth": { logo: bthLogo, appName: "بث المغني الخاص", shortName: "البث" },
+      },
+    });
+    const bth = resolveRouteBrand(config, "/bth", {
+      isRoyalHost: false,
+      bthOverride: { name: "قديم", shortName: "قديم" },
+    });
+    const live = resolveRouteBrand(config, "/live", { isRoyalHost: false });
+    expect(bth.appIcon).toBe(bthLogo);
+    expect(bth.headerLogo).toBe(bthLogo);
+    expect(bth.appName).toBe("بث المغني الخاص");
+    expect(bth.shortName).toBe("البث");
+    expect(live.appName).toBe("المغني العام");
+    expect(live.appIcon).toBe("/api/public/brand-media?id=appIcon&v=500");
+    expect(isApprovedBrandMedia(config, id)).toBe(true);
+    expect(isApprovedBrandMedia(config, "unlisted_id")).toBe(false);
+  });
+
+  it("rejects unsafe per-link paths and script URLs", () => {
+    expect(
+      RoyalConfigSchema.safeParse({
+        ...defaultRoyalConfig,
+        routeApps: {
+          "https://evil.test": { logo: "", appName: "bad", shortName: "bad" },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      RoyalConfigSchema.safeParse({
+        ...defaultRoyalConfig,
+        routeApps: {
+          "/live": { logo: "javascript:alert(1)", appName: "", shortName: "" },
+        },
+      }).success,
     ).toBe(false);
   });
 });

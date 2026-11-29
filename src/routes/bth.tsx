@@ -32,6 +32,7 @@ import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/compon
 import { useMember } from "@/components/member-provider";
 import { royalThemeStyle } from "@/components/royal-home";
 import { Button } from "@/components/ui/button";
+import { resolveRouteBrand } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
   BTH_PROVIDERS,
@@ -153,10 +154,11 @@ function BroadcastPage() {
       .select("value")
       .eq("key", BTH_APP_NAME_SETTING_KEY)
       .maybeSingle();
-    const appName = normalizeBthAppName(data?.value);
+    const bthOverride = data?.value ? normalizeBthAppName(data.value) : null;
+    const resolved = resolveRouteBrand(platform, "/bth", { bthOverride });
     const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-    if (meta) meta.setAttribute("content", appName.shortName);
-  }, []);
+    if (meta) meta.setAttribute("content", resolved.shortName);
+  }, [platform]);
 
   const loadPublicBroadcast = useCallback(async () => {
     const current = getBthSession();
@@ -371,6 +373,7 @@ function BroadcastPage() {
             ? `البث الرئيسي النشط للجمهور · ${formatBthViewerCount(viewerCount)}`
             : "رابط نشط لهذه الجلسة فقط"
         : "ALMOGHANI LIVE";
+  const bthLogo = resolveRouteBrand(platform, "/bth").headerLogo;
 
   return (
     <div className="bth-studio bth-studio-royal" style={royalThemeStyle(platform)} dir="rtl">
@@ -379,7 +382,11 @@ function BroadcastPage() {
           <div className="bth-brand">
             <div className="bth-brand-mark" aria-hidden="true">
               <span className="bth-brand-wave" />
-              <Radio className="h-4 w-4" />
+              {bthLogo ? (
+                <img src={bthLogo} alt="" className="h-7 w-7 rounded object-contain" />
+              ) : (
+                <Radio className="h-4 w-4" />
+              )}
             </div>
             <div className="bth-brand-text">
               <div className="bth-wordmark" dir="ltr">

@@ -361,6 +361,7 @@
 .royal-sidebar nav button[aria-current="page"] {
   background: color-mix(in srgb, var(--royal-primary) 18%, var(--royal-panel));
   border-color: var(--royal-border);
+  color: var(--royal-text);
 }
 .royal-sidebar > button {
   margin-top: auto;
