@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Crown, Film, Heart, Home, LayoutGrid, Menu, Newspaper, Search, Settings, Tv } from "lucide-react";
 import { useCatalog } from "@/lib/site-config";
@@ -26,7 +26,7 @@ const destinations = [
   { to: "/portal", label: "واجهة الأقسام السابقة" },
 ] as const;
 
-export function LiveConsole() {
+export function LiveConsole({ themeStyle }: { themeStyle?: CSSProperties }) {
   const catalog = useCatalog();
   const search = useRouterState({ select: s => s.location.search as { channel?: string } });
   const list = useMemo(() => catalog.filter(c => c.streamUrl || c.youtubeId || c.youtubeChannelId), [catalog]);
@@ -47,8 +47,9 @@ export function LiveConsole() {
     setFavorites(prev => { const next = prev.includes(id) ? prev.filter(v => v !== id) : [...prev, id]; try { localStorage.setItem("almoghani-live-favorites", JSON.stringify(next)); } catch { /* optional storage */ } return next; });
   };
   const go = (step: number) => { if (!current || !list.length) return; const index = list.findIndex(c => c.id === current.id); setSelected(list[(index + step + list.length) % list.length]?.id ?? null); };
-  if (!current) return <div className="live-reference">لا توجد قنوات متاحة حاليًا</div>;
-  return <div className="live-reference" dir="rtl">
+  const paletteClass = themeStyle ? " live-reference-royal" : "";
+  if (!current) return <div className={`live-reference${paletteClass}`} style={themeStyle}>لا توجد قنوات متاحة حاليًا</div>;
+  return <div className={`live-reference${paletteClass}`} style={themeStyle} dir="rtl">
     <div className="live-reference-wrap">
       <header className="live-reference-header" dir="ltr">
         <Button variant="ghost" size="icon" title="القائمة" aria-label="القائمة" onClick={() => setMenuOpen(true)}><Menu /></Button>
@@ -85,6 +86,6 @@ export function LiveConsole() {
       <Button variant="ghost" className={view === "favorites" ? "active" : ""} onClick={() => { setView("favorites"); setCategory("all"); setQuery(""); }}><Heart /><span>المفضلة</span></Button>
       <Button variant="ghost" onClick={() => setMenuOpen(true)}><LayoutGrid /><span>المزيد</span></Button>
     </nav>
-    <Dialog open={menuOpen} onOpenChange={setMenuOpen}><DialogContent className="live-reference-dialog" dir="rtl"><DialogTitle>ALMOGHANI LIVE</DialogTitle><DialogDescription>الأقسام والحساب</DialogDescription><div className="live-reference-destinations">{destinations.map(d => <Button asChild variant="outline" key={d.to}><Link to={d.to} onClick={() => setMenuOpen(false)}>{d.label}<ChevronLeft /></Link></Button>)}</div></DialogContent></Dialog>
+    <Dialog open={menuOpen} onOpenChange={setMenuOpen}><DialogContent className={`live-reference-dialog${paletteClass}`} style={themeStyle} dir="rtl"><DialogTitle>ALMOGHANI LIVE</DialogTitle><DialogDescription>الأقسام والحساب</DialogDescription><div className="live-reference-destinations">{destinations.map(d => <Button asChild variant="outline" key={d.to}><Link to={d.to} onClick={() => setMenuOpen(false)}>{d.label}<ChevronLeft /></Link></Button>)}</div></DialogContent></Dialog>
   </div>;
 }

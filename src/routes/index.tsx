@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { LiveConsole } from "@/components/live-console";
-import { RoyalHome } from "@/components/royal-home";
+import { RoyalHome, royalThemeStyle } from "@/components/royal-home";
 import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
     const shell = await context.queryClient.ensureQueryData(siteShellModeQuery);
-    if (shell.isRoyalHost) await context.queryClient.ensureQueryData(royalConfigQuery);
+    await context.queryClient.ensureQueryData(royalConfigQuery);
     return shell;
   },
   head: ({ loaderData }) => {
@@ -57,5 +58,6 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const shell = Route.useLoaderData();
-  return shell.isRoyalHost ? <RoyalHome /> : <LiveConsole />;
+  const { data: platform } = useSuspenseQuery(royalConfigQuery);
+  return shell.isRoyalHost ? <RoyalHome /> : <LiveConsole themeStyle={royalThemeStyle(platform)} />;
 }

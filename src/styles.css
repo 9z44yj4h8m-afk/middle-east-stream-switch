@@ -1238,6 +1238,17 @@ body:has(.voice-studio-page) { overflow: hidden; }
   --reference-gold-fill: linear-gradient(110deg,oklch(0.89 0.1 90),var(--primary),oklch(0.75 0.11 80));
   color: var(--foreground); background: var(--background); font-family: "Figtree","IBM Plex Sans Arabic",sans-serif;
 }
+.live-reference-royal {
+  --background: var(--royal-bg); --foreground: var(--royal-text);
+  --surface-deep: var(--royal-bg); --secondary: var(--royal-panel);
+  --card: var(--royal-panel); --card-foreground: var(--royal-text);
+  --muted-foreground: var(--royal-muted); --primary: var(--royal-primary);
+  --primary-foreground: var(--royal-text); --border: var(--royal-border);
+  --input: var(--royal-border); --accent: var(--royal-panel);
+  --accent-foreground: var(--royal-secondary); --ring: var(--royal-secondary);
+  --sky: var(--royal-secondary); --reference-gold-fill: var(--royal-primary);
+}
+.live-reference-royal .live-reference-brand { color: var(--royal-text); }
 .live-reference { min-height:100dvh; padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom)); }
 .iptv-app { min-height:100dvh; padding-bottom:90px; --iptv-art-shade:linear-gradient(transparent,color-mix(in oklab,var(--background) 75%,transparent)); }
 .iptv-header { height:86px; display:flex; align-items:center; gap:26px; padding:0 max(24px,calc((100vw - 1320px)/2)); border-bottom:1px solid var(--border); }
