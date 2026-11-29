@@ -99,7 +99,7 @@ export function MicVoiceChanger() {
         <input type="range" min={1.1} max={2.2} step={0.05} value={ratio} onChange={(e) => setRatio(Number(e.target.value))} className="w-full accent-primary" />
       </label>
       <label className="flex items-center gap-2 text-sm text-foreground">
-        <input type="checkbox" checked={hear} onChange={(e) => setHear(e.target.checked)} /> أسمع صوتي وأنا أتكلم
+        <input type="checkbox" checked={hear} onChange={(e) => setHear(e.target.checked)} className="accent-primary" /> أسمع صوتي وأنا أتكلم
       </label>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={on ? stop : start} className={`rounded-xl px-5 py-2.5 font-bold ${on ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"}`}>

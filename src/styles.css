@@ -1249,6 +1249,19 @@ body:has(.voice-studio-page) { overflow: hidden; }
   --sky: var(--royal-secondary); --reference-gold-fill: var(--royal-primary);
 }
 .live-reference-royal .live-reference-brand { color: var(--royal-text); }
+.royal-surface {
+  --background: var(--royal-bg); --foreground: var(--royal-text);
+  --surface: var(--royal-panel); --surface-deep: var(--royal-bg);
+  --card: var(--royal-panel); --card-foreground: var(--royal-text);
+  --primary: var(--royal-primary); --primary-foreground: var(--royal-text);
+  --secondary: var(--royal-panel); --secondary-foreground: var(--royal-text);
+  --muted: var(--royal-panel); --muted-foreground: var(--royal-muted);
+  --accent: var(--royal-panel); --accent-foreground: var(--royal-secondary);
+  --border: var(--royal-border); --input: var(--royal-border);
+  --ring: var(--royal-secondary);
+  background: var(--royal-bg); color: var(--royal-text);
+  font-family: var(--royal-font), "IBM Plex Sans Arabic", sans-serif;
+}
 .live-reference { min-height:100dvh; padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom)); }
 .iptv-app { min-height:100dvh; padding-bottom:90px; --iptv-art-shade:linear-gradient(transparent,color-mix(in oklab,var(--background) 75%,transparent)); }
 .iptv-header { height:86px; display:flex; align-items:center; gap:26px; padding:0 max(24px,calc((100vw - 1320px)/2)); border-bottom:1px solid var(--border); }
@@ -1599,6 +1612,51 @@ body:has(.voice-studio-page) { overflow: hidden; }
     var(--bth-graphite-0);
   padding-bottom: max(28px, env(safe-area-inset-bottom));
   overflow-x: clip;
+}
+
+.bth-studio-royal {
+  --bth-graphite-0: var(--royal-bg);
+  --bth-graphite-1: var(--royal-panel);
+  --bth-graphite-2: color-mix(in oklab, var(--royal-panel) 80%, var(--royal-border));
+  --bth-silver: var(--royal-text);
+  --bth-silver-mid: color-mix(in oklab, var(--royal-text) 78%, var(--royal-muted));
+  --bth-silver-dim: var(--royal-muted);
+  --bth-gold: var(--royal-primary);
+  --bth-gold-bright: var(--royal-secondary);
+  --bth-gold-deep: color-mix(in oklab, var(--royal-primary) 76%, var(--royal-bg));
+  --bth-gold-ink: var(--royal-text);
+  --bth-indigo: var(--royal-primary);
+  --bth-electric: var(--royal-secondary);
+  --bth-border: color-mix(in oklab, var(--royal-border) 62%, transparent);
+  --bth-border-strong: var(--royal-border);
+  --bth-border-gold: color-mix(in oklab, var(--royal-primary) 52%, var(--royal-border));
+  --background: var(--royal-bg);
+  --foreground: var(--royal-text);
+  --card: var(--royal-panel);
+  --card-foreground: var(--royal-text);
+  --primary: var(--royal-primary);
+  --primary-foreground: var(--royal-text);
+  --secondary: var(--royal-panel);
+  --secondary-foreground: var(--royal-text);
+  --muted-foreground: var(--royal-muted);
+  --border: var(--royal-border);
+  --input: var(--royal-border);
+  --ring: var(--royal-secondary);
+  font-family: var(--royal-font), "IBM Plex Sans Arabic", sans-serif !important;
+}
+
+.bth-studio-royal .bth-gold-btn,
+.bth-studio-royal .bth-ai-submit,
+.bth-studio-royal .bth-ai-user-bubble {
+  border-color: color-mix(in oklab, var(--royal-secondary) 55%, var(--royal-primary));
+  background: linear-gradient(180deg, var(--royal-primary), color-mix(in oklab, var(--royal-primary) 78%, var(--royal-bg))) !important;
+  color: var(--royal-text) !important;
+}
+
+.bth-studio-royal .bth-ai-submit:hover:not(:disabled) {
+  background: var(--royal-primary) !important;
+  color: var(--royal-text) !important;
+  filter: brightness(1.08);
 }
 
 .bth-topbar {

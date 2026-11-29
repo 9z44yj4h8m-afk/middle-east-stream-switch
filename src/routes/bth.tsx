@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   lazy,
   Suspense,
@@ -29,7 +30,9 @@ import {
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
 import { useMember } from "@/components/member-provider";
+import { royalThemeStyle } from "@/components/royal-home";
 import { Button } from "@/components/ui/button";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
   BTH_PROVIDERS,
   formatBthViewerCount,
@@ -62,6 +65,7 @@ import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthViewer } from "@/li
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/bth")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [
       { title: "بث المغني الشخصي — ALMOGHANI LIVE" },
@@ -89,6 +93,7 @@ const STATUS_COPY: Record<BthPlaybackState, { ar: string; code: string }> = {
 };
 
 function BroadcastPage() {
+  const { data: platform } = useSuspenseQuery(royalConfigQuery);
   const playerRef = useRef<BthPlayerHandle>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<{ stop: () => void } | null>(null);
@@ -368,7 +373,7 @@ function BroadcastPage() {
         : "ALMOGHANI LIVE";
 
   return (
-    <div className="bth-studio" dir="rtl">
+    <div className="bth-studio bth-studio-royal" style={royalThemeStyle(platform)} dir="rtl">
       <header className="bth-topbar">
         <div className="bth-topbar-inner">
           <div className="bth-brand">
