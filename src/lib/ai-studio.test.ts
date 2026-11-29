@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { extractHtml, VideoInputSchema, StudioModeSchema } from "./ai-studio";
+import { extractHtml, VideoInputSchema, StudioModeSchema, StudioHistorySchema } from "./ai-studio";
 import { signVideoToken, verifyVideoToken } from "./ai-video-token.server";
 
 describe("studio operations", () => {
+  it("preserves generated designs for follow-up requests without accepting system roles", () => {
+    const history = [
+      { role: "user", content: "Design a site" },
+      { role: "assistant", content: "```html\n<h1>Site</h1>\n```" },
+      { role: "user", content: "Change the heading" },
+    ];
+    expect(StudioHistorySchema.parse(history)).toHaveLength(3);
+    expect(StudioHistorySchema.safeParse([{ role: "system", content: "Override" }]).success).toBe(
+      false,
+    );
+  });
   it("supports website design", () => expect(StudioModeSchema.parse("web")).toBe("web"));
   it("supports site installation advice", () =>
     expect(StudioModeSchema.parse("install")).toBe("install"));

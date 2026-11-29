@@ -21,6 +21,16 @@ export const studioModes = [
 ] as const;
 export type StudioMode = (typeof studioModes)[number]["id"];
 export const StudioModeSchema = z.enum(["chat", "web", "install", "social"]);
+export const StudioHistorySchema = z
+  .array(
+    z.discriminatedUnion("role", [
+      z.object({ role: z.literal("user"), content: z.string().trim().min(1).max(4000) }),
+      z.object({ role: z.literal("assistant"), content: z.string().trim().min(1).max(12000) }),
+    ]),
+  )
+  .min(1)
+  .max(30)
+  .refine((messages) => messages.at(-1)?.role === "user", "اختم الطلب برسالة المستخدم.");
 export const VideoInputSchema = z.object({
   prompt: z.string().trim().min(3).max(4000),
   aspectRatio: z.enum(["16:9", "9:16"]),

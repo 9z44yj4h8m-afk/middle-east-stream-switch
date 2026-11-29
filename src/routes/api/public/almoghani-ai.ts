@@ -11,7 +11,12 @@ import { z } from "zod";
 import { requireApiUser } from "@/lib/auth-request.server";
 import { channels } from "@/lib/channels";
 import { AiAttachmentsSchema, attachmentInput } from "@/lib/ai-attachments";
-import { professionalInstructions, StudioModeSchema, studioInstructions } from "@/lib/ai-studio";
+import {
+  professionalInstructions,
+  StudioModeSchema,
+  StudioHistorySchema,
+  studioInstructions,
+} from "@/lib/ai-studio";
 
 const CATALOG = channels
   .map((c) => `- ${c.name} | ${c.category} | /live?channel=${c.id}`)
@@ -36,15 +41,7 @@ ${CATALOG}
 const RequestSchema = z.object({
   mode: StudioModeSchema.optional().default("chat"),
   attachments: AiAttachmentsSchema.optional().default([]),
-  messages: z
-    .array(
-      z.object({
-        role: z.literal("user"),
-        content: z.string().trim().min(1).max(4000),
-      }),
-    )
-    .min(1)
-    .max(30),
+  messages: StudioHistorySchema,
 });
 
 function errorMessageFor(err: unknown): string {
@@ -108,15 +105,22 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
             {
               model: "openai/gpt-6-astra",
               instructions: `${INSTRUCTIONS}\n\n${professionalInstructions}\n\n${studioInstructions[parsed.data.mode]}`,
-              input: turns.map((m, index) => ({
-                role: "user" as const,
-                content: [
-                  { type: "input_text" as const, text: m.content },
-                  ...(index === turns.length - 1
-                    ? parsed.data.attachments.map(attachmentInput)
-                    : []),
-                ],
-              })),
+              input: turns.map((m, index) =>
+                m.role === "assistant"
+                  ? {
+                      role: "assistant" as const,
+                      content: [{ type: "output_text" as const, text: m.content }],
+                    }
+                  : {
+                      role: "user" as const,
+                      content: [
+                        { type: "input_text" as const, text: m.content },
+                        ...(index === turns.length - 1
+                          ? parsed.data.attachments.map(attachmentInput)
+                          : []),
+                      ],
+                    },
+              ),
               reasoning: { effort: "medium" },
             },
             { signal: request.signal },

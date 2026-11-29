@@ -270,14 +270,15 @@ export function AlmoghaniAiPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
-      const userTurns = history
-        .filter((m) => m.role === "user")
-        .map(({ content }) => ({ role: "user" as const, content }));
+      const conversationTurns = history.map(({ role, content }) => ({
+        role,
+        content: content.slice(0, role === "assistant" ? 12000 : 4000),
+      }));
       const res = await fetch("/api/public/almoghani-ai", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          messages: userTurns,
+          messages: conversationTurns,
           attachments: sentAttachments,
           mode: studioMode === "video" ? "chat" : studioMode,
         }),
@@ -451,18 +452,55 @@ export function AlmoghaniAiPage() {
 
       <main ref={listRef} className="almoghani-ai-scroll" aria-live="polite">
         <div hidden={studioMode !== "video"}>
-          <AiVideoStudio userId={user?.id ?? null} />
+          <AiVideoStudio key={user?.id ?? "guest"} userId={user?.id ?? null} />
         </div>
         {studioMode === "video" ? null : messages.length === 0 ? (
           <section className="almoghani-ai-welcome">
             <div className="almoghani-ai-welcome-badge">
               <img src={logoSrc} alt={active.welcomeTitle} />
             </div>
-            <h1>{studioMode === "chat" ? active.welcomeTitle : studioModes.find((mode) => mode.id === studioMode)?.title}</h1>
-            <p>{studioMode === "chat" ? active.welcomeSubtitle : studioModes.find((mode) => mode.id === studioMode)?.placeholder}</p>
-            {studioMode !== "chat" && <div className="almoghani-ai-prompts">
-              {(studioMode === "web" ? ["صمم متجرًا عربيًا متكاملًا بملف HTML واحد", "صمم واجهة تطبيق للبث المباشر بملف HTML واحد"] : studioMode === "install" ? ["جهّز متطلبات تحويل موقعي إلى تطبيق على آيفون وأندرويد", "اكتب ملف manifest لتثبيت موقعي كتطبيق"] : ["جهّز خطة محتوى أسبوعية لإنستغرام لجمهور سعودي", "اكتب سيناريو فيديو قصير لترويج تطبيق بث مباشر"]).map((prompt) => <Button variant="outline" className="almoghani-ai-prompt" key={prompt} onClick={() => { setInput(prompt); textareaRef.current?.focus(); }}><PenLine /><span>{prompt}</span></Button>)}
-            </div>}
+            <h1>
+              {studioMode === "chat"
+                ? active.welcomeTitle
+                : studioModes.find((mode) => mode.id === studioMode)?.title}
+            </h1>
+            <p>
+              {studioMode === "chat"
+                ? active.welcomeSubtitle
+                : studioModes.find((mode) => mode.id === studioMode)?.placeholder}
+            </p>
+            {studioMode !== "chat" && (
+              <div className="almoghani-ai-prompts">
+                {(studioMode === "web"
+                  ? [
+                      "صمم متجرًا عربيًا متكاملًا بملف HTML واحد",
+                      "صمم واجهة تطبيق للبث المباشر بملف HTML واحد",
+                    ]
+                  : studioMode === "install"
+                    ? [
+                        "جهّز متطلبات تحويل موقعي إلى تطبيق على آيفون وأندرويد",
+                        "اكتب ملف manifest لتثبيت موقعي كتطبيق",
+                      ]
+                    : [
+                        "جهّز خطة محتوى أسبوعية لإنستغرام لجمهور سعودي",
+                        "اكتب سيناريو فيديو قصير لترويج تطبيق بث مباشر",
+                      ]
+                ).map((prompt) => (
+                  <Button
+                    variant="outline"
+                    className="almoghani-ai-prompt"
+                    key={prompt}
+                    onClick={() => {
+                      setInput(prompt);
+                      textareaRef.current?.focus();
+                    }}
+                  >
+                    <PenLine />
+                    <span>{prompt}</span>
+                  </Button>
+                ))}
+              </div>
+            )}
             {studioMode === "chat" && active.sections.length > 0 && (
               <div
                 className={
