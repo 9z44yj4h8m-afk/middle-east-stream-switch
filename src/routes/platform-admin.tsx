@@ -1,0 +1,25 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { RoyalDashboard } from "@/components/admin/royal-dashboard";
+import { royalConfigQuery } from "@/lib/royal-config-query";
+export const Route = createFileRoute("/platform-admin")({
+  ssr: false,
+  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
+  head: () => ({
+    meta: [
+      { title: "almoghani — لوحة الهوية والمحتوى" },
+      {
+        name: "description",
+        content: "لوحة مالك almoghani لتعديل الهوية والشعار والتطبيق والأقسام والأزرار.",
+      },
+      { property: "og:title", content: "almoghani — لوحة الهوية والمحتوى" },
+      {
+        property: "og:description",
+        content: "إدارة الموقع واسم وأيقونة التطبيق والمحتوى من لوحة واحدة.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: RoyalDashboard,
+});

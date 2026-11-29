@@ -34,6 +34,7 @@ import { Route as ManageChannelsRouteImport } from './routes/manage-channels'
 import { Route as MicRouteImport } from './routes/mic'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MyAccountRouteImport } from './routes/my-account'
+import { Route as PlatformAdminRouteImport } from './routes/platform-admin'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as QuranRouteImport } from './routes/quran'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -56,6 +57,7 @@ import { Route as ApiPublicAppManifestRouteImport } from './routes/api/public/ap
 import { Route as ApiPublicBotAvatarRouteImport } from './routes/api/public/bot-avatar'
 import { Route as ApiPublicBotVoiceRouteImport } from './routes/api/public/bot-voice'
 import { Route as ApiPublicBotVoiceTurnRouteImport } from './routes/api/public/bot-voice-turn'
+import { Route as ApiPublicBrandMediaRouteImport } from './routes/api/public/brand-media'
 import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
 import { Route as ApiPublicVoiceListenRouteImport } from './routes/api/public/voice-listen'
@@ -186,6 +188,11 @@ const MyAccountRoute = MyAccountRouteImport.update({
   path: '/my-account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlatformAdminRoute = PlatformAdminRouteImport.update({
+  id: '/platform-admin',
+  path: '/platform-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
@@ -296,6 +303,11 @@ const ApiPublicBotVoiceTurnRoute = ApiPublicBotVoiceTurnRouteImport.update({
   path: '/api/public/bot-voice-turn',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBrandMediaRoute = ApiPublicBrandMediaRouteImport.update({
+  id: '/api/public/brand-media',
+  path: '/api/public/brand-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHlsRoute = ApiPublicHlsRouteImport.update({
   id: '/api/public/hls',
   path: '/api/public/hls',
@@ -344,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -366,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
+  '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -397,6 +411,7 @@ export interface FileRoutesByTo {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -419,6 +434,7 @@ export interface FileRoutesByTo {
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
+  '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -451,6 +467,7 @@ export interface FileRoutesById {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -473,6 +490,7 @@ export interface FileRoutesById {
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
   '/api/public/bot-voice': typeof ApiPublicBotVoiceRoute
   '/api/public/bot-voice-turn': typeof ApiPublicBotVoiceTurnRoute
+  '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -506,6 +524,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/platform-admin'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -528,6 +547,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
+    | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/voice-listen'
@@ -559,6 +579,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/platform-admin'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -581,6 +602,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
+    | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/voice-listen'
@@ -612,6 +634,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/platform-admin'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -634,6 +657,7 @@ export interface FileRouteTypes {
     | '/api/public/bot-avatar'
     | '/api/public/bot-voice'
     | '/api/public/bot-voice-turn'
+    | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/voice-listen'
@@ -666,6 +690,7 @@ export interface RootRouteChildren {
   MicRoute: typeof MicRoute
   MoviesRoute: typeof MoviesRoute
   MyAccountRoute: typeof MyAccountRoute
+  PlatformAdminRoute: typeof PlatformAdminRoute
   PortalRoute: typeof PortalRoute
   QuranRoute: typeof QuranRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -688,6 +713,7 @@ export interface RootRouteChildren {
   ApiPublicBotAvatarRoute: typeof ApiPublicBotAvatarRoute
   ApiPublicBotVoiceRoute: typeof ApiPublicBotVoiceRoute
   ApiPublicBotVoiceTurnRoute: typeof ApiPublicBotVoiceTurnRoute
+  ApiPublicBrandMediaRoute: typeof ApiPublicBrandMediaRoute
   ApiPublicHlsRoute: typeof ApiPublicHlsRoute
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
   ApiPublicVoiceListenRoute: typeof ApiPublicVoiceListenRoute
@@ -871,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/platform-admin': {
+      id: '/platform-admin'
+      path: '/platform-admin'
+      fullPath: '/platform-admin'
+      preLoaderRoute: typeof PlatformAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal': {
       id: '/portal'
       path: '/portal'
@@ -1025,6 +1058,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBotVoiceTurnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/brand-media': {
+      id: '/api/public/brand-media'
+      path: '/api/public/brand-media'
+      fullPath: '/api/public/brand-media'
+      preLoaderRoute: typeof ApiPublicBrandMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hls': {
       id: '/api/public/hls'
       path: '/api/public/hls'
@@ -1082,6 +1122,7 @@ const rootRouteChildren: RootRouteChildren = {
   MicRoute: MicRoute,
   MoviesRoute: MoviesRoute,
   MyAccountRoute: MyAccountRoute,
+  PlatformAdminRoute: PlatformAdminRoute,
   PortalRoute: PortalRoute,
   QuranRoute: QuranRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -1104,6 +1145,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBotAvatarRoute: ApiPublicBotAvatarRoute,
   ApiPublicBotVoiceRoute: ApiPublicBotVoiceRoute,
   ApiPublicBotVoiceTurnRoute: ApiPublicBotVoiceTurnRoute,
+  ApiPublicBrandMediaRoute: ApiPublicBrandMediaRoute,
   ApiPublicHlsRoute: ApiPublicHlsRoute,
   ApiPublicIptvRoute: ApiPublicIptvRoute,
   ApiPublicVoiceListenRoute: ApiPublicVoiceListenRoute,

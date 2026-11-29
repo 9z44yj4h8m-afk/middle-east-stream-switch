@@ -50,6 +50,20 @@
       "when": 1795953426462,
       "tag": "0006_allow_longer_library_pin_and_harden_private_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795970091041,
+      "tag": "0007_site_brand_media_owner_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795970502299,
+      "tag": "0008_published_brand_artwork_reads",
+      "breakpoints": true
     }
   ]
 }

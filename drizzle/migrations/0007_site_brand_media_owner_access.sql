@@ -1,0 +1,4 @@
+CREATE POLICY "Admins read brand media" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'site-brand-media' AND (select public.has_role((select auth.uid()), 'admin')));
+CREATE POLICY "Admins upload brand media" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'site-brand-media' AND (select public.has_role((select auth.uid()), 'admin')));
+CREATE POLICY "Admins update brand media" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'site-brand-media' AND (select public.has_role((select auth.uid()), 'admin'))) WITH CHECK (bucket_id = 'site-brand-media' AND (select public.has_role((select auth.uid()), 'admin')));
+CREATE POLICY "Admins delete brand media" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'site-brand-media' AND (select public.has_role((select auth.uid()), 'admin')));
