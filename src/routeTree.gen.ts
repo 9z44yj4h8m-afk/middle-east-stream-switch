@@ -40,6 +40,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScheduleAdminRouteImport } from './routes/schedule-admin'
 import { Route as SectionsRouteImport } from './routes/sections'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
+import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as VipRouteImport } from './routes/vip'
 import { Route as VoiceChatRouteImport } from './routes/voice-chat'
@@ -215,6 +216,11 @@ const SubscriptionRoute = SubscriptionRouteImport.update({
   path: '/subscription',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TemplatesRoute = TemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnlockRoute = UnlockRouteImport.update({
   id: '/unlock',
   path: '/unlock',
@@ -344,6 +350,7 @@ export interface FileRoutesByFullPath {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/subscription': typeof SubscriptionRoute
+  '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/subscription': typeof SubscriptionRoute
+  '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -449,6 +457,7 @@ export interface FileRoutesById {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/subscription': typeof SubscriptionRoute
+  '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -503,6 +512,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/subscription'
+    | '/templates'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/subscription'
+    | '/templates'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -607,6 +618,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/subscription'
+    | '/templates'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -660,6 +672,7 @@ export interface RootRouteChildren {
   ScheduleAdminRoute: typeof ScheduleAdminRoute
   SectionsRoute: typeof SectionsRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  TemplatesRoute: typeof TemplatesRoute
   UnlockRoute: typeof UnlockRoute
   VipRoute: typeof VipRoute
   VoiceChatRoute: typeof VoiceChatRoute
@@ -900,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/templates': {
+      id: '/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof TemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unlock': {
       id: '/unlock'
       path: '/unlock'
@@ -1068,6 +1088,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScheduleAdminRoute: ScheduleAdminRoute,
   SectionsRoute: SectionsRoute,
   SubscriptionRoute: SubscriptionRoute,
+  TemplatesRoute: TemplatesRoute,
   UnlockRoute: UnlockRoute,
   VipRoute: VipRoute,
   VoiceChatRoute: VoiceChatRoute,
