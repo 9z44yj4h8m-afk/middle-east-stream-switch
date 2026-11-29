@@ -21,7 +21,7 @@ export type BthButtonLabels = {
 export type BthButtonLabelKey = keyof BthButtonLabels;
 
 export const DEFAULT_BTH_BUTTON_LABELS: Readonly<BthButtonLabels> = {
-  startBroadcast: "بداية البث",
+  startBroadcast: "بدء الشاشة",
   startAudience: "بدء البث للجمهور",
   stopAudience: "إنهاء بث الجمهور",
   minimizeScreen: "تصغير الشاشة",
@@ -29,7 +29,7 @@ export const DEFAULT_BTH_BUTTON_LABELS: Readonly<BthButtonLabels> = {
   copyLink: "نسخ الرابط",
   shareLink: "مشاركة",
   playStream: "تشغيل",
-  refreshStream: "تحديث",
+  refreshStream: "تحديث البث",
   screenSource: "الشاشة",
   cameraSource: "الكاميرا",
   previewSite: "معاينة الموقع",
@@ -44,7 +44,7 @@ export type BthButtonLabelField = {
 };
 
 export const BTH_BUTTON_LABEL_FIELDS: readonly BthButtonLabelField[] = [
-  { key: "startBroadcast", title: "زر بداية البث (المعاينة)", group: "controls" },
+  { key: "startBroadcast", title: "زر بدء الشاشة (داخل اللوحة)", group: "controls" },
   { key: "startAudience", title: "زر بدء البث للجمهور", group: "controls" },
   { key: "stopAudience", title: "زر إنهاء بث الجمهور", group: "controls" },
   { key: "minimizeScreen", title: "زر تصغير الشاشة", group: "controls" },
@@ -72,16 +72,19 @@ function cleanLabel(value: unknown, fallback: string): string {
 
 export function normalizeBthButtonLabels(raw: unknown): BthButtonLabels {
   const src = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const startBroadcast = cleanLabel(src["startBroadcast"], DEFAULT_BTH_BUTTON_LABELS.startBroadcast);
+  const startAudience = cleanLabel(src["startAudience"], DEFAULT_BTH_BUTTON_LABELS.startAudience);
+  const refreshStream = cleanLabel(src["refreshStream"], DEFAULT_BTH_BUTTON_LABELS.refreshStream);
   return {
-    startBroadcast: cleanLabel(src["startBroadcast"], DEFAULT_BTH_BUTTON_LABELS.startBroadcast),
-    startAudience: cleanLabel(src["startAudience"], DEFAULT_BTH_BUTTON_LABELS.startAudience),
+    startBroadcast: ["بداية البث", "مشاركة الشاشة"].includes(startBroadcast) ? DEFAULT_BTH_BUTTON_LABELS.startBroadcast : startBroadcast,
+    startAudience: startAudience === "بدء البث" ? DEFAULT_BTH_BUTTON_LABELS.startAudience : startAudience,
     stopAudience: cleanLabel(src["stopAudience"], DEFAULT_BTH_BUTTON_LABELS.stopAudience),
     minimizeScreen: cleanLabel(src["minimizeScreen"], DEFAULT_BTH_BUTTON_LABELS.minimizeScreen),
     maximizeScreen: cleanLabel(src["maximizeScreen"], DEFAULT_BTH_BUTTON_LABELS.maximizeScreen),
     copyLink: cleanLabel(src["copyLink"], DEFAULT_BTH_BUTTON_LABELS.copyLink),
     shareLink: cleanLabel(src["shareLink"], DEFAULT_BTH_BUTTON_LABELS.shareLink),
     playStream: cleanLabel(src["playStream"], DEFAULT_BTH_BUTTON_LABELS.playStream),
-    refreshStream: cleanLabel(src["refreshStream"], DEFAULT_BTH_BUTTON_LABELS.refreshStream),
+    refreshStream: refreshStream === "تحديث" ? DEFAULT_BTH_BUTTON_LABELS.refreshStream : refreshStream,
     screenSource: cleanLabel(src["screenSource"], DEFAULT_BTH_BUTTON_LABELS.screenSource),
     cameraSource: cleanLabel(src["cameraSource"], DEFAULT_BTH_BUTTON_LABELS.cameraSource),
     previewSite: cleanLabel(src["previewSite"], DEFAULT_BTH_BUTTON_LABELS.previewSite),

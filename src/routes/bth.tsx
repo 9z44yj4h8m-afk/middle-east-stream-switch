@@ -11,26 +11,20 @@ import {
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Camera,
   Check,
   Copy,
   Eye,
   Link2,
-  Lock,
   LayoutDashboard,
   Maximize2,
-  Mic,
-  MicOff,
   MessageCircle,
   Minimize2,
   MonitorPlay,
-  MonitorUp,
   Play,
   Radio,
   RefreshCw,
   Share2,
   ShieldCheck,
-  Square,
   X,
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
@@ -56,20 +50,15 @@ import {
   getBthLiveViewerCount,
   getBthSession,
   setBthAudienceLive,
-  setBthCaptureSource,
-  setBthLocalMedia,
-  setBthMicEnabled,
   setBthMinimized,
   setBthPageMounted,
   setBthPublicState,
   setBthStream,
-  startBthSessionBroadcaster,
   stopBthSessionBroadcaster,
   stopBthSessionLocalMedia,
   useBthSession,
 } from "@/lib/bth-session";
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthViewer } from "@/lib/bth-webrtc";
-import { loginOwner } from "@/lib/admin-login.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/bth")({
@@ -106,10 +95,9 @@ function BroadcastPage() {
 
   const checkOwnerFn = useServerFn(checkBthOwner);
   const saveBroadcastFn = useServerFn(saveBthPublicBroadcast);
-  const ownerLoginFn = useServerFn(loginOwner);
   const { user } = useMember();
   const session = useBthSession();
-  const { stream, localMedia, captureSource, micEnabled, audienceLive, publicState, minimized } = session;
+  const { stream, localMedia, captureSource, audienceLive, publicState, minimized } = session;
   const viewerCount = getBthLiveViewerCount(session);
 
   const [input, setInput] = useState("");
@@ -118,15 +106,9 @@ function BroadcastPage() {
   const [playbackState, setPlaybackState] = useState<BthPlaybackState>("idle");
   const [muted, setMuted] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [busyAction, setBusyAction] = useState<"capture" | "publish" | null>(null);
   const [error, setError] = useState("");
   const [studioError, setStudioError] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
-  const [showAuthBox, setShowAuthBox] = useState(false);
-  const [ownerPassword, setOwnerPassword] = useState("");
-  const [authError, setAuthError] = useState("");
-  const [authBusy, setAuthBusy] = useState(false);
-  const [pendingPublish, setPendingPublish] = useState(false);
   const [shareUrl, setShareUrl] = useState("https://almoghani.net/bth");
   const [copiedLink, setCopiedLink] = useState(false);
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
@@ -294,135 +276,7 @@ function BroadcastPage() {
     setRefreshKey((k) => k + 1);
   };
 
-  const handleStartPreview = async () => {
-    setError("");
-    setStudioError("");
-    setStatusNotice("");
-    setBusyAction("capture");
-    stopViewer();
-    stopBthSessionLocalMedia();
-    setBthStream(null);
-    setBthAudienceLive(false);
-    try {
-      let media: MediaStream;
-      if (captureSource === "screen") {
-        if (!navigator.mediaDevices?.getDisplayMedia) {
-          setStudioError("مشاركة الشاشة غير متاحة على متصفح الآيفون؛ اختر «الكاميرا» أو الصق رابط بث مباشر بالأسفل.");
-          return;
-        }
-        media = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 30 } },
-          audio: true,
-        });
-      } else {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          setStudioError("الوصول للكاميرا غير متاح في هذا المتصفح.");
-          return;
-        }
-        media = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: micEnabled,
-        });
-      }
-
-      if (captureSource === "screen" && micEnabled && navigator.mediaDevices?.getUserMedia) {
-        try {
-          const micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-          micStream.getAudioTracks().forEach((track) => media.addTrack(track));
-        } catch {
-          setStatusNotice("بدأت معاينة الشاشة بدون مايكروفون بسبب عدم منح الإذن.");
-        }
-      }
-
-      setBthLocalMedia(media, () => {
-        if (getBthSession().audienceLive) void handleStopAudience();
-        stopBthSessionLocalMedia();
-        setPlaybackState("idle");
-      });
-      setStatusNotice("المعاينة جاهزة — اضغط «بدء البث للجمهور» عندما تكون مستعداً.");
-    } catch (e) {
-      const name = e instanceof Error ? e.name : "";
-      setStudioError(
-        name === "NotAllowedError"
-          ? "لم تسمح بمشاركة الشاشة أو الكاميرا. أعد الضغط على «بداية البث» ومنح الإذن."
-          : "تعذر فتح الشاشة أو الكاميرا حالياً. تحقق من الأذونات وحاول مجدداً.",
-      );
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const executePublishToAudience = async () => {
-    setError("");
-    setStudioError("");
-    setStatusNotice("");
-    const current = getBthSession();
-    const activeMedia = current.localMedia;
-    const activeStream = current.stream;
-    if (!activeMedia && !activeStream) {
-      setStudioError("اضغط «بداية البث» لاختيار الشاشة أو الكاميرا، أو شغّل رابط بث بالأسفل أولاً.");
-      return;
-    }
-
-    setBusyAction("publish");
-    try {
-      if (activeMedia) {
-        const sessionId = `bth_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-        const res = await saveBroadcastFn({
-          data: { action: "start_webrtc", sessionId, source: current.captureSource },
-        });
-        startBthSessionBroadcaster(activeMedia, sessionId);
-        setBthPublicState(res.state);
-        setBthAudienceLive(true);
-        setStatusNotice("البث مباشر للجمهور الآن — سيبقى شغالاً حتى لو تنقّلت في الموقع، ويمكنك نسخ الرابط وإرساله لأصدقائك.");
-      } else if (activeStream) {
-        const res = await saveBroadcastFn({
-          data: { action: "start_link", sourceUrl: activeStream.sourceUrl },
-        });
-        setBthPublicState(res.state);
-        setBthAudienceLive(true);
-        await notifyBthPublicRefresh();
-        setStatusNotice("تم نشر البث للجمهور — سيبقى شغالاً حتى لو خرجت من الصفحة أو أغلقت المتصفح.");
-      }
-    } catch (e) {
-      setStudioError(e instanceof Error ? e.message : "تعذر بدء البث للجمهور حالياً.");
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const handleStartAudience = async () => {
-    setError("");
-    setStudioError("");
-    const current = getBthSession();
-    if (!current.localMedia && !current.stream) {
-      setStudioError("اضغط «بداية البث» لاختيار الشاشة أو الكاميرا، أو شغّل رابط بث بالأسفل أولاً.");
-      return;
-    }
-    setBusyAction("publish");
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (sessionData.session) {
-        const check = await checkOwnerFn();
-        if (check.isAdmin) {
-          await executePublishToAudience();
-          return;
-        }
-      }
-      setPendingPublish(true);
-      setShowAuthBox(true);
-      setAuthError("");
-    } catch {
-      setPendingPublish(true);
-      setShowAuthBox(true);
-      setAuthError("");
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
   const handleStopAudience = async () => {
-    setBusyAction("publish");
     try {
       stopBthSessionBroadcaster();
       const res = await saveBroadcastFn({ data: { action: "stop" } });
@@ -431,43 +285,6 @@ function BroadcastPage() {
       setStatusNotice("تم إنهاء البث للجمهور.");
     } catch (e) {
       setStudioError(e instanceof Error ? e.message : "تعذر إنهاء البث.");
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const handleOwnerLogin = async (ev: FormEvent<HTMLFormElement>) => {
-    ev.preventDefault();
-    if (!ownerPassword.trim()) {
-      setAuthError("أدخل كلمة مرور المالك.");
-      return;
-    }
-    setAuthBusy(true);
-    setAuthError("");
-    try {
-      const res = await ownerLoginFn({ data: { password: ownerPassword.trim() } });
-      if (!res.ok) {
-        setAuthError("كلمة المرور غير صحيحة.");
-        return;
-      }
-      const { error: setErr } = await supabase.auth.setSession({
-        access_token: res.access_token,
-        refresh_token: res.refresh_token,
-      });
-      if (setErr) {
-        setAuthError("تعذر تفعيل الجلسة؛ حاول مرة أخرى.");
-        return;
-      }
-      setOwnerPassword("");
-      setShowAuthBox(false);
-      if (pendingPublish) {
-        setPendingPublish(false);
-        await executePublishToAudience();
-      }
-    } catch {
-      setAuthError("تعذر التحقق حالياً؛ حاول مرة أخرى.");
-    } finally {
-      setAuthBusy(false);
     }
   };
 
@@ -487,7 +304,7 @@ function BroadcastPage() {
 
   const handleRefresh = () => {
     if (localMedia) {
-      void handleStartPreview();
+      setRefreshKey((k) => k + 1);
       return;
     }
     if (!stream) {
@@ -541,14 +358,14 @@ function BroadcastPage() {
   const broadcastSubtitle = audienceLive
     ? `البث مستمر حتى عند التنقل داخل الموقع · ${formatBthViewerCount(viewerCount)}`
     : localMedia
-      ? "معاينة خاصة قبل الظهور للجمهور — اضغط «بدء البث للجمهور» للنشر"
+      ? "معاينة خاصة قبل الظهور للجمهور"
       : stream
         ? playbackState === "error"
           ? "تعذر تشغيل الرابط الحالي؛ أعد المحاولة أو استبدل الرابط"
           : publicState?.active && publicState.mode === "link"
             ? `البث الرئيسي النشط للجمهور · ${formatBthViewerCount(viewerCount)}`
             : "رابط نشط لهذه الجلسة فقط"
-        : "اضغط «بداية البث» أو الصق رابط البث بالأسفل للبدء";
+        : "ALMOGHANI LIVE";
 
   return (
     <div className="bth-studio" dir="rtl">
@@ -613,83 +430,15 @@ function BroadcastPage() {
         />
 
         <section className="bth-controls-panel" aria-label="أزرار التحكم بالبث">
-          <div className="bth-source-switch" role="group" aria-label="مصدر البث من جهازك">
-            <button
-              type="button"
-              className="bth-provider-chip"
-              data-active={captureSource === "screen" ? "true" : "false"}
-              aria-pressed={captureSource === "screen"}
-              disabled={busyAction !== null || audienceLive}
-              onClick={() => setBthCaptureSource("screen")}
-            >
-              <MonitorUp className="h-3.5 w-3.5" />
-              <span>{buttonLabels.screenSource}</span>
-            </button>
-            <button
-              type="button"
-              className="bth-provider-chip"
-              data-active={captureSource === "camera" ? "true" : "false"}
-              aria-pressed={captureSource === "camera"}
-              disabled={busyAction !== null || audienceLive}
-              onClick={() => setBthCaptureSource("camera")}
-            >
-              <Camera className="h-3.5 w-3.5" />
-              <span>{buttonLabels.cameraSource}</span>
-            </button>
-            <button
-              type="button"
-              className="bth-provider-chip"
-              data-active={micEnabled ? "true" : "false"}
-              aria-pressed={micEnabled}
-              disabled={busyAction !== null || audienceLive}
-              onClick={() => setBthMicEnabled(!micEnabled)}
-            >
-              {micEnabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-              <span>{micEnabled ? "المايك مفعّل" : "المايك مغلق"}</span>
-            </button>
-          </div>
-
           <div className="bth-action-grid">
-            <button
-              type="button"
-              className="bth-action-btn bth-action-silver"
-              disabled={busyAction !== null || audienceLive}
-              onClick={() => void handleStartPreview()}
-            >
-              <MonitorPlay className="h-4 w-4" />
-              <span>{busyAction === "capture" ? "جارٍ التجهيز..." : buttonLabels.startBroadcast}</span>
-            </button>
-
-            {audienceLive ? (
-              <button
-                type="button"
-                className="bth-action-btn bth-action-live"
-                disabled={busyAction !== null}
-                onClick={() => void handleStopAudience()}
-              >
-                <Square className="h-4 w-4 fill-current" />
-                <span>{buttonLabels.stopAudience}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="bth-gold-btn bth-action-btn"
-                disabled={busyAction !== null}
-                onClick={() => void handleStartAudience()}
-              >
-                <Radio className="h-4 w-4" />
-                <span>{busyAction === "publish" ? "جارٍ البدء..." : buttonLabels.startAudience}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="bth-action-btn bth-action-silver"
-              onClick={() => playerRef.current?.toggleMinimize()}
-            >
+            <Button type="button" className="bth-action-btn bth-action-silver" onClick={handleRefresh}>
+              <RefreshCw className="h-4 w-4" />
+              <span>{buttonLabels.refreshStream}</span>
+            </Button>
+            <Button type="button" className="bth-action-btn bth-action-silver" onClick={() => playerRef.current?.toggleMinimize()}>
               {minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
               <span>{minimized ? buttonLabels.maximizeScreen : buttonLabels.minimizeScreen}</span>
-            </button>
+            </Button>
           </div>
 
           <div className="bth-share-bar" aria-label="رابط مشاركة البث للأصدقاء">
@@ -734,40 +483,6 @@ function BroadcastPage() {
             </p>
           )}
 
-          {showAuthBox && (
-            <form onSubmit={handleOwnerLogin} className="bth-owner-auth">
-              <div className="bth-owner-auth-head">
-                <span className="bth-owner-auth-title">
-                  <Lock className="h-4 w-4" />
-                  <span>تأكيد دخول المالك لبدء البث للجمهور</span>
-                </span>
-                <button type="button" className="bth-ghost-btn bth-close-mini" onClick={() => setShowAuthBox(false)} aria-label="إغلاق">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="bth-input-row">
-                <input
-                  type="password"
-                  value={ownerPassword}
-                  onChange={(e) => {
-                    setOwnerPassword(e.target.value);
-                    if (authError) setAuthError("");
-                  }}
-                  placeholder="كلمة مرور المالك"
-                  autoComplete="current-password"
-                  className="bth-url-input"
-                />
-                <button type="submit" disabled={authBusy} className="bth-gold-btn bth-play-submit">
-                  <span>{authBusy ? "جارٍ التحقق..." : "تأكيد والبدء"}</span>
-                </button>
-              </div>
-              {authError && (
-                <p role="alert" className="bth-form-error">
-                  {authError}
-                </p>
-              )}
-            </form>
-          )}
         </section>
 
         <section className="bth-info-bar" aria-label="حالة البث الحالي">
@@ -788,16 +503,7 @@ function BroadcastPage() {
                 <span>إيقاف</span>
               </button>
             )}
-            <button
-              type="button"
-              className="bth-refresh-btn"
-              onClick={handleRefresh}
-              aria-label="إعادة تشغيل البث"
-              title="إعادة تشغيل البث"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>{buttonLabels.refreshStream}</span>
-            </button>
+
           </div>
         </section>
 

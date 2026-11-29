@@ -11,6 +11,7 @@ export type BthSessionSnapshot = {
   publicState: BthPublicBroadcast | null;
   peerCount: number;
   presenceViewers: number;
+  hostOnline: boolean;
   minimized: boolean;
 };
 
@@ -23,6 +24,7 @@ const initialSnapshot: BthSessionSnapshot = {
   publicState: null,
   peerCount: 0,
   presenceViewers: 0,
+  hostOnline: false,
   minimized: false,
 };
 
@@ -30,6 +32,7 @@ let snapshot: BthSessionSnapshot = initialSnapshot;
 let broadcaster: { stop: () => void } | null = null;
 let presence: BthPresenceHandle | null = null;
 let pageMounted = false;
+let monitorMounted = false;
 let wakeLock: { release: () => Promise<void> } | null = null;
 let unloadBound = false;
 let visibilityBound = false;
@@ -81,7 +84,7 @@ function resolvePresenceRole(): BthPresenceRole {
 }
 
 function syncPresence() {
-  const shouldStayConnected = pageMounted || snapshot.audienceLive || Boolean(snapshot.localMedia);
+  const shouldStayConnected = pageMounted || monitorMounted || snapshot.audienceLive || Boolean(snapshot.localMedia);
   if (!shouldStayConnected) {
     if (presence) {
       presence.stop();
@@ -94,6 +97,11 @@ function syncPresence() {
     presence = startBthPresence(role, (count) => {
       if (snapshot.presenceViewers !== count) {
         snapshot = { ...snapshot, presenceViewers: count };
+        for (const fn of listeners) fn();
+      }
+    }, (hostOnline) => {
+      if (snapshot.hostOnline !== hostOnline) {
+        snapshot = { ...snapshot, hostOnline };
         for (const fn of listeners) fn();
       }
     });
@@ -145,6 +153,11 @@ export function useBthSession(): BthSessionSnapshot {
 
 export function setBthPageMounted(mounted: boolean) {
   pageMounted = mounted;
+  syncPresence();
+}
+
+export function setBthMonitorMounted(mounted: boolean) {
+  monitorMounted = mounted;
   syncPresence();
 }
 

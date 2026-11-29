@@ -6,6 +6,7 @@ import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { BthAiChat } from "@/components/bth-ai-chat";
 import { BthAppNameEditor } from "@/components/bth-app-name-editor";
 import { BthLabelsEditor } from "@/components/bth-labels-editor";
+import { BthBroadcastControls } from "@/components/bth-broadcast-controls";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
@@ -21,9 +22,9 @@ import {
   normalizeBthButtonLabels,
   type BthButtonLabels,
 } from "@/lib/bth-labels";
-import { getBthSession, setBthPublicState, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
+import { getBthSession, setBthMonitorMounted, setBthPublicState, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
 import { formatBthViewerCount, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
-import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthPresence } from "@/lib/bth-webrtc";
+import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 
 export const Route = createFileRoute("/bth-dashboard")({
   ssr: false,
@@ -63,8 +64,7 @@ function BthDashboardPage() {
   const [publicState, setPublicState] = useState<BthPublicBroadcast | null>(null);
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
   const [appName, setAppName] = useState<BthAppName>({ ...DEFAULT_BTH_APP_NAME });
-  const [presenceViewers, setPresenceViewers] = useState(0);
-  const [hostOnline, setHostOnline] = useState(false);
+  const { presenceViewers, hostOnline } = session;
   const [loading, setLoading] = useState(true);
   const [stopping, setStopping] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -104,13 +104,13 @@ function BthDashboardPage() {
   useEffect(() => {
     if (!verified) return;
     void loadState();
-    const presence = startBthPresence("idle", setPresenceViewers, setHostOnline);
+    setBthMonitorMounted(true);
     const channel = supabase
       .channel(BTH_NOTIFY_CHANNEL, { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "public-refresh" }, () => { void loadState(); })
       .subscribe();
     return () => {
-      presence.stop();
+      setBthMonitorMounted(false);
       void supabase.removeChannel(channel);
     };
   }, [loadState, verified]);
@@ -191,10 +191,12 @@ function BthDashboardPage() {
         </section>
 
         <section className="bth-dashboard-stats" aria-label="تفاصيل البث">
-          <article><span>مصدر البث</span><strong>{publicState?.active ? publicState.label : "لا يوجد بث"}</strong><small>{publicState?.active ? publicState.mode === "webrtc" ? "من شاشة أو كاميرا المذيع" : "من رابط خارجي" : "ابدأ من صفحة البث"}</small></article>
+          <article><span>مصدر البث</span><strong>{publicState?.active ? publicState.label : "لا يوجد بث"}</strong><small>{publicState?.active ? publicState.mode === "webrtc" ? "من شاشة أو كاميرا المذيع" : "من رابط خارجي" : "متوقف"}</small></article>
           <article><span>حالة المذيع</span><strong>{publicState?.active && publicState.mode === "webrtc" ? hostOnline || session.audienceLive ? "متصل" : "غير متصل" : publicState?.active ? "الرابط منشور" : "متوقف"}</strong><small>تتحدث الحالة تلقائياً</small></article>
           <article><span>{publicState?.active ? "وقت بدء البث" : "آخر تحديث"}</span><strong>{formatDate(stateDate)}</strong><small>بتوقيت جهازك</small></article>
         </section>
+
+        <BthBroadcastControls labels={buttonLabels} onPublished={() => void loadState()} />
 
         <section className="bth-dashboard-actions" aria-label="إجراءات البث">
           <Link to="/bth" className="bth-gold-btn bth-dashboard-action"><Radio />فتح صفحة البث</Link>
