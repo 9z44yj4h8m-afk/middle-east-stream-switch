@@ -1,6 +1,25 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, Check, Copy, Home, Plus, Settings, Sparkles, Square, Library, Mail, UserRound, LogOut, BookOpen, Tv, PenLine, Globe } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
+import {
+  Check,
+  Copy,
+  Home,
+  Plus,
+  Settings,
+  Sparkles,
+  Library,
+  Mail,
+  UserRound,
+  LogOut,
+  BookOpen,
+  Tv,
+  PenLine,
+  Globe,
+  Film,
+  Code2,
+  Smartphone,
+  MessagesSquare,
+} from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { AiWorkspaceDialogs } from "@/components/ai-workspace-dialogs";
 import { useMember } from "@/components/member-provider";
@@ -8,7 +27,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { parseAiLibrary, type AiConversation } from "@/lib/ai-workspace";
-import { AiMessageBody } from "@/components/ai-message-body";
+import { AiVideoStudio } from "@/components/ai-video-studio";
+import { AiDesignResult } from "@/components/ai-design-result";
+import { studioModes, type StudioMode } from "@/lib/ai-studio";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputTextarea,
+  PromptInputFooter,
+  PromptInputSubmit,
+} from "@/components/ai-elements/prompt-input";
 import { AiAttachmentPicker, AiAttachmentPreview } from "@/components/ai-attachment-picker";
 import type { AiAttachment } from "@/lib/ai-attachments";
 import { Button } from "@/components/ui/button";
@@ -19,7 +47,12 @@ import {
   useAiPageConfig,
 } from "@/lib/ai-page-config";
 
-type ChatMessage = { id: string; role: "user" | "assistant"; content: string; attachments?: AiAttachment[] };
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  attachments?: AiAttachment[];
+};
 
 const STORAGE_KEY = "almoghani_ai_chat_v1";
 
@@ -50,6 +83,7 @@ export function AlmoghaniAiPage() {
   const navigate = useNavigate();
   const storageKey = `${STORAGE_KEY}:${user?.id ?? "guest"}`;
   const [view, setView] = useState<"library" | "contact" | null>(null);
+  const [studioMode, setStudioMode] = useState<StudioMode | "video">("chat");
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [chatId, setChatId] = useState("");
   const { data: loadedConfig } = useAiPageConfig();
@@ -76,16 +110,24 @@ export function AlmoghaniAiPage() {
     setAttachments([]);
     setMessages(loadSaved(storageKey));
     try {
-      setConversations(parseAiLibrary(JSON.parse(localStorage.getItem(`${storageKey}:library`) ?? "[]")));
+      setConversations(
+        parseAiLibrary(JSON.parse(localStorage.getItem(`${storageKey}:library`) ?? "[]")),
+      );
       setChatId(localStorage.getItem(`${storageKey}:id`) || crypto.randomUUID());
-    } catch { setConversations([]); setChatId(crypto.randomUUID()); }
+    } catch {
+      setConversations([]);
+      setChatId(crypto.randomUUID());
+    }
     setHydrated(true);
     setHydratedKey(storageKey);
   }, [ready, storageKey]);
 
   useEffect(() => {
     if (!hydrated || hydratedKey !== storageKey || streaming || !chatId) return;
-    const completed = messages.filter((m) => m.content.trim().length > 0).slice(-30).map(({ id, role, content }) => ({ id, role, content }));
+    const completed = messages
+      .filter((m) => m.content.trim().length > 0)
+      .slice(-30)
+      .map(({ id, role, content }) => ({ id, role, content }));
     try {
       localStorage.setItem(storageKey, JSON.stringify(completed));
       localStorage.setItem(`${storageKey}:id`, chatId);
@@ -93,17 +135,30 @@ export function AlmoghaniAiPage() {
       /* storage unavailable */
     }
     if (!completed.length) return;
-    const chat: AiConversation = { id: chatId, title: (completed.find((m) => m.role === "user")?.content || "محادثة جديدة").slice(0, 120), messages: completed, updated_at: new Date().toISOString() };
+    const chat: AiConversation = {
+      id: chatId,
+      title: (completed.find((m) => m.role === "user")?.content || "محادثة جديدة").slice(0, 120),
+      messages: completed,
+      updated_at: new Date().toISOString(),
+    };
     setConversations((prev) => {
       const next = [chat, ...prev.filter((c) => c.id !== chatId)].slice(0, 100);
-      try { localStorage.setItem(`${storageKey}:library`, JSON.stringify(next)); } catch { /* storage full */ }
+      try {
+        localStorage.setItem(`${storageKey}:library`, JSON.stringify(next));
+      } catch {
+        /* storage full */
+      }
       return next;
     });
-    if (user) void supabase.from("ai_conversations").upsert({ ...chat, user_id: user.id }).then(({ error: saveError }) => {
-      if (saveError) setError("تعذّر حفظ المحادثة في حسابك؛ النسخة محفوظة على هذا الجهاز.");
-      else void qc.invalidateQueries({ queryKey: ["ai-library", user.id] });
-    });
-  }, [messages, hydrated, hydratedKey, streaming, chatId, storageKey, user?.id, qc]);
+    if (user)
+      void supabase
+        .from("ai_conversations")
+        .upsert({ ...chat, user_id: user.id })
+        .then(({ error: saveError }) => {
+          if (saveError) setError("تعذّر حفظ المحادثة في حسابك؛ النسخة محفوظة على هذا الجهاز.");
+          else void qc.invalidateQueries({ queryKey: ["ai-library", user.id] });
+        });
+  }, [messages, hydrated, hydratedKey, streaming, chatId, storageKey, user, qc]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -111,6 +166,9 @@ export function AlmoghaniAiPage() {
   }, [messages, streaming]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    if (studioMode !== "video") textareaRef.current?.focus();
+  }, [studioMode]);
 
   function resizeInput(el: HTMLTextAreaElement | null) {
     if (!el) return;
@@ -132,15 +190,43 @@ export function AlmoghaniAiPage() {
     setInput("");
     setChatId(crypto.randomUUID());
     resizeInput(textareaRef.current);
-    try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      /* ignore */
+    }
   }
 
-  function selectChat(chat: AiConversation) { stopReply(); setAttachments([]); setChatId(chat.id); setMessages(chat.messages); setError(""); setInput(""); }
+  function selectChat(chat: AiConversation) {
+    stopReply();
+    setAttachments([]);
+    setChatId(chat.id);
+    setMessages(chat.messages);
+    setError("");
+    setInput("");
+  }
   function deleteChat(id: string) {
-    setConversations((prev) => { const next = prev.filter((chat) => chat.id !== id); try { localStorage.setItem(`${storageKey}:library`, JSON.stringify(next)); } catch { /* storage unavailable */ } return next; });
+    setConversations((prev) => {
+      const next = prev.filter((chat) => chat.id !== id);
+      try {
+        localStorage.setItem(`${storageKey}:library`, JSON.stringify(next));
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
     if (chatId === id) startNewChat();
   }
-  async function signOut() { stopReply(); setHydrated(false); setMessages([]); setConversations([]); await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: "/auth", replace: true }); }
+  async function signOut() {
+    stopReply();
+    setHydrated(false);
+    setMessages([]);
+    setConversations([]);
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
 
   async function copyReply(id: string, text: string) {
     try {
@@ -165,7 +251,12 @@ export function AlmoghaniAiPage() {
 
     const sentAttachments = attachments;
     setAttachments([]);
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text, attachments: sentAttachments };
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      content: text,
+      attachments: sentAttachments,
+    };
     const assistantId = `a-${Date.now() + 1}`;
     const history = [...messages.filter((m) => m.content.trim().length > 0).slice(-28), userMsg];
 
@@ -179,16 +270,22 @@ export function AlmoghaniAiPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
-      const userTurns = history.filter((m) => m.role === "user").map(({ content }) => ({ role: "user" as const, content }));
+      const userTurns = history
+        .filter((m) => m.role === "user")
+        .map(({ content }) => ({ role: "user" as const, content }));
       const res = await fetch("/api/public/almoghani-ai", {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: userTurns, attachments: sentAttachments }),
+        body: JSON.stringify({
+          messages: userTurns,
+          attachments: sentAttachments,
+          mode: studioMode === "video" ? "chat" : studioMode,
+        }),
         signal: controller.signal,
       });
 
       if (!res.ok || !res.body) {
-        const errBody = await res.json().catch(() => null) as { error?: string } | null;
+        const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(errBody?.error || "تعذّر الاتصال بالمساعد، حاول مرة أخرى.");
       }
 
@@ -231,18 +328,7 @@ export function AlmoghaniAiPage() {
     } finally {
       abortRef.current = null;
       setStreaming(false);
-    }
-  }
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    void sendMessage(input);
-  }
-
-  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      void sendMessage(input);
+      textareaRef.current?.focus();
     }
   }
 
@@ -283,32 +369,131 @@ export function AlmoghaniAiPage() {
             aria-label="إعدادات الصفحة"
             title="إعدادات الصفحة"
           >
-            <Link to="/admin_ai"><Settings /></Link>
+            <Link to="/admin_ai">
+              <Settings />
+            </Link>
           </Button>
         </div>
       </header>
 
       <nav className="ai-workspace-nav" aria-label="قائمة المساعد">
-        <Button onClick={startNewChat}><Plus /><span>محادثة جديدة</span></Button>
-        <Button variant="ghost" onClick={() => setView("library")}><Library /><span>المكتبة</span></Button>
-        <Button variant="ghost" onClick={() => setView("contact")}><Mail /><span>راسلني</span></Button>
-        <div className="ai-account-actions">{user ? <><span className="ai-account-name"><UserRound />{user.email}</span><Button variant="ghost" size="icon" onClick={() => void signOut()} title="تسجيل الخروج" aria-label="تسجيل الخروج"><LogOut /></Button></> : <Button asChild variant="outline"><Link to="/auth"><UserRound />دخول / إنشاء حساب</Link></Button>}</div>
+        <Button onClick={startNewChat}>
+          <Plus />
+          <span>محادثة جديدة</span>
+        </Button>
+        <Button variant="ghost" onClick={() => setView("library")}>
+          <Library />
+          <span>المكتبة</span>
+        </Button>
+        <Button variant="ghost" onClick={() => setView("contact")}>
+          <Mail />
+          <span>راسلني</span>
+        </Button>
+        <div className="ai-account-actions">
+          {user ? (
+            <>
+              <span className="ai-account-name">
+                <UserRound />
+                {user.email}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => void signOut()}
+                title="تسجيل الخروج"
+                aria-label="تسجيل الخروج"
+              >
+                <LogOut />
+              </Button>
+            </>
+          ) : (
+            <Button asChild variant="outline">
+              <Link to="/auth">
+                <UserRound />
+                دخول / إنشاء حساب
+              </Link>
+            </Button>
+          )}
+        </div>
+      </nav>
+
+      <nav className="ai-studio-tabs" aria-label="أدوات الاستوديو">
+        {studioModes.map((mode) => (
+          <Button
+            key={mode.id}
+            variant={studioMode === mode.id ? "default" : "ghost"}
+            aria-pressed={studioMode === mode.id}
+            disabled={streaming}
+            onClick={() => setStudioMode(mode.id)}
+          >
+            {mode.id === "web" ? (
+              <Code2 />
+            ) : mode.id === "install" ? (
+              <Smartphone />
+            ) : mode.id === "social" ? (
+              <MessagesSquare />
+            ) : (
+              <PenLine />
+            )}
+            {mode.title}
+          </Button>
+        ))}
+        <Button
+          variant={studioMode === "video" ? "default" : "ghost"}
+          aria-pressed={studioMode === "video"}
+          disabled={streaming}
+          onClick={() => setStudioMode("video")}
+        >
+          <Film />
+          إنشاء فيديو
+        </Button>
       </nav>
 
       <main ref={listRef} className="almoghani-ai-scroll" aria-live="polite">
-        {messages.length === 0 ? (
+        <div hidden={studioMode !== "video"}>
+          <AiVideoStudio userId={user?.id ?? null} />
+        </div>
+        {studioMode === "video" ? null : messages.length === 0 ? (
           <section className="almoghani-ai-welcome">
             <div className="almoghani-ai-welcome-badge">
               <img src={logoSrc} alt={active.welcomeTitle} />
             </div>
-            <h1>{active.welcomeTitle}</h1>
-            <p>{active.welcomeSubtitle}</p>
-            {active.sections.length > 0 && (
-              <div className={active.layoutStyle === "list" ? "almoghani-ai-prompts is-list" : "almoghani-ai-prompts"}>
+            <h1>{studioMode === "chat" ? active.welcomeTitle : studioModes.find((mode) => mode.id === studioMode)?.title}</h1>
+            <p>{studioMode === "chat" ? active.welcomeSubtitle : studioModes.find((mode) => mode.id === studioMode)?.placeholder}</p>
+            {studioMode !== "chat" && <div className="almoghani-ai-prompts">
+              {(studioMode === "web" ? ["صمم متجرًا عربيًا متكاملًا بملف HTML واحد", "صمم واجهة تطبيق للبث المباشر بملف HTML واحد"] : studioMode === "install" ? ["جهّز متطلبات تحويل موقعي إلى تطبيق على آيفون وأندرويد", "اكتب ملف manifest لتثبيت موقعي كتطبيق"] : ["جهّز خطة محتوى أسبوعية لإنستغرام لجمهور سعودي", "اكتب سيناريو فيديو قصير لترويج تطبيق بث مباشر"]).map((prompt) => <Button variant="outline" className="almoghani-ai-prompt" key={prompt} onClick={() => { setInput(prompt); textareaRef.current?.focus(); }}><PenLine /><span>{prompt}</span></Button>)}
+            </div>}
+            {studioMode === "chat" && active.sections.length > 0 && (
+              <div
+                className={
+                  active.layoutStyle === "list"
+                    ? "almoghani-ai-prompts is-list"
+                    : "almoghani-ai-prompts"
+                }
+              >
                 {active.sections.map((sec) => (
-                  <Button variant="outline" key={sec.id} type="button" className="almoghani-ai-prompt" onClick={() => void sendMessage(sec.prompt)}>
-                    {sec.icon === "book" ? <BookOpen /> : sec.icon === "tv" ? <Tv /> : sec.icon === "pen" ? <PenLine /> : sec.icon === "globe" ? <Globe /> : <Sparkles />}
-                    <span>{sec.title}{sec.description && <small>{sec.description}</small>}</span>
+                  <Button
+                    variant="outline"
+                    key={sec.id}
+                    type="button"
+                    className="almoghani-ai-prompt"
+                    onClick={() => void sendMessage(sec.prompt)}
+                  >
+                    {sec.icon === "book" ? (
+                      <BookOpen />
+                    ) : sec.icon === "tv" ? (
+                      <Tv />
+                    ) : sec.icon === "pen" ? (
+                      <PenLine />
+                    ) : sec.icon === "globe" ? (
+                      <Globe />
+                    ) : (
+                      <Sparkles />
+                    )}
+                    <span>
+                      {sec.title}
+                      {sec.description && <small>{sec.description}</small>}
+                    </span>
                   </Button>
                 ))}
               </div>
@@ -317,15 +502,17 @@ export function AlmoghaniAiPage() {
         ) : (
           <div className="almoghani-ai-thread">
             {messages.map((m) => (
-              <article key={m.id} className={m.role === "user" ? "almoghani-ai-turn is-user" : "almoghani-ai-turn is-assistant"}>
+              <Message from={m.role} key={m.id} className="almoghani-ai-turn max-w-full">
                 {m.role === "assistant" && (
                   <div className="almoghani-ai-meta">
                     <span className="almoghani-ai-bot-tag">
-                      <Sparkles aria-hidden="true" />
+                      <img src={logoSrc} alt="" className="size-5 rounded-sm" />
                       <span>{active.brandTitle}</span>
                     </span>
                     {m.content.trim().length > 0 && !streaming && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         type="button"
                         className="almoghani-ai-copy"
                         onClick={() => void copyReply(m.id, m.content)}
@@ -333,22 +520,30 @@ export function AlmoghaniAiPage() {
                       >
                         {copiedId === m.id ? <Check /> : <Copy />}
                         <span>{copiedId === m.id ? "تم النسخ" : "نسخ"}</span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
-                <div className="almoghani-ai-bubble">
+                <MessageContent className="almoghani-ai-bubble">
                   {m.role === "user" ? (
-                    <><AiAttachmentPreview attachments={m.attachments ?? []} /><p>{m.content}</p></>
+                    <>
+                      <AiAttachmentPreview attachments={m.attachments ?? []} />
+                      <p>{m.content}</p>
+                    </>
                   ) : m.content ? (
-                    <AiMessageBody content={m.content} />
+                    <>
+                      <MessageResponse isAnimating={streaming}>{m.content}</MessageResponse>
+                      {!streaming && <AiDesignResult content={m.content} />}
+                    </>
                   ) : (
                     <span className="almoghani-ai-dots" aria-label="جاري الكتابة">
-                      <span /><span /><span />
+                      <span />
+                      <span />
+                      <span />
                     </span>
                   )}
-                </div>
-              </article>
+                </MessageContent>
+              </Message>
             ))}
           </div>
         )}
@@ -357,15 +552,28 @@ export function AlmoghaniAiPage() {
       {error && (
         <div role="alert" className="almoghani-ai-error">
           <span>{error}</span>
-          <button type="button" onClick={() => setError("")} aria-label="إغلاق التنبيه">×</button>
+          <button type="button" onClick={() => setError("")} aria-label="إغلاق التنبيه">
+            ×
+          </button>
         </div>
       )}
 
-      <form className="almoghani-ai-composer" onSubmit={handleSubmit}>
-        <AiAttachmentPreview attachments={attachments} {...(!streaming && !readingAttachments ? { onRemove: (index: number) => setAttachments((files) => files.filter((_, i) => i !== index)) } : {})} />
-        <div className="almoghani-ai-input-wrap">
-          <AiAttachmentPicker attachments={attachments} onChange={setAttachments} onError={setError} disabled={streaming} onBusyChange={setReadingAttachments} />
-          <textarea
+      <div hidden={studioMode === "video"} className="almoghani-ai-composer">
+        <AiAttachmentPreview
+          attachments={attachments}
+          {...(!streaming && !readingAttachments
+            ? {
+                onRemove: (index: number) =>
+                  setAttachments((files) => files.filter((_, i) => i !== index)),
+              }
+            : {})}
+        />
+        <PromptInput
+          className="ai-studio-composer"
+          maxFiles={0}
+          onSubmit={() => sendMessage(input)}
+        >
+          <PromptInputTextarea
             ref={textareaRef}
             rows={1}
             value={input}
@@ -373,24 +581,44 @@ export function AlmoghaniAiPage() {
               setInput(e.target.value);
               resizeInput(e.target);
             }}
-            onKeyDown={handleKeyDown}
-            placeholder={active.inputPlaceholder}
+            placeholder={
+              studioMode === "chat" || studioMode === "video"
+                ? active.inputPlaceholder
+                : studioModes.find((mode) => mode.id === studioMode)?.placeholder
+            }
             aria-label="اكتب سؤالك للمساعد الذكي"
             maxLength={4000}
           />
-          {streaming ? (
-            <Button type="button" variant="outline" size="icon" className="almoghani-ai-send" onClick={stopReply} aria-label="إيقاف الرد">
-              <Square />
-            </Button>
-          ) : (
-            <Button type="submit" variant="broadcast" size="icon" className="almoghani-ai-send" disabled={readingAttachments || (!input.trim() && !attachments.length)} aria-label="إرسال السؤال">
-              <ArrowUp />
-            </Button>
-          )}
-        </div>
-      </form>
+          <PromptInputFooter>
+            <AiAttachmentPicker
+              attachments={attachments}
+              onChange={setAttachments}
+              onError={setError}
+              disabled={streaming}
+              onBusyChange={setReadingAttachments}
+            />
+            <PromptInputSubmit
+              status={streaming ? "streaming" : "ready"}
+              onStop={stopReply}
+              className="almoghani-ai-send"
+              disabled={
+                !streaming && (readingAttachments || (!input.trim() && !attachments.length))
+              }
+              aria-label={streaming ? "إيقاف الرد" : "إرسال السؤال"}
+            />
+          </PromptInputFooter>
+        </PromptInput>
+      </div>
 
-      <AiWorkspaceDialogs view={view} onClose={() => setView(null)} config={active} theme={shellStyle} localConversations={conversations} onSelect={selectChat} onDelete={deleteChat} />
+      <AiWorkspaceDialogs
+        view={view}
+        onClose={() => setView(null)}
+        config={active}
+        theme={shellStyle}
+        localConversations={conversations}
+        onSelect={selectChat}
+        onDelete={deleteChat}
+      />
     </div>
   );
 }

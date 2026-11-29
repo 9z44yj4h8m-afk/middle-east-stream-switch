@@ -49,6 +49,7 @@ import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
 import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
+import { Route as ApiPublicAiVideoRouteImport } from './routes/api/public/ai-video'
 import { Route as ApiPublicAlmoghaniAiRouteImport } from './routes/api/public/almoghani-ai'
 import { Route as ApiPublicAppManifestRouteImport } from './routes/api/public/app-manifest'
 import { Route as ApiPublicBotAvatarRouteImport } from './routes/api/public/bot-avatar'
@@ -259,6 +260,11 @@ const ApiPublicAiLogoRoute = ApiPublicAiLogoRouteImport.update({
   path: '/api/public/ai-logo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiVideoRoute = ApiPublicAiVideoRouteImport.update({
+  id: '/api/public/ai-video',
+  path: '/api/public/ai-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAlmoghaniAiRoute = ApiPublicAlmoghaniAiRouteImport.update({
   id: '/api/public/almoghani-ai',
   path: '/api/public/almoghani-ai',
@@ -347,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/featured': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
@@ -450,6 +458,7 @@ export interface FileRoutesById {
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
   '/api/public/bot-avatar': typeof ApiPublicBotAvatarRoute
@@ -503,6 +512,7 @@ export interface FileRouteTypes {
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
@@ -554,6 +564,7 @@ export interface FileRouteTypes {
     | '/featured'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
@@ -605,6 +616,7 @@ export interface FileRouteTypes {
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
     | '/api/public/bot-avatar'
@@ -657,6 +669,7 @@ export interface RootRouteChildren {
   FeaturedIndexRoute: typeof FeaturedIndexRoute
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
+  ApiPublicAiVideoRoute: typeof ApiPublicAiVideoRoute
   ApiPublicAlmoghaniAiRoute: typeof ApiPublicAlmoghaniAiRoute
   ApiPublicAppManifestRoute: typeof ApiPublicAppManifestRoute
   ApiPublicBotAvatarRoute: typeof ApiPublicBotAvatarRoute
@@ -950,6 +963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAiLogoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-video': {
+      id: '/api/public/ai-video'
+      path: '/api/public/ai-video'
+      fullPath: '/api/public/ai-video'
+      preLoaderRoute: typeof ApiPublicAiVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/almoghani-ai': {
       id: '/api/public/almoghani-ai'
       path: '/api/public/almoghani-ai'
@@ -1057,6 +1077,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturedIndexRoute: FeaturedIndexRoute,
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,
+  ApiPublicAiVideoRoute: ApiPublicAiVideoRoute,
   ApiPublicAlmoghaniAiRoute: ApiPublicAlmoghaniAiRoute,
   ApiPublicAppManifestRoute: ApiPublicAppManifestRoute,
   ApiPublicBotAvatarRoute: ApiPublicBotAvatarRoute,

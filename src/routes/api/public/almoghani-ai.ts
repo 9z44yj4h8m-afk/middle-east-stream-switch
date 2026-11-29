@@ -11,6 +11,7 @@ import { z } from "zod";
 import { requireApiUser } from "@/lib/auth-request.server";
 import { channels } from "@/lib/channels";
 import { AiAttachmentsSchema, attachmentInput } from "@/lib/ai-attachments";
+import { professionalInstructions, StudioModeSchema, studioInstructions } from "@/lib/ai-studio";
 
 const CATALOG = channels
   .map((c) => `- ${c.name} | ${c.category} | /live?channel=${c.id}`)
@@ -33,6 +34,7 @@ ${CATALOG}
 في الأسئلة العامة (أفكار، كتابة، تصميم، تقنية، معلومات) أجب مباشرة وباحترافية.`;
 
 const RequestSchema = z.object({
+  mode: StudioModeSchema.optional().default("chat"),
   attachments: AiAttachmentsSchema.optional().default([]),
   messages: z
     .array(
@@ -53,7 +55,9 @@ function errorMessageFor(err: unknown): string {
   return "حدث خطأ غير متوقع، حاول مرة أخرى.";
 }
 
-function sse(payload: { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string }): Uint8Array {
+function sse(
+  payload: { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string },
+): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
@@ -87,7 +91,13 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
 
         const parsed = RequestSchema.safeParse(raw);
         if (!parsed.success) {
-          return Response.json({ error: "تأكد من رسالتك والمرفقات: صور JPG وPNG وWebP، أو PDF وملفات نصية، حتى 3 ملفات." }, { status: 400 });
+          return Response.json(
+            {
+              error:
+                "تأكد من رسالتك والمرفقات: صور JPG وPNG وWebP، أو PDF وملفات نصية، حتى 3 ملفات.",
+            },
+            { status: 400 },
+          );
         }
 
         const turns = parsed.data.messages;
@@ -97,17 +107,23 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
           gatewayStream = await streamResponse(
             {
               model: "openai/gpt-6-astra",
-              instructions: INSTRUCTIONS,
-              input: turns.map((m, index) => ({ role: "user" as const, content: [
-                { type: "input_text" as const, text: m.content },
-                ...(index === turns.length - 1 ? parsed.data.attachments.map(attachmentInput) : []),
-              ] })),
-              reasoning: { effort: "low" },
+              instructions: `${INSTRUCTIONS}\n\n${professionalInstructions}\n\n${studioInstructions[parsed.data.mode]}`,
+              input: turns.map((m, index) => ({
+                role: "user" as const,
+                content: [
+                  { type: "input_text" as const, text: m.content },
+                  ...(index === turns.length - 1
+                    ? parsed.data.attachments.map(attachmentInput)
+                    : []),
+                ],
+              })),
+              reasoning: { effort: "medium" },
             },
             { signal: request.signal },
           );
         } catch (err) {
-          const status = err instanceof PaymentRequiredError ? 402 : err instanceof RateLimitError ? 429 : 502;
+          const status =
+            err instanceof PaymentRequiredError ? 402 : err instanceof RateLimitError ? 429 : 502;
           return Response.json({ error: errorMessageFor(err) }, { status });
         }
 
