@@ -14,15 +14,20 @@ export function SmartersPlayer({ url, name }: { url: string; name: string }) {
     let cleanup = () => {};
     const controller = new AbortController();
     setError(""); setLoading(true);
-    const failed = () => { if (!disposed) { setLoading(false); setError("تعذّر تشغيل البث؛ قد يرفض مزوّد الاشتراك الاتصال من الموقع."); } };
+    const failed = (message?: string) => { if (!disposed) { setLoading(false); setError(message || "تعذّر تشغيل البث؛ قد يرفض مزوّد الاشتراك الاتصال من الموقع."); } };
     const ready = () => { setLoading(false); setError(""); };
     video.addEventListener("playing", ready);
-    video.addEventListener("error", failed);
+    const onVideoError = () => failed();
+    video.addEventListener("error", onVideoError);
     // Probe the same authenticated relay to show upstream failures promptly.
     void (async () => {
       try {
         const response = await fetch(url, { headers: { Range: "bytes=0-1023" }, signal: controller.signal });
-        if (!response.ok) { failed(); await response.body?.cancel(); return; }
+        if (!response.ok) {
+          const reason = (await response.text().catch(() => "")).trim().slice(0, 180);
+          failed(reason || undefined);
+          return;
+        }
         const type = response.headers.get("content-type") ?? "";
         const hls = type.includes("mpegurl");
         await response.body?.cancel();
@@ -45,7 +50,7 @@ export function SmartersPlayer({ url, name }: { url: string; name: string }) {
     })();
     return () => {
       disposed = true; controller.abort(); cleanup();
-      video.removeEventListener("playing", ready); video.removeEventListener("error", failed);
+      video.removeEventListener("playing", ready); video.removeEventListener("error", onVideoError);
       video.removeAttribute("src"); video.load();
     };
   }, [url, retry]);

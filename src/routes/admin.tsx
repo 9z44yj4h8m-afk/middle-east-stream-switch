@@ -270,7 +270,7 @@ function MembersTab() {
       const { error } = await supabase.rpc("admin_set_library_pin", { p_pin: pin });
       setMsg(error ? "تعذّر تغيير الرقم." : "تم تغيير الرقم السري ✓ — كل الجلسات المفتوحة ستطلبه من جديد."); if (!error) setPin("");
     }}>
-      <label className="flex-1 space-y-1"><span className="text-sm font-bold">الرقم السري الجديد للمكتبة</span><input className={input} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} /></label>
+      <label className="flex-1 space-y-1"><span className="text-sm font-bold">الرقم السري الجديد للمكتبة</span><input className={input} inputMode="numeric" pattern="[0-9]{4,16}" minLength={4} maxLength={16} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} /></label>
       <Button type="submit">تغيير</Button>
       {msg && <p className="w-full text-sm text-muted-foreground">{msg}</p>}
     </form>

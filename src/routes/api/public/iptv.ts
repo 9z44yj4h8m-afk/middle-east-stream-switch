@@ -29,18 +29,44 @@ export const Route = createFileRoute("/api/public/iptv")({
         const headers = new Headers({ "User-Agent": "VLC/3.0.20 LibVLC/3.0.20" });
         const range = request.headers.get("range");
         if (range) headers.set("Range", range);
-        try {
-          let upstream: Response | undefined;
+        const fetchWithRedirects = async (initial: URL) => {
+          let current = initial;
+          let res: Response | undefined;
           for (let hop = 0; hop < 6; hop++) {
-            if (!safeRelayTarget(target)) return failure("عنوان البث غير مسموح.", 403);
-            upstream = await fetch(target, { headers, redirect: "manual", signal: AbortSignal.timeout(20000) });
-            if (upstream.status < 300 || upstream.status >= 400) break;
-            const location = upstream.headers.get("location");
-            await upstream.body?.cancel();
-            if (!location || hop === 5) return failure("تعذّر الوصول للبث.", 502);
-            target = new URL(location, target);
+            if (!safeRelayTarget(current)) return { blocked: true as const };
+            res = await fetch(current, { headers, redirect: "manual", signal: AbortSignal.timeout(20000) });
+            if (res.status < 300 || res.status >= 400) break;
+            const location = res.headers.get("location");
+            await res.body?.cancel();
+            if (!location || hop === 5) return { redirectFailed: true as const };
+            current = new URL(location, current);
           }
-          if (!upstream?.ok) return failure("مزوّد الاشتراك رفض تشغيل البث داخل الموقع.", 502);
+          return { res, current };
+        };
+        try {
+          let attempt = await fetchWithRedirects(target);
+          if ("blocked" in attempt) return failure("عنوان البث غير مسموح.", 403);
+          if ("redirectFailed" in attempt) return failure("تعذّر الوصول للبث.", 502);
+          let upstream = attempt.res;
+          target = attempt.current;
+          if (!upstream?.ok && target.pathname.endsWith(".m3u8")) {
+            await upstream?.body?.cancel();
+            const tsTarget = new URL(grant.url.replace(/\.m3u8(\?.*)?$/, ".ts$1"));
+            const fallback = await fetchWithRedirects(tsTarget);
+            if (!("blocked" in fallback) && !("redirectFailed" in fallback) && fallback.res?.ok) {
+              upstream = fallback.res;
+              target = fallback.current;
+            } else {
+              await fallback.res?.body?.cancel();
+            }
+          }
+          if (!upstream?.ok) {
+            const code = upstream?.status;
+            if (code === 456 || code === 403) {
+              return failure(`مزوّد الاشتراك حظر تشغيل البث من خادم الموقع (رمز ${code}).`, 502);
+            }
+            return failure("مزوّد الاشتراك رفض تشغيل البث داخل الموقع.", 502);
+          }
           const type = upstream.headers.get("content-type") ?? "";
           if (target.pathname.endsWith(".m3u8") || type.includes("mpegurl")) {
             const text = await upstream.text();

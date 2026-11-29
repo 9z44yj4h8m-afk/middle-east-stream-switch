@@ -1,12 +1,22 @@
 // Private IPTV library (owner's personal subscription). Never import from client code.
 export type Kind = "live" | "movie" | "series";
-type Row = [name: string, group: string, logo: string, id: number, ext: string];
-
-const HOST = "http://ebh48.top:80";
-const USER = "169704281902";
-const PASS = "425912890502";
+export type SourceId = "s1" | "s2" | "s3";
+export type SubscriptionSource = { host: string; user: string; pass: string };
+export type SubscriptionMap = Partial<Record<SourceId, SubscriptionSource>>;
+type Row = [name: string, group: string, logo: string, id: number, ext: string, source?: SourceId];
 
 const cache = new Map<Kind, Promise<Row[]>>();
+let subsCache: { expiresAt: number; value: SubscriptionMap } | null = null;
+
+async function loadSubscriptions(): Promise<SubscriptionMap> {
+  if (subsCache && subsCache.expiresAt > Date.now()) return subsCache.value;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("private_settings").select("value").eq("key", "iptv_subscriptions").maybeSingle();
+  if (error || !data?.value) throw new Error("إعدادات الاشتراك غير متوفرة حاليًا.");
+  const parsed = JSON.parse(data.value) as SubscriptionMap;
+  subsCache = { expiresAt: Date.now() + 5 * 60 * 1000, value: parsed };
+  return parsed;
+}
 
 async function decode(b64: string): Promise<Row[]> {
   const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -31,8 +41,9 @@ export function loadKind(kind: Kind): Promise<Row[]> {
   return p;
 }
 
-export function streamUrl(kind: Kind, id: number, ext: string) {
-  return `${HOST}/${kind}/${USER}/${PASS}/${id}.${ext}`;
+export function buildStreamUrl(source: SubscriptionSource, kind: Kind, id: number, ext: string) {
+  const host = source.host.replace(/\/+$/, "");
+  return `${host}/${kind}/${encodeURIComponent(source.user)}/${encodeURIComponent(source.pass)}/${id}.${ext}`;
 }
 
 export async function groupsOf(kind: Kind) {
@@ -70,19 +81,25 @@ export async function titles(kind: Exclude<Kind, "movie">, q: string, page: numb
 }
 
 export async function search(kind: Kind, q: string, group: string, page: number) {
-  const rows = await loadKind(kind);
+  const [rows, subscriptions] = await Promise.all([loadKind(kind), loadSubscriptions()]);
   const ql = q.trim().toLowerCase();
   const hits = rows.filter(
     (r) => (!group || r[1] === group) && (!ql || r[0].toLowerCase().includes(ql)),
   );
   const size = 60;
+  const fallbackKey: SourceId = kind === "series" ? "s2" : "s1";
   return {
     total: hits.length,
     items: hits.slice(page * size, page * size + size).map((r) => ({
       name: r[0],
       group: r[1],
       logo: r[2],
-      url: streamUrl(kind, r[3], r[4]),
+      url: (() => {
+        const key: SourceId = r[5] ?? fallbackKey;
+        const sub = subscriptions[key] ?? subscriptions.s1 ?? subscriptions.s3 ?? subscriptions.s2;
+        if (!sub) throw new Error("إعدادات الاشتراك غير مكتملة.");
+        return buildStreamUrl(sub, kind, r[3], r[4]);
+      })(),
     })),
   };
 }

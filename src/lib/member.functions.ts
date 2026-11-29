@@ -25,9 +25,11 @@ export const getMemberAccess = createServerFn({ method: "POST" })
     };
   });
 
+export const LIBRARY_PIN_REGEX = /^\d{4,16}$/;
+
 export const unlockMemberLibrary = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ pin: z.string().regex(/^\d{4}$/) }).parse(data))
+  .inputValidator((data) => z.object({ pin: z.string().regex(LIBRARY_PIN_REGEX) }).parse(data))
   .handler(async ({ context, data }) => {
     const result = await context.supabase.rpc("unlock_member_library", { p_pin: data.pin });
     if (result.error) {

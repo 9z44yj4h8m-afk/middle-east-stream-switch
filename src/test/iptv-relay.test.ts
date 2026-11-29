@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openRelayToken, relayUrl, safeRelayTarget } from "../lib/iptv/relay-token.server";
+import { buildStreamUrl } from "../lib/iptv/library.server";
+import { LIBRARY_PIN_REGEX } from "../lib/member.functions";
 
 describe("private IPTV relay", () => {
   const secret = "test-only-secret";
@@ -24,5 +26,18 @@ describe("private IPTV relay", () => {
     for (const target of ["http://127.0.0.1/a", "http://10.0.0.1/a", "http://[::1]/a", "http://localhost/a", "http://host.internal/a", "file:///a", "http://user:pass@provider.example/a"])
       expect(safeRelayTarget(new URL(target))).toBe(false);
     expect(safeRelayTarget(new URL(url))).toBe(true);
+  });
+  it("accepts the 9-digit library PIN 100100100 and rejects invalid formats", () => {
+    expect(LIBRARY_PIN_REGEX.test("100100100")).toBe(true);
+    expect(LIBRARY_PIN_REGEX.test("2121")).toBe(true);
+    expect(LIBRARY_PIN_REGEX.test("123")).toBe(false);
+    expect(LIBRARY_PIN_REGEX.test("10010010a")).toBe(false);
+  });
+  it("builds multi-source subscription URLs without exposing credentials via relay", () => {
+    const built = buildStreamUrl({ host: "https://provider-a.example/", user: "demoUser", pass: "demoSecret" }, "live", 677045, "m3u8");
+    expect(built).toBe("https://provider-a.example/live/demoUser/demoSecret/677045.m3u8");
+    const wrapped = relayUrl(built, bearer, secret);
+    expect(wrapped).not.toContain("demoUser");
+    expect(wrapped).not.toContain("demoSecret");
   });
 });

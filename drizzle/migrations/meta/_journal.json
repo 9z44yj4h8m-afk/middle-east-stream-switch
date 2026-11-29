@@ -43,6 +43,13 @@
       "when": 1795673756090,
       "tag": "0005_harden_library_and_chat_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795953426462,
+      "tag": "0006_allow_longer_library_pin_and_harden_private_settings",
+      "breakpoints": true
     }
   ]
 }
