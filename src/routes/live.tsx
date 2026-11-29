@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { LiveConsole } from "@/components/live-console";
+import { royalThemeStyle } from "@/components/royal-home";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/live")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [
       { title: "البث المباشر — المغني لايف" },
@@ -12,5 +16,10 @@ export const Route = createFileRoute("/live")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: LiveConsole,
+  component: LivePage,
 });
+
+function LivePage() {
+  const { data: platform } = useSuspenseQuery(royalConfigQuery);
+  return <LiveConsole themeStyle={royalThemeStyle(platform)} />;
+}
