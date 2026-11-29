@@ -148,8 +148,7 @@ function BroadcastPage() {
       .select("value")
       .eq("key", BTH_APP_NAME_SETTING_KEY)
       .maybeSingle();
-    if (!data?.value) return;
-    const appName = normalizeBthAppName(data.value);
+    const appName = normalizeBthAppName(data?.value);
     const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (meta) meta.setAttribute("content", appName.shortName);
   }, []);

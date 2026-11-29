@@ -1,12 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { readPublicBrandSettings } from "./royal-config.server";
-import { ROYAL_SETTING_KEY } from "./royal-config";
+import { ROYAL_SETTING_KEY, RoyalConfigSchema, type RoyalConfig } from "./royal-config";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { RoyalConfigSchema } from "./royal-config";
+import { isRoyalDesignHost } from "./royal-host";
 
 export const getRoyalConfig = createServerFn({ method: "GET" }).handler(async () => {
   return (await readPublicBrandSettings()).platform;
 });
+
+export type SiteShellMode =
+  | { isRoyalHost: true; platform: RoyalConfig }
+  | { isRoyalHost: false; platform: null };
+
+export const getSiteShellMode = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SiteShellMode> => {
+    const { getRequestHeader, getRequestHost } = await import("@tanstack/react-start/server");
+    const host =
+      getRequestHeader("x-forwarded-host") ??
+      getRequestHeader("host") ??
+      getRequestHost({ xForwardedHost: true });
+    if (!isRoyalDesignHost(host)) return { isRoyalHost: false, platform: null };
+    return { isRoyalHost: true, platform: (await readPublicBrandSettings()).platform };
+  },
+);
 
 export const saveRoyalConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

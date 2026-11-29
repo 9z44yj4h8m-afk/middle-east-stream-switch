@@ -5,6 +5,7 @@ import {
   RoyalConfigSchema,
   royalManifestIdentity,
 } from "./royal-config";
+import { getRequestHostname, isRoyalDesignHost } from "./royal-host";
 
 describe("almoghani owner identity settings", () => {
   it("uses the owner-chosen installed app name", () => {
@@ -43,5 +44,32 @@ describe("almoghani owner identity settings", () => {
       RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, mediaPaths: { logo: "../secret.png" } })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("host-based homepage design split", () => {
+  it("keeps the new royal design on middle-east-stream-switch.lovable.app", () => {
+    expect(isRoyalDesignHost("middle-east-stream-switch.lovable.app")).toBe(true);
+    expect(isRoyalDesignHost("MIDDLE-EAST-STREAM-SWITCH.LOVABLE.APP:443")).toBe(true);
+    expect(
+      isRoyalDesignHost("middle-east-stream-switch.lovable.app, proxy.internal"),
+    ).toBe(true);
+  });
+
+  it("serves the previous design on almoghani.net and all other hosts", () => {
+    expect(isRoyalDesignHost("almoghani.net")).toBe(false);
+    expect(isRoyalDesignHost("www.almoghani.net")).toBe(false);
+    expect(isRoyalDesignHost("localhost:8080")).toBe(false);
+    expect(isRoyalDesignHost("middle-east-stream-switch.lovable.app.evil.com")).toBe(false);
+  });
+
+  it("reads forwarded host before raw host header", () => {
+    const headers = new Headers({
+      "x-forwarded-host": "middle-east-stream-switch.lovable.app",
+      host: "almoghani.net",
+    });
+    expect(getRequestHostname(headers, "https://almoghani.net/")).toBe(
+      "middle-east-stream-switch.lovable.app",
+    );
   });
 });

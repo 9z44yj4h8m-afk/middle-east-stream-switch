@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
-import { royalConfigQuery } from "@/lib/royal-config-query";
+import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 import { saveRoyalConfig } from "@/lib/royal-config.functions";
 import {
   defaultRoyalConfig,
@@ -112,6 +112,7 @@ function RoyalDashboardEditor() {
       await save({ data: parsed.data });
       setSaved(parsed.data);
       client.setQueryData(royalConfigQuery.queryKey, parsed.data);
+      await client.invalidateQueries({ queryKey: siteShellModeQuery.queryKey });
       await router.invalidate();
       setNotice("تم حفظ التعديلات على الموقع");
     } catch (e) {

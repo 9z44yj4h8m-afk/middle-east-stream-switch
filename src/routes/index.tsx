@@ -1,33 +1,61 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { LiveConsole } from "@/components/live-console";
 import { RoyalHome } from "@/components/royal-home";
-import { royalConfigQuery } from "@/lib/royal-config-query";
+import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.brand ?? "almoghani"} — البث والترفيه والإبداع` },
-      {
-        name: "description",
-        content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
-      },
-      {
-        property: "og:title",
-        content: `${loaderData?.brand ?? "almoghani"} — البث والترفيه والإبداع`,
-      },
-      {
-        property: "og:description",
-        content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      ...(loaderData?.heroImage.startsWith("https://")
-        ? [
-            { property: "og:image", content: loaderData.heroImage },
-            { name: "twitter:image", content: loaderData.heroImage },
-          ]
-        : []),
-    ],
-  }),
-  component: RoyalHome,
+  loader: async ({ context }) => {
+    const shell = await context.queryClient.ensureQueryData(siteShellModeQuery);
+    if (shell.isRoyalHost) await context.queryClient.ensureQueryData(royalConfigQuery);
+    return shell;
+  },
+  head: ({ loaderData }) => {
+    if (loaderData?.isRoyalHost) {
+      const royal = loaderData.platform;
+      return {
+        meta: [
+          { title: `${royal.brand} — البث والترفيه والإبداع` },
+          {
+            name: "description",
+            content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
+          },
+          { property: "og:title", content: `${royal.brand} — البث والترفيه والإبداع` },
+          {
+            property: "og:description",
+            content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
+          },
+          { property: "og:type", content: "website" },
+          { name: "twitter:card", content: "summary_large_image" },
+          ...(royal.heroImage.startsWith("https://")
+            ? [
+                { property: "og:image", content: royal.heroImage },
+                { name: "twitter:image", content: royal.heroImage },
+              ]
+            : []),
+        ],
+      };
+    }
+    return {
+      meta: [
+        { title: "المغني لايف — بث مباشر" },
+        {
+          name: "description",
+          content: "شاهد القنوات المباشرة داخل المغني لايف بواجهة عربية سريعة وواضحة.",
+        },
+        { property: "og:title", content: "المغني لايف — بث مباشر" },
+        {
+          property: "og:description",
+          content: "مشاهدة القنوات المباشرة من مشغّل واحد داخل الموقع.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
+  component: HomePage,
 });
+
+function HomePage() {
+  const shell = Route.useLoaderData();
+  return shell.isRoyalHost ? <RoyalHome /> : <LiveConsole />;
+}
