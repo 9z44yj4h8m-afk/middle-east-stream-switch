@@ -6,6 +6,13 @@ describe("design template gallery", () => {
     expect(designTemplates).toHaveLength(4);
     expect(new Set(designTemplates.map((template) => template.id)).size).toBe(4);
     expect(new Set(designTemplates.map((template) => template.className)).size).toBe(4);
+    expect(new Set(designTemplates.map((template) => template.layout)).size).toBe(4);
+    expect(designTemplates.map((template) => template.layout)).toEqual([
+      "centered",
+      "sidebar",
+      "cinematic",
+      "bento",
+    ]);
   });
 
   it("provides the three requested page previews", () => {

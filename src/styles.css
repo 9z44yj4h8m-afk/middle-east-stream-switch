@@ -3644,3 +3644,325 @@ body:has(.voice-studio-page) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .template-card, .template-dialog-device { transition: none; }
 }
+
+/* Structurally distinct template previews: centered, sidebar, cinematic and bento. */
+.dt2-preview { min-height: 540px; border-radius: 14px; background: var(--dt-bg); color: var(--dt-text); }
+.dt2-preview img { display: block; }
+.dt2-brand { display: flex; align-items: center; gap: 8px; font-family: "Outfit", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .07em; white-space: nowrap; }
+.dt2-brand-mark { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border: 1px solid var(--dt-accent); border-radius: 50%; color: var(--dt-accent); }
+.dt2-brand small { color: var(--dt-accent); }
+.dt2-search { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 1px solid var(--dt-line); border-radius: 50%; color: var(--dt-muted); }
+.dt2-nav { display: flex; align-items: center; gap: 5px; }
+.dt2-nav button, .dt2-nav > span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 7px; background: transparent; padding: 8px 11px; color: var(--dt-muted); font-family: inherit; font-size: 10px; white-space: nowrap; }
+.dt2-nav button[aria-pressed="true"], .dt2-nav > span[data-active="true"] { background: var(--dt-soft); color: var(--dt-accent); }
+.dt2-mobile-nav { display: none; }
+.dt2-play { display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid var(--dt-accent); border-radius: 50%; background: color-mix(in srgb, var(--dt-bg) 75%, transparent); color: var(--dt-accent); }
+.dt2-page-heading { margin-bottom: 20px; }
+.dt2-page-heading p { margin: 0 0 5px; color: var(--dt-accent); font-size: 10px; font-weight: 700; }
+.dt2-page-heading h3 { margin: 0; font-family: var(--dt-display); font-size: 27px; line-height: 1.3; }
+.dt2-centered { text-align: center; }
+.dt2-channel-list { display: grid; gap: 8px; }
+.dt2-channel-row { display: flex; align-items: center; gap: 9px; border: 1px solid var(--dt-line); border-radius: 8px; background: var(--dt-panel); padding: 11px; }
+.dt2-channel-icon { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 7px; background: var(--dt-soft); color: var(--dt-accent); }
+.dt2-channel-row strong { display: block; font-size: 10px; }
+.dt2-channel-row small { display: block; margin-top: 2px; color: var(--dt-muted); font-size: 8px; }
+.dt2-channel-row > svg { margin-right: auto; color: var(--dt-accent); }
+
+/* 01 — Majlis: ceremonial centered composition. */
+.dt2-majlis-layout { min-height: 540px; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--dt-accent) 8%, transparent), transparent 45%); }
+.dt2-majlis-header { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 15px; border-bottom: 1px solid var(--dt-line); padding: 18px 24px; }
+.dt2-majlis-header .dt2-brand { justify-self: start; }
+.dt2-majlis-header .dt2-search { justify-self: end; }
+.dt2-majlis-header .dt2-nav { border-inline: 1px solid var(--dt-line); padding-inline: 18px; }
+.dt2-majlis-content { padding: 24px 30px 30px; }
+.dt2-majlis-title { margin-bottom: 18px; text-align: center; }
+.dt2-majlis-title p { margin: 0 0 5px; color: var(--dt-accent); font-size: 10px; }
+.dt2-majlis-title h3 { margin: 0; font-family: var(--dt-display); font-size: 30px; }
+.dt2-majlis-screen { position: relative; width: min(680px, 90%); min-height: 250px; margin-inline: auto; overflow: hidden; border: 1px solid var(--dt-accent); outline: 1px solid var(--dt-line); outline-offset: 5px; background: var(--dt-panel); }
+.dt2-majlis-screen::before, .dt2-majlis-screen::after { position: absolute; z-index: 2; top: 9px; width: 38px; height: 38px; border-top: 1px solid var(--dt-accent); content: ""; }
+.dt2-majlis-screen::before { right: 9px; border-right: 1px solid var(--dt-accent); }
+.dt2-majlis-screen::after { left: 9px; border-left: 1px solid var(--dt-accent); }
+.dt2-majlis-screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
+.dt2-majlis-screen > .dt2-play { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.dt2-majlis-screen > div { position: absolute; z-index: 2; right: 18px; bottom: 15px; left: 18px; display: flex; align-items: end; justify-content: space-between; }
+.dt2-majlis-screen strong { font-family: var(--dt-display); font-size: 16px; }
+.dt2-majlis-screen span { color: var(--dt-accent); font-size: 9px; }
+.dt2-majlis-category-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 25px; }
+.dt2-majlis-category-row > div { display: flex; align-items: center; gap: 9px; border-block: 1px solid var(--dt-line); padding: 9px 4px; }
+.dt2-majlis-category-row img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.dt2-majlis-category-row strong { font-size: 10px; }
+.dt2-majlis-category-row svg { margin-right: auto; color: var(--dt-accent); }
+.dt2-majlis-channel-screen { min-height: 270px; margin-bottom: 25px; }
+.dt2-majlis-channel-grid { grid-template-columns: repeat(4, 1fr); }
+.dt2-majlis-sections { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.dt2-majlis-sections > div { overflow: hidden; border: 1px solid var(--dt-line); background: var(--dt-panel); }
+.dt2-majlis-sections img { width: 100%; height: 230px; object-fit: cover; opacity: .65; }
+.dt2-majlis-sections span { display: flex; align-items: center; justify-content: space-between; padding: 13px; }
+.dt2-majlis-sections strong { font-size: 11px; }
+.dt2-majlis-sections svg { color: var(--dt-accent); }
+
+/* 02 — Platform: permanent sidebar and dense dashboard. */
+.dt2-platform-layout { display: grid; min-height: 540px; grid-template-columns: 145px minmax(0, 1fr); direction: rtl; }
+.dt2-platform-sidebar { display: flex; flex-direction: column; gap: 28px; border-left: 1px solid var(--dt-line); background: var(--dt-panel); padding: 22px 15px; }
+.dt2-platform-sidebar .dt2-brand { align-items: flex-start; font-size: 10px; }
+.dt2-platform-sidebar .dt2-brand-mark { border-radius: 6px; }
+.dt2-platform-sidebar .dt2-nav { flex-direction: column; align-items: stretch; }
+.dt2-platform-sidebar .dt2-nav button, .dt2-platform-sidebar .dt2-nav > span { justify-content: flex-start; border-radius: 4px; padding: 11px; }
+.dt2-platform-sidebar .dt2-nav button[aria-pressed="true"], .dt2-platform-sidebar .dt2-nav > span[data-active="true"] { border-right: 2px solid var(--dt-accent); background: var(--dt-soft); }
+.dt2-platform-side-foot { margin-top: auto; color: var(--dt-muted); font-family: "Outfit", sans-serif; font-size: 8px; letter-spacing: .14em; line-height: 1.8; }
+.dt2-platform-main { min-width: 0; }
+.dt2-platform-main > header { display: flex; height: 58px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--dt-line); padding: 0 22px; color: var(--dt-muted); font-size: 10px; }
+.dt2-platform-main > main { padding: 22px; }
+.dt2-platform-mobile-brand { display: none; }
+.dt2-platform-title { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
+.dt2-platform-title p { margin: 0 0 5px; color: var(--dt-accent); font-size: 9px; }
+.dt2-platform-title h3 { margin: 0; font-family: var(--dt-display); font-size: 25px; }
+.dt2-platform-title > span { display: inline-flex; align-items: center; gap: 5px; color: var(--dt-muted); font-size: 9px; }
+.dt2-platform-dashboard { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(130px, .65fr); gap: 12px; }
+.dt2-platform-player { position: relative; min-height: 285px; overflow: hidden; border-radius: 5px; background: var(--dt-panel); }
+.dt2-platform-player > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
+.dt2-platform-player > .dt2-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 6px; }
+.dt2-platform-player > div { position: absolute; right: 16px; bottom: 15px; }
+.dt2-platform-player small { display: block; color: var(--dt-accent); font-size: 8px; }
+.dt2-platform-player strong { display: block; margin-top: 4px; font-family: var(--dt-display); font-size: 18px; }
+.dt2-platform-quick { border-top: 2px solid var(--dt-accent); background: var(--dt-panel); padding: 14px; }
+.dt2-platform-quick > p { margin: 0 0 12px; color: var(--dt-muted); font-size: 9px; }
+.dt2-platform-quick > div { display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--dt-line); padding: 15px 0; }
+.dt2-platform-quick > div > span { color: var(--dt-accent); font-family: "Outfit", sans-serif; font-size: 9px; }
+.dt2-platform-quick strong { font-size: 10px; }
+.dt2-platform-quick svg { margin-right: auto; color: var(--dt-accent); }
+.dt2-platform-ticker { display: flex; align-items: center; gap: 16px; margin-top: 15px; border: 1px solid var(--dt-line); padding: 11px 13px; }
+.dt2-platform-ticker > span { background: var(--dt-accent); padding: 5px 8px; color: var(--dt-accent-ink); font-size: 8px; font-weight: 800; }
+.dt2-platform-ticker strong { color: var(--dt-muted); font-size: 9px; }
+.dt2-platform-channels { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(150px, .7fr); gap: 13px; }
+.dt2-platform-channels .dt2-channel-list { align-content: start; }
+.dt2-platform-section-list { border-top: 2px solid var(--dt-accent); }
+.dt2-platform-section-list > div { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--dt-line); background: var(--dt-panel); padding: 12px 15px; }
+.dt2-platform-section-list > div > span { color: var(--dt-accent); font-family: "Outfit", sans-serif; font-size: 10px; }
+.dt2-platform-section-list img { width: 72px; height: 52px; object-fit: cover; }
+.dt2-platform-section-list strong { font-family: var(--dt-display); font-size: 14px; }
+.dt2-platform-section-list svg { margin-right: auto; color: var(--dt-accent); }
+
+/* 03 — Horizon: full-bleed cinematic scene and overlapping rails. */
+.dt2-horizon-layout { position: relative; min-height: 540px; }
+.dt2-horizon-header { position: absolute; z-index: 5; top: 0; right: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px; }
+.dt2-horizon-header .dt2-nav { border: 1px solid color-mix(in srgb, var(--dt-line) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--dt-bg) 75%, transparent); padding: 4px; backdrop-filter: blur(12px); }
+.dt2-horizon-header .dt2-nav button, .dt2-horizon-header .dt2-nav > span { border-radius: 999px; }
+.dt2-horizon-header .dt2-search { background: color-mix(in srgb, var(--dt-bg) 65%, transparent); }
+.dt2-horizon-hero { position: relative; height: 410px; overflow: hidden; }
+.dt2-horizon-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dt2-horizon-shade { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--dt-bg) 88%, transparent)), linear-gradient(0deg, var(--dt-bg), transparent 60%); }
+.dt2-horizon-copy { position: absolute; z-index: 2; right: 7%; bottom: 55px; }
+.dt2-horizon-copy > p { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--dt-accent); font-size: 10px; }
+.dt2-horizon-copy h3 { margin: 0; font-family: var(--dt-display); font-size: 48px; font-weight: 700; line-height: 1.15; letter-spacing: -.04em; }
+.dt2-horizon-copy > span { display: flex; align-items: center; gap: 12px; margin-top: 17px; font-size: 10px; font-weight: 700; }
+.dt2-horizon-copy .dt2-play { width: 40px; height: 40px; }
+.dt2-horizon-rail { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: -45px 24px 20px; }
+.dt2-horizon-rail > div { position: relative; height: 120px; overflow: hidden; border: 1px solid var(--dt-line); border-radius: 5px; background: var(--dt-panel); }
+.dt2-horizon-rail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+.dt2-horizon-rail span { position: absolute; right: 12px; bottom: 11px; left: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 700; }
+.dt2-horizon-rail svg { color: var(--dt-accent); }
+.dt2-horizon-inner { min-height: 540px; padding: 100px 28px 28px; background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--dt-accent) 8%, transparent), transparent 40%); }
+.dt2-horizon-channel-stage { position: relative; display: grid; height: 285px; place-items: center; overflow: hidden; border: 1px solid var(--dt-line); }
+.dt2-horizon-channel-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .25; }
+.dt2-horizon-channel-stage .dt2-play { position: relative; z-index: 1; }
+.dt2-horizon-channel-stage > span { position: absolute; bottom: 18px; color: var(--dt-muted); font-size: 10px; }
+.dt2-horizon-channel-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.dt2-horizon-channel-strip > div { display: grid; gap: 4px; border: 1px solid var(--dt-line); background: var(--dt-panel); padding: 12px; }
+.dt2-horizon-channel-strip svg { color: var(--dt-accent); }
+.dt2-horizon-channel-strip strong { font-size: 10px; }
+.dt2-horizon-channel-strip small { color: var(--dt-muted); font-size: 8px; }
+.dt2-horizon-masonry { display: grid; grid-template-columns: 1.2fr .8fr; gap: 11px; }
+.dt2-horizon-masonry > div { position: relative; min-height: 155px; overflow: hidden; border: 1px solid var(--dt-line); }
+.dt2-horizon-masonry > div:first-child { grid-row: span 2; }
+.dt2-horizon-masonry > div:last-child { grid-column: span 2; }
+.dt2-horizon-masonry img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
+.dt2-horizon-masonry span { position: absolute; right: 14px; bottom: 13px; left: 14px; display: flex; align-items: center; justify-content: space-between; }
+.dt2-horizon-masonry strong { font-family: var(--dt-display); font-size: 16px; }
+.dt2-horizon-masonry svg { color: var(--dt-accent); }
+
+/* 04 — Oasis: airy asymmetrical bento cards. */
+.dt2-oasis-layout { min-height: 540px; }
+.dt2-oasis-header { display: flex; height: 66px; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--dt-line); background: var(--dt-panel); padding: 0 25px; }
+.dt2-oasis-header .dt2-brand-mark { border-radius: 10px; }
+.dt2-oasis-header .dt2-nav button, .dt2-oasis-header .dt2-nav > span { border-radius: 999px; }
+.dt2-oasis-layout > main { padding: 24px; }
+.dt2-oasis-greeting { margin-bottom: 18px; }
+.dt2-oasis-greeting p { margin: 0 0 4px; color: var(--dt-accent); font-size: 10px; font-weight: 700; }
+.dt2-oasis-greeting h3 { margin: 0; font-family: var(--dt-display); font-size: 25px; }
+.dt2-oasis-bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+.dt2-oasis-welcome { grid-column: span 5; grid-row: span 2; border: 1px solid var(--dt-line); border-radius: 22px; background: var(--dt-soft); padding: 24px; }
+.dt2-oasis-welcome > span { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; background: var(--dt-panel); color: var(--dt-accent); }
+.dt2-oasis-welcome h4 { margin: 22px 0 10px; font-family: var(--dt-display); font-size: 26px; line-height: 1.35; }
+.dt2-oasis-welcome p { margin: 0; color: var(--dt-muted); font-size: 10px; line-height: 1.8; }
+.dt2-oasis-welcome > strong { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; border-radius: 999px; background: var(--dt-accent); padding: 9px 13px; color: var(--dt-accent-ink); font-size: 9px; }
+.dt2-oasis-feature { position: relative; grid-column: span 7; grid-row: span 2; min-height: 250px; overflow: hidden; border-radius: 22px; background: var(--dt-panel); }
+.dt2-oasis-feature > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dt2-oasis-feature > .dt2-play { position: absolute; top: 18px; left: 18px; }
+.dt2-oasis-feature > div { position: absolute; right: 18px; bottom: 17px; border-radius: 13px; background: color-mix(in srgb, var(--dt-panel) 90%, transparent); padding: 12px 15px; }
+.dt2-oasis-feature small { display: block; color: var(--dt-accent); font-size: 8px; }
+.dt2-oasis-feature strong { display: block; margin-top: 3px; font-size: 13px; }
+.dt2-oasis-small-card { position: relative; grid-column: span 6; height: 100px; overflow: hidden; border: 1px solid var(--dt-line); border-radius: 18px; background: var(--dt-panel); }
+.dt2-oasis-small-card img { width: 100%; height: 100%; object-fit: cover; opacity: .7; }
+.dt2-oasis-small-card span { position: absolute; right: 12px; bottom: 10px; left: 12px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 800; }
+.dt2-oasis-channel-player { display: grid; min-height: 270px; place-items: center; align-content: center; gap: 9px; border: 1px solid var(--dt-line); border-radius: 24px; background: var(--dt-panel); text-align: center; }
+.dt2-oasis-channel-player strong { font-family: var(--dt-display); font-size: 17px; }
+.dt2-oasis-channel-player > span:last-child { color: var(--dt-muted); font-size: 9px; }
+.dt2-oasis-channel-grid { grid-template-columns: repeat(2, 1fr); margin-top: 13px; }
+.dt2-oasis-channel-grid .dt2-channel-row { border-radius: 14px; }
+.dt2-oasis-section-bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dt2-oasis-section-bento > div { position: relative; min-height: 160px; overflow: hidden; border-radius: 20px; background: var(--dt-panel); }
+.dt2-oasis-section-bento > div:first-child { grid-column: span 2; }
+.dt2-oasis-section-bento > div:last-child { grid-column: span 3; }
+.dt2-oasis-section-bento img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .72; }
+.dt2-oasis-section-bento span { position: absolute; right: 12px; bottom: 12px; left: 12px; display: flex; align-items: center; justify-content: space-between; border-radius: 12px; background: var(--dt-panel); padding: 10px 12px; }
+.dt2-oasis-section-bento strong { font-size: 11px; }
+.dt2-oasis-section-bento svg { color: var(--dt-accent); }
+
+/* Compact cards retain each layout rather than scaling one shared design. */
+.dt2-compact { min-height: 0; }
+.dt2-compact .dt2-brand { font-size: 8px; }
+.dt2-compact .dt2-brand-mark { width: 22px; height: 22px; }
+.dt2-compact .dt2-brand-mark svg { width: 11px; }
+.dt2-compact .dt2-search { width: 24px; height: 24px; }
+.dt2-compact .dt2-nav button, .dt2-compact .dt2-nav > span { padding: 5px 7px; font-size: 7px; }
+.dt2-compact .dt2-play { width: 36px; height: 36px; }
+.dt2-compact .dt2-play svg { width: 14px; }
+.dt2-compact .dt2-majlis-header { padding: 12px 14px; }
+.dt2-compact .dt2-majlis-content { padding: 12px 18px 18px; }
+.dt2-compact .dt2-majlis-title { margin-bottom: 10px; }
+.dt2-compact .dt2-majlis-title p { font-size: 7px; }
+.dt2-compact .dt2-majlis-title h3 { font-size: 20px; }
+.dt2-compact .dt2-majlis-screen { min-height: 125px; }
+.dt2-compact .dt2-majlis-screen strong { font-size: 10px; }
+.dt2-compact .dt2-majlis-screen span { font-size: 6px; }
+.dt2-compact .dt2-majlis-category-row { gap: 5px; margin-top: 14px; }
+.dt2-compact .dt2-majlis-category-row > div { gap: 5px; padding: 5px 2px; }
+.dt2-compact .dt2-majlis-category-row img { width: 26px; height: 26px; }
+.dt2-compact .dt2-majlis-category-row strong { font-size: 7px; }
+.dt2-compact .dt2-platform-layout { min-height: 320px; grid-template-columns: 100px minmax(0, 1fr); }
+.dt2-compact .dt2-platform-sidebar { gap: 15px; padding: 13px 10px; }
+.dt2-compact .dt2-platform-sidebar .dt2-brand { font-size: 7px; }
+.dt2-compact .dt2-platform-sidebar .dt2-nav { gap: 3px; }
+.dt2-compact .dt2-platform-sidebar .dt2-nav button, .dt2-compact .dt2-platform-sidebar .dt2-nav > span { padding: 8px; }
+.dt2-compact .dt2-platform-main > header { height: 38px; padding: 0 13px; font-size: 7px; }
+.dt2-compact .dt2-platform-main > main { padding: 13px; }
+.dt2-compact .dt2-platform-title { margin-bottom: 10px; }
+.dt2-compact .dt2-platform-title h3 { font-size: 18px; }
+.dt2-compact .dt2-platform-title p, .dt2-compact .dt2-platform-title > span { font-size: 6px; }
+.dt2-compact .dt2-platform-dashboard { gap: 7px; }
+.dt2-compact .dt2-platform-player { min-height: 165px; }
+.dt2-compact .dt2-platform-player strong { font-size: 11px; }
+.dt2-compact .dt2-platform-quick { padding: 9px; }
+.dt2-compact .dt2-platform-quick > p { margin-bottom: 4px; font-size: 6px; }
+.dt2-compact .dt2-platform-quick > div { padding: 9px 0; }
+.dt2-compact .dt2-platform-quick strong { font-size: 7px; }
+.dt2-compact .dt2-platform-ticker { gap: 8px; margin-top: 8px; padding: 7px; }
+.dt2-compact .dt2-platform-ticker > span, .dt2-compact .dt2-platform-ticker strong { font-size: 6px; }
+.dt2-compact .dt2-horizon-header { padding: 13px 14px; }
+.dt2-compact .dt2-horizon-hero { height: 220px; }
+.dt2-compact .dt2-horizon-copy { right: 6%; bottom: 38px; }
+.dt2-compact .dt2-horizon-copy > p { font-size: 7px; }
+.dt2-compact .dt2-horizon-copy h3 { font-size: 31px; }
+.dt2-compact .dt2-horizon-copy > span { margin-top: 9px; font-size: 7px; }
+.dt2-compact .dt2-horizon-copy .dt2-play { width: 30px; height: 30px; }
+.dt2-compact .dt2-horizon-rail { gap: 6px; margin: -32px 14px 10px; }
+.dt2-compact .dt2-horizon-rail > div { height: 88px; }
+.dt2-compact .dt2-horizon-rail span { right: 7px; bottom: 7px; left: 7px; font-size: 7px; }
+.dt2-compact .dt2-oasis-header { height: 44px; padding: 0 14px; }
+.dt2-compact .dt2-oasis-layout > main { padding: 13px; }
+.dt2-compact .dt2-oasis-greeting { margin-bottom: 10px; }
+.dt2-compact .dt2-oasis-greeting p { font-size: 7px; }
+.dt2-compact .dt2-oasis-greeting h3 { font-size: 17px; }
+.dt2-compact .dt2-oasis-bento { gap: 7px; }
+.dt2-compact .dt2-oasis-welcome { border-radius: 13px; padding: 13px; }
+.dt2-compact .dt2-oasis-welcome > span { width: 27px; height: 27px; border-radius: 8px; }
+.dt2-compact .dt2-oasis-welcome h4 { margin: 12px 0 6px; font-size: 17px; }
+.dt2-compact .dt2-oasis-welcome p { font-size: 6px; }
+.dt2-compact .dt2-oasis-welcome > strong { margin-top: 10px; padding: 6px 8px; font-size: 6px; }
+.dt2-compact .dt2-oasis-feature { min-height: 155px; border-radius: 13px; }
+.dt2-compact .dt2-oasis-feature > .dt2-play { top: 10px; left: 10px; }
+.dt2-compact .dt2-oasis-feature > div { right: 10px; bottom: 10px; padding: 8px 10px; }
+.dt2-compact .dt2-oasis-feature strong { font-size: 9px; }
+.dt2-compact .dt2-oasis-small-card { height: 58px; border-radius: 10px; }
+.dt2-compact .dt2-oasis-small-card span { right: 7px; bottom: 6px; left: 7px; font-size: 7px; }
+
+@container (max-width: 480px) {
+  .dt2-preview { min-height: 650px; }
+  .dt2-compact { min-height: 0; }
+  .dt2-mobile-nav { position: sticky; z-index: 8; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--dt-line); background: var(--dt-bg); padding: 10px; }
+  .dt2-mobile-nav button { display: grid; gap: 4px; border: 0; background: transparent; color: var(--dt-muted); font-size: 9px; }
+  .dt2-mobile-nav button[aria-pressed="true"] { background: transparent; color: var(--dt-accent); }
+  .dt2-majlis-header { display: flex; justify-content: center; padding: 16px; }
+  .dt2-majlis-header .dt2-nav { display: none; }
+  .dt2-majlis-header .dt2-search { position: absolute; left: 15px; }
+  .dt2-majlis-content { padding: 20px 16px 26px; }
+  .dt2-majlis-title h3 { font-size: 27px; }
+  .dt2-majlis-screen { width: 94%; min-height: 220px; }
+  .dt2-majlis-category-row { grid-template-columns: 1fr; gap: 0; }
+  .dt2-majlis-category-row img { width: 44px; height: 44px; }
+  .dt2-majlis-category-row strong { font-size: 11px; }
+  .dt2-majlis-channel-grid { grid-template-columns: repeat(2, 1fr); }
+  .dt2-majlis-sections { grid-template-columns: repeat(2, 1fr); }
+  .dt2-majlis-sections img { height: 145px; }
+  .dt2-platform-layout { display: block; min-height: 650px; }
+  .dt2-platform-sidebar { display: none; }
+  .dt2-platform-main > header { height: 60px; padding: 0 16px; }
+  .dt2-platform-mobile-brand { display: block; }
+  .dt2-platform-section-label { display: none; }
+  .dt2-platform-main > main { padding: 18px 15px 25px; }
+  .dt2-platform-title h3 { font-size: 25px; }
+  .dt2-platform-dashboard, .dt2-platform-channels { grid-template-columns: 1fr; }
+  .dt2-platform-player { min-height: 230px; }
+  .dt2-platform-quick { padding: 12px; }
+  .dt2-platform-quick > div { padding: 10px 0; }
+  .dt2-platform-ticker { flex-wrap: wrap; }
+  .dt2-horizon-header { padding: 17px 16px; }
+  .dt2-horizon-header .dt2-nav { display: none; }
+  .dt2-horizon-hero { height: 490px; }
+  .dt2-horizon-shade { background: linear-gradient(0deg, var(--dt-bg) 3%, color-mix(in srgb, var(--dt-bg) 25%, transparent) 75%); }
+  .dt2-horizon-copy { right: 20px; bottom: 65px; }
+  .dt2-horizon-copy h3 { font-size: 48px; }
+  .dt2-horizon-rail { grid-template-columns: repeat(3, 145px); margin: -42px 15px 18px; overflow: hidden; }
+  .dt2-horizon-inner { min-height: 650px; padding: 90px 16px 24px; }
+  .dt2-horizon-channel-strip { grid-template-columns: repeat(2, 1fr); }
+  .dt2-horizon-masonry { grid-template-columns: 1fr; }
+  .dt2-horizon-masonry > div:first-child, .dt2-horizon-masonry > div:last-child { grid-column: auto; grid-row: auto; }
+  .dt2-oasis-header { height: 60px; padding: 0 16px; }
+  .dt2-oasis-header .dt2-nav { display: none; }
+  .dt2-oasis-layout > main { padding: 18px 15px 25px; }
+  .dt2-oasis-greeting h3 { font-size: 23px; }
+  .dt2-oasis-welcome { grid-column: span 12; grid-row: auto; }
+  .dt2-oasis-feature { grid-column: span 12; grid-row: auto; min-height: 220px; }
+  .dt2-oasis-small-card { grid-column: span 6; height: 100px; }
+  .dt2-oasis-channel-grid { grid-template-columns: 1fr; }
+  .dt2-oasis-section-bento { grid-template-columns: 1fr; }
+  .dt2-oasis-section-bento > div:first-child, .dt2-oasis-section-bento > div:last-child { grid-column: auto; }
+
+  .dt2-compact .dt2-majlis-header { padding: 11px; }
+  .dt2-compact .dt2-majlis-content { padding: 11px 14px 15px; }
+  .dt2-compact .dt2-majlis-title h3 { font-size: 18px; }
+  .dt2-compact .dt2-majlis-screen { min-height: 120px; }
+  .dt2-compact .dt2-majlis-category-row { grid-template-columns: repeat(3, 1fr); }
+  .dt2-compact .dt2-majlis-category-row > div { flex-direction: column; text-align: center; }
+  .dt2-compact .dt2-majlis-category-row img { width: 30px; height: 30px; }
+  .dt2-compact .dt2-majlis-category-row svg { display: none; }
+  .dt2-compact .dt2-platform-main > header { height: 40px; padding: 0 12px; }
+  .dt2-compact .dt2-platform-main > main { padding: 11px; }
+  .dt2-compact .dt2-platform-title h3 { font-size: 18px; }
+  .dt2-compact .dt2-platform-dashboard { grid-template-columns: 1.35fr .65fr; }
+  .dt2-compact .dt2-platform-player { min-height: 170px; }
+  .dt2-compact .dt2-platform-ticker { flex-wrap: nowrap; }
+  .dt2-compact .dt2-horizon-header { padding: 11px 13px; }
+  .dt2-compact .dt2-horizon-hero { height: 220px; }
+  .dt2-compact .dt2-horizon-copy { right: 16px; bottom: 32px; }
+  .dt2-compact .dt2-horizon-copy h3 { font-size: 32px; }
+  .dt2-compact .dt2-horizon-rail { grid-template-columns: repeat(3, 1fr); margin: -28px 12px 10px; }
+  .dt2-compact .dt2-horizon-rail > div { height: 80px; }
+  .dt2-compact .dt2-oasis-header { height: 42px; padding: 0 12px; }
+  .dt2-compact .dt2-oasis-layout > main { padding: 11px; }
+  .dt2-compact .dt2-oasis-greeting h3 { font-size: 16px; }
+  .dt2-compact .dt2-oasis-welcome { grid-column: span 5; grid-row: span 2; }
+  .dt2-compact .dt2-oasis-feature { grid-column: span 7; grid-row: span 2; min-height: 150px; }
+  .dt2-compact .dt2-oasis-small-card { grid-column: span 6; height: 58px; }
+}

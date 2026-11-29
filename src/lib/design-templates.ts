@@ -19,6 +19,7 @@ export const designTemplates = [
     details: "واجهة راقية تجعل البث بطل الصفحة، وتعرض الأقسام ببطاقات واسعة سهلة القراءة.",
     features: ["ذهبي على أسود", "مشغّل بارز", "بطاقات واسعة"],
     className: "dt-majlis",
+    layout: "centered",
   },
   {
     id: "platform",
@@ -30,6 +31,7 @@ export const designTemplates = [
     details: "قائمة قنوات قريبة من المشغّل، عناوين قوية، وتنقّل مباشر يناسب الاستخدام اليومي.",
     features: ["قائمة قنوات سريعة", "أحمر وردي واضح", "تنقّل عملي"],
     className: "dt-platform",
+    layout: "sidebar",
   },
   {
     id: "horizon",
@@ -41,6 +43,7 @@ export const designTemplates = [
     details: "يعتمد على المشهد البصري أولًا، مع محتوى مرتب ومسارات واضحة للأفلام والقنوات.",
     features: ["صور سينمائية", "تفاصيل سماوية", "عناوين جريئة"],
     className: "dt-horizon",
+    layout: "cinematic",
   },
   {
     id: "oasis",
@@ -52,6 +55,7 @@ export const designTemplates = [
     details: "مساحات بيضاء واضحة وألوان طبيعية، مع بطاقات مرتبة وأزرار كبيرة سهلة الاستخدام.",
     features: ["فاتح ومريح", "أخضر طبيعي", "بطاقات بسيطة"],
     className: "dt-oasis",
+    layout: "bento",
   },
 ] as const;
 
