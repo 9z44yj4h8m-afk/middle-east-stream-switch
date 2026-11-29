@@ -11,10 +11,15 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import {
+  clearStaleRouterReloadKeys,
+  isModuleLoadError,
+  tryRecoverModuleLoadError,
+} from "@/lib/module-reload";
 import { MemberProvider } from "@/components/member-provider";
 import { designColorFields, useSiteConfig } from "@/lib/site-config";
 import { IosInstallBanner } from "@/components/ios-install-banner";
@@ -49,34 +54,67 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const moduleLoadFailed = isModuleLoadError(error);
+  const [recovering, setRecovering] = useState(moduleLoadFailed);
+
   useEffect(() => {
+    if (
+      moduleLoadFailed &&
+      tryRecoverModuleLoadError(window.location.pathname, () => window.location.reload())
+    ) {
+      setRecovering(true);
+      return;
+    }
+    setRecovering(false);
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+  }, [error, moduleLoadFailed]);
+
+  if (moduleLoadFailed && recovering) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">
+        <div className="max-w-md text-center">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            جارٍ تحديث الصفحة…
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            يتم تحميل أحدث نسخة من الصفحة تلقائيًا.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          تعذّر تحميل الصفحة
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {moduleLoadFailed
+            ? "تغيّرت ملفات الصفحة بعد تحديث جديد. اضغط تحديث الصفحة لإعادة التحميل."
+            : "حدث خطأ أثناء فتح الصفحة. يمكنك إعادة المحاولة أو العودة للرئيسية."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            type="button"
             onClick={() => {
+              if (moduleLoadFailed) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {moduleLoadFailed ? "تحديث الصفحة" : "إعادة المحاولة"}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            الرئيسية
           </a>
         </div>
       </div>
@@ -188,6 +226,24 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const embeddedChat = useRouterState({ select: (state) => state.location.pathname === "/admin_ai" || state.location.pathname === "/manage-channels" || state.location.pathname === "/iptv" || state.location.pathname === "/control" || state.location.pathname === "/" || state.location.pathname === "/live" || state.location.pathname === "/chat" || state.location.pathname === "/live-chat" || state.location.pathname === "/voice-chat" || state.location.pathname === "/22" || state.location.pathname === "/ai" || state.location.pathname === "/ai1" || state.location.pathname === "/bth" || state.location.pathname === "/bth-dashboard" || state.location.pathname === "/templates" || state.location.pathname === "/unlock" });
+
+  useEffect(() => {
+    const onPreloadError = (event: Event) => {
+      event.preventDefault();
+      tryRecoverModuleLoadError(window.location.pathname, () => window.location.reload());
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    // TanStack Router stores a permanent sessionStorage flag on Safari's generic
+    // "Importing a module script failed." message; clear it once the page mounts cleanly
+    // so future deploys/rebuilds can recover instead of throwing a blank-screen error.
+    const cleanupTimer = window.setTimeout(() => {
+      clearStaleRouterReloadKeys();
+    }, 3000);
+    return () => {
+      window.removeEventListener("vite:preloadError", onPreloadError);
+      window.clearTimeout(cleanupTimer);
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
