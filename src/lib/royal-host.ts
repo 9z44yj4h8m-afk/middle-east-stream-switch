@@ -1,4 +1,8 @@
-export const ROYAL_DESIGN_HOSTS = new Set(["middle-east-stream-switch.lovable.app"]);
+export const ROYAL_DESIGN_HOSTS = new Set([
+  "middle-east-stream-switch.lovable.app",
+  "almoghani.net",
+  "www.almoghani.net",
+]);
 
 export function normalizeHost(host: string | null | undefined): string {
   if (!host) return "";

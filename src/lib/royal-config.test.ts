@@ -56,9 +56,15 @@ describe("host-based homepage design split", () => {
     ).toBe(true);
   });
 
-  it("serves the previous design on almoghani.net and all other hosts", () => {
-    expect(isRoyalDesignHost("almoghani.net")).toBe(false);
-    expect(isRoyalDesignHost("www.almoghani.net")).toBe(false);
+  it("uses the new homepage on the primary almoghani.net domain", () => {
+    expect(isRoyalDesignHost("almoghani.net")).toBe(true);
+  });
+
+  it("uses the new homepage on www.almoghani.net", () => {
+    expect(isRoyalDesignHost("www.almoghani.net")).toBe(true);
+  });
+
+  it("keeps the fallback design on unconfigured hosts", () => {
     expect(isRoyalDesignHost("localhost:8080")).toBe(false);
     expect(isRoyalDesignHost("middle-east-stream-switch.lovable.app.evil.com")).toBe(false);
   });
