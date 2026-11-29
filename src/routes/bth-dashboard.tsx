@@ -4,10 +4,17 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { BthAiChat } from "@/components/bth-ai-chat";
+import { BthAppNameEditor } from "@/components/bth-app-name-editor";
 import { BthLabelsEditor } from "@/components/bth-labels-editor";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
+import {
+  BTH_APP_NAME_SETTING_KEY,
+  DEFAULT_BTH_APP_NAME,
+  normalizeBthAppName,
+  type BthAppName,
+} from "@/lib/bth-app-name";
 import {
   BTH_LABELS_SETTING_KEY,
   DEFAULT_BTH_BUTTON_LABELS,
@@ -55,6 +62,7 @@ function BthDashboardPage() {
   const [checked, setChecked] = useState<{ userId: string; admin: boolean } | null>(null);
   const [publicState, setPublicState] = useState<BthPublicBroadcast | null>(null);
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
+  const [appName, setAppName] = useState<BthAppName>({ ...DEFAULT_BTH_APP_NAME });
   const [presenceViewers, setPresenceViewers] = useState(0);
   const [hostOnline, setHostOnline] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -79,13 +87,15 @@ function BthDashboardPage() {
     const { data, error: readError } = await supabase
       .from("site_settings")
       .select("key, value")
-      .in("key", ["bth_public_stream", BTH_LABELS_SETTING_KEY]);
+      .in("key", ["bth_public_stream", BTH_LABELS_SETTING_KEY, BTH_APP_NAME_SETTING_KEY]);
     if (readError) setError("تعذر تحديث حالة البث حالياً.");
     else {
       const streamRow = data?.find((row) => row.key === "bth_public_stream");
       const labelsRow = data?.find((row) => row.key === BTH_LABELS_SETTING_KEY);
+      const appNameRow = data?.find((row) => row.key === BTH_APP_NAME_SETTING_KEY);
       setPublicState(normalizeBthPublicBroadcast(streamRow?.value));
       setButtonLabels(normalizeBthButtonLabels(labelsRow?.value));
+      setAppName(normalizeBthAppName(appNameRow?.value));
       setError("");
     }
     setLoading(false);
@@ -197,6 +207,7 @@ function BthDashboardPage() {
 
         <BthAiChat userId={user.id} />
         <BthLabelsEditor labels={buttonLabels} onSaved={setButtonLabels} />
+        <BthAppNameEditor appName={appName} onSaved={setAppName} />
 
         <p className="bth-dashboard-note">عدد المشاهدين يُحسب من المتصلين الفعليين بصفحة البث فقط، ولا يتضمن المالك أو الزيارات السابقة.</p>
       </main>

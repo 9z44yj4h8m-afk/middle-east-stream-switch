@@ -45,6 +45,7 @@ import {
   type BthProviderChip,
 } from "@/lib/bth-stream";
 import { checkBthOwner, saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
+import { BTH_APP_NAME_SETTING_KEY, normalizeBthAppName } from "@/lib/bth-app-name";
 import {
   BTH_LABELS_SETTING_KEY,
   DEFAULT_BTH_BUTTON_LABELS,
@@ -158,6 +159,18 @@ function BroadcastPage() {
     setButtonLabels(normalizeBthButtonLabels(data?.value));
   }, []);
 
+  // iOS keeps the home-screen label from this meta tag, so installed apps follow the owner's name too.
+  const loadAppName = useCallback(async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", BTH_APP_NAME_SETTING_KEY)
+      .maybeSingle();
+    const appName = normalizeBthAppName(data?.value);
+    const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (meta) meta.setAttribute("content", appName.shortName);
+  }, []);
+
   const loadPublicBroadcast = useCallback(async () => {
     const current = getBthSession();
     if (current.audienceLive || current.localMedia) return;
@@ -210,11 +223,13 @@ function BroadcastPage() {
     setBthPageMounted(true);
     void loadPublicBroadcast();
     void loadButtonLabels();
+    void loadAppName();
     const ch = supabase
       .channel(BTH_NOTIFY_CHANNEL, { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "public-refresh" }, () => {
         void loadPublicBroadcast();
         void loadButtonLabels();
+        void loadAppName();
       })
       .subscribe();
     return () => {
@@ -222,7 +237,7 @@ function BroadcastPage() {
       stopViewer();
       setBthPageMounted(false);
     };
-  }, [loadButtonLabels, loadPublicBroadcast, stopViewer]);
+  }, [loadButtonLabels, loadAppName, loadPublicBroadcast, stopViewer]);
 
   const copyText = async (text: string) => {
     try {

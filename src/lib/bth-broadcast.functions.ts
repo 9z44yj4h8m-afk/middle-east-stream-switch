@@ -3,6 +3,12 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  BTH_APP_NAME_SETTING_KEY,
+  DEFAULT_BTH_APP_NAME,
+  normalizeBthAppName,
+  type BthAppName,
+} from "./bth-app-name";
+import {
   BTH_LABELS_SETTING_KEY,
   normalizeBthButtonLabels,
   type BthButtonLabels,
@@ -110,4 +116,36 @@ export const saveBthButtonLabels = createServerFn({ method: "POST" })
     if (error) throw new Error("تعذر حفظ مسميات الأزرار حالياً؛ حاول مرة أخرى.");
 
     return { ok: true as const, labels };
+  });
+
+const saveAppNameInput = z.object({
+  name: z.string().max(120).optional(),
+  shortName: z.string().max(40).optional(),
+  reset: z.boolean().optional(),
+});
+
+export const saveBthAppName = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => saveAppNameInput.parse(input))
+  .handler(async ({ data, context }): Promise<{ ok: true; appName: BthAppName }> => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { data: admin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !admin) throw new Error("تغيير اسم التطبيق متاح للمالك فقط.");
+
+    const appName = data.reset
+      ? { ...DEFAULT_BTH_APP_NAME }
+      : normalizeBthAppName({ name: data.name, shortName: data.shortName });
+    const now = new Date().toISOString();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("site_settings").upsert({
+      key: BTH_APP_NAME_SETTING_KEY,
+      value: appName as never,
+      updated_at: now,
+    });
+    if (error) throw new Error("تعذر حفظ اسم التطبيق حالياً؛ حاول مرة أخرى.");
+
+    return { ok: true as const, appName };
   });
