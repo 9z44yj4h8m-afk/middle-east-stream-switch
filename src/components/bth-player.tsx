@@ -81,16 +81,24 @@ export function BthPlayer({
           setPipReady(supportsFloatingVideo(video as FloatingVideoEl, document));
           if (video.videoWidth > 0 && video.videoHeight > 0) {
             const ratio = video.videoWidth / video.videoHeight;
-            setStageAspect(Math.min(21 / 9, Math.max(9 / 16, ratio)));
+            setStageAspect(Math.min(21 / 9, Math.max(4 / 3, ratio)));
           }
         };
+        const ensurePlay = () => {
+          syncVideo();
+          if (video.paused) void video.play().catch(() => {});
+        };
         video.addEventListener("loadedmetadata", syncVideo);
+        video.addEventListener("loadeddata", ensurePlay);
+        video.addEventListener("canplay", ensurePlay);
         video.addEventListener("resize", syncVideo);
         void video.play().catch(() => {});
         syncVideo();
         updateStatus(isAudienceLive || !isLocalPreview ? "live" : "preview");
         return () => {
           video.removeEventListener("loadedmetadata", syncVideo);
+          video.removeEventListener("loadeddata", ensurePlay);
+          video.removeEventListener("canplay", ensurePlay);
           video.removeEventListener("resize", syncVideo);
           video.srcObject = null;
         };
@@ -181,7 +189,12 @@ export function BthPlayer({
       video.removeAttribute("src");
       video.load();
     };
-  }, [mediaStream, isLocalPreview, isAudienceLive, stream, refreshKey]);
+  }, [mediaStream, isLocalPreview, stream, refreshKey]);
+
+  useEffect(() => {
+    if (!mediaStream) return;
+    updateStatus(isAudienceLive || !isLocalPreview ? "live" : "preview");
+  }, [mediaStream, isAudienceLive, isLocalPreview]);
 
   useEffect(() => {
     if (mediaStream && videoRef.current) {

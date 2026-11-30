@@ -36,11 +36,28 @@ export function stopBthCaptureMedia(media: MediaStream | null): void {
   media.getTracks().forEach((track) => track.stop());
 }
 
-const BTH_CAMERA_SIZE = { width: { ideal: 1280 }, height: { ideal: 720 } };
+function errorName(error: unknown): string {
+  if (error && typeof error === "object" && "name" in error && typeof (error as { name: unknown }).name === "string") {
+    return (error as { name: string }).name;
+  }
+  return "";
+}
 
-function rearCameraMissing(error: unknown): boolean {
-  const name = error instanceof DOMException ? error.name : "";
-  return name === "OverconstrainedError" || name === "NotFoundError";
+function isPermissionError(error: unknown): boolean {
+  const name = errorName(error);
+  return name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError";
+}
+
+async function findRearCameraDeviceId(): Promise<string | null> {
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.enumerateDevices) return null;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cameras = devices.filter((d) => d.kind === "videoinput" && d.deviceId);
+    const rear = cameras.find((d) => /back|rear|environment|خلف/i.test(d.label));
+    return rear?.deviceId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // Broadcast video always comes from the device's rear camera; the front camera is never requested.
@@ -49,16 +66,32 @@ export async function startBthCameraMedia(micEnabled: boolean): Promise<MediaStr
     throw new Error("الوصول للكاميرا غير متاح في هذا المتصفح.");
   }
   const audio = micEnabled ? { echoCancellation: true, noiseSuppression: true } : false;
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { exact: "environment" }, ...BTH_CAMERA_SIZE },
-      audio,
-    });
-  } catch (error) {
-    if (!rearCameraMissing(error)) throw error;
-    return await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: "environment" }, ...BTH_CAMERA_SIZE },
-      audio,
-    });
+  const attempts: MediaStreamConstraints[] = [
+    { video: { facingMode: { exact: "environment" } }, audio },
+    { video: { facingMode: "environment" }, audio },
+  ];
+  let lastError: unknown;
+  for (const constraints of attempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (error) {
+      if (isPermissionError(error)) throw error;
+      lastError = error;
+    }
   }
+  const rearDeviceId = await findRearCameraDeviceId();
+  const fallbacks: MediaStreamConstraints[] = [
+    ...(rearDeviceId ? [{ video: { deviceId: { exact: rearDeviceId } }, audio }] : []),
+    { video: { facingMode: { ideal: "environment" } }, audio: micEnabled ? true : false },
+    { video: true, audio: micEnabled ? true : false },
+  ];
+  for (const constraints of fallbacks) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (error) {
+      if (isPermissionError(error)) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("تعذر تشغيل الكاميرا الخلفية على هذا الجهاز.");
 }

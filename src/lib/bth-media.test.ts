@@ -58,11 +58,13 @@ describe("shared-screen audience audio", () => {
 });
 
 describe("broadcast camera source", () => {
-  const REAR_SIZE = { width: { ideal: 1280 }, height: { ideal: 720 } };
-
-  function stubGetUserMedia(impl: (constraints: MediaStreamConstraints) => Promise<MediaStream>) {
+  function stubGetUserMedia(
+    impl: (constraints: MediaStreamConstraints) => Promise<MediaStream>,
+    devices: Array<{ kind: string; deviceId: string; label: string }> = [],
+  ) {
     const getUserMedia = vi.fn(impl);
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+    const enumerateDevices = vi.fn(async () => devices);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, enumerateDevices } });
     return getUserMedia;
   }
 
@@ -72,7 +74,7 @@ describe("broadcast camera source", () => {
     const result = await startBthCameraMedia(false);
     expect(result).toBe(stream);
     expect(getUserMedia).toHaveBeenCalledWith({
-      video: { facingMode: { exact: "environment" }, ...REAR_SIZE },
+      video: { facingMode: { exact: "environment" } },
       audio: false,
     });
   });
@@ -88,14 +90,38 @@ describe("broadcast camera source", () => {
   it("falls back to the device's only camera when it has no rear one", async () => {
     const stream = new Stream([new Track("video", "webcam")]) as unknown as MediaStream;
     const getUserMedia = stubGetUserMedia(async () => {
-      if (getUserMedia.mock.calls.length === 1) throw new DOMException("no rear camera", "OverconstrainedError");
+      if (getUserMedia.mock.calls.length === 1) throw new DOMException("no exact rear", "OverconstrainedError");
+      if (getUserMedia.mock.calls.length === 2) throw { name: "ConstraintNotSatisfiedError" };
       return stream;
     });
     const result = await startBthCameraMedia(false);
     expect(result).toBe(stream);
-    expect(getUserMedia).toHaveBeenCalledTimes(2);
-    const second = getUserMedia.mock.calls[1]?.[0] as MediaStreamConstraints;
-    expect(second.video).toEqual({ facingMode: { ideal: "environment" }, ...REAR_SIZE });
+    expect(getUserMedia).toHaveBeenCalledTimes(3);
+    const third = getUserMedia.mock.calls[2]?.[0] as MediaStreamConstraints;
+    expect(third.video).toEqual({ facingMode: { ideal: "environment" } });
+    for (const call of getUserMedia.mock.calls) {
+      expect(JSON.stringify(call[0])).not.toContain('"user"');
+    }
+  });
+
+  it("selects a labeled rear camera by deviceId when facingMode constraints fail", async () => {
+    const stream = new Stream([new Track("video", "rear-id")]) as unknown as MediaStream;
+    const getUserMedia = stubGetUserMedia(
+      async () => {
+        if (getUserMedia.mock.calls.length <= 2) throw new Error("facingMode unsupported");
+        return stream;
+      },
+      [
+        { kind: "videoinput", deviceId: "cam-front", label: "Front Camera" },
+        { kind: "videoinput", deviceId: "cam-rear", label: "Back Triple Camera" },
+      ],
+    );
+    const result = await startBthCameraMedia(false);
+    expect(result).toBe(stream);
+    expect(getUserMedia.mock.calls[2]?.[0]).toEqual({
+      video: { deviceId: { exact: "cam-rear" } },
+      audio: false,
+    });
   });
 
   it("does not ask a second time when the owner denies camera permission", async () => {

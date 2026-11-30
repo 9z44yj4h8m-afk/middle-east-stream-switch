@@ -58,4 +58,28 @@ describe("broadcast sound controls", () => {  it("unmutes and plays visitor audi
     render(<LocalPreview label="الكاميرا الخلفية" />);
     expect(screen.getByText("معاينة الكاميرا الخلفية — خاص بك")).toBeTruthy();
   });
+
+  it("keeps portrait broadcasts compact instead of stretching the stage to full viewport height", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const { container } = render(<AudiencePlayer />);
+    const video = screen.getByLabelText("بث الشاشة");
+    const stage = container.querySelector(".bth-stage") as HTMLElement | null;
+    Object.defineProperty(video, "videoWidth", { configurable: true, value: 720 });
+    Object.defineProperty(video, "videoHeight", { configurable: true, value: 1280 });
+    fireEvent(video, new Event("resize"));
+    await waitFor(() => expect(Number(stage?.style.aspectRatio)).toBeCloseTo(4 / 3, 2));
+  });
+
+  it("does not detach the live video stream when switching from preview to audience live", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const { rerender } = render(
+      <BthPlayer stream={null} mediaStream={media} mediaLabel="الكاميرا الخلفية" isLocalPreview isAudienceLive={false} muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />,
+    );
+    const video = screen.getByLabelText("بث الكاميرا الخلفية") as HTMLVideoElement;
+    const srcSpy = vi.spyOn(video, "srcObject", "set");
+    rerender(
+      <BthPlayer stream={null} mediaStream={media} mediaLabel="الكاميرا الخلفية" isLocalPreview isAudienceLive muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />,
+    );
+    expect(srcSpy).not.toHaveBeenCalled();
+  });
 });

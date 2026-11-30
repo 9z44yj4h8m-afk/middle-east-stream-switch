@@ -101,7 +101,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
         <Button className="bth-provider-chip" data-active={session.micEnabled} aria-pressed={session.micEnabled} disabled={busy !== null || session.audienceLive} onClick={() => setBthMicEnabled(!session.micEnabled)}>{session.micEnabled ? <Mic /> : <MicOff />}{session.micEnabled ? "المايك مفعّل" : "المايك مغلق"}</Button>
       </div>
       <div className="bth-action-grid">
-        <Button className="bth-action-btn bth-action-silver" disabled={busy !== null || session.audienceLive} onClick={() => void startPreview()}><MonitorPlay />{busy === "capture" ? "جارٍ التجهيز…" : labels.startBroadcast}</Button>
+        <Button className="bth-action-btn bth-action-silver" disabled={busy !== null || session.audienceLive} onClick={() => void startPreview()}>{session.captureSource === "camera" ? <Camera /> : <MonitorPlay />}{busy === "capture" ? "جارٍ التجهيز…" : session.captureSource === "camera" ? "بدء الكاميرا الخلفية" : labels.startBroadcast}</Button>
         <Button className="bth-gold-btn bth-action-btn" disabled={busy !== null || session.audienceLive} onClick={() => void publish()}><Radio />{busy === "publish" ? "جارٍ البدء…" : labels.startAudience}</Button>
         <Button type="button" className="bth-action-btn bth-action-silver" onClick={() => (playerRef.current ? playerRef.current.toggleMinimize() : setBthMinimized(!session.minimized))}>{session.minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}<span>{session.minimized ? labels.maximizeScreen : labels.minimizeScreen}</span></Button>
       </div>

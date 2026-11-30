@@ -2009,7 +2009,7 @@ body:has(.voice-studio-page) { overflow: hidden; }
 }
 
 .bth-stage[data-has-video="true"] {
-  max-height: min(76dvh, 720px);
+  max-height: min(56dvh, 480px);
 }
 
 .bth-stage:fullscreen,

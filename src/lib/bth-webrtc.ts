@@ -164,16 +164,23 @@ export function startBthViewer(
 
       nextPc.ontrack = (ev) => {
         if (closed) return;
+        let changed = false;
         ev.streams[0]?.getTracks().forEach((t) => {
-          if (!remoteStream.getTracks().some((x) => x.id === t.id)) remoteStream.addTrack(t);
+          if (!remoteStream.getTracks().some((x) => x.id === t.id)) {
+            remoteStream.addTrack(t);
+            changed = true;
+          }
         });
-        if (!remoteStream.getTracks().some((x) => x.id === ev.track.id)) remoteStream.addTrack(ev.track);
+        if (!remoteStream.getTracks().some((x) => x.id === ev.track.id)) {
+          remoteStream.addTrack(ev.track);
+          changed = true;
+        }
         gotStream = true;
         if (retryTimer) {
           clearInterval(retryTimer);
           retryTimer = null;
         }
-        callbacks.onStream(remoteStream);
+        if (changed) callbacks.onStream(new MediaStream(remoteStream.getTracks()));
       };
       nextPc.onicecandidate = (ev) => {
         if (closed || !ev.candidate) return;
