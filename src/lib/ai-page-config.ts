@@ -202,7 +202,7 @@ export function normalizeAiPageConfig(raw: unknown): AiPageConfig {
 
   return {
     brandTitle: cleanText(o.brandTitle, 50) || "ALMOGHANI AI",
-    brandSubtitle: cleanText(o.brandSubtitle, 60) || "المساعد الذكي",
+    brandSubtitle: cleanText(o.brandSubtitle, 60) || "المغني الذكي",
     welcomeTitle: cleanText(o.welcomeTitle, 60) || "ALMOGHANI AI",
     welcomeSubtitle:
       cleanText(o.welcomeSubtitle, 240) ||

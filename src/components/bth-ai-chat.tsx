@@ -141,7 +141,7 @@ export function BthAiChat({
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
+      if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المغني الذكي.");
 
       const userTurns = nextHistory
         .filter((m) => m.role === "user")
@@ -155,7 +155,7 @@ export function BthAiChat({
 
       if (!response.ok || !response.body) {
         const errBody = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(errBody?.error || "تعذّر الاتصال بالمساعد، حاول مرة أخرى.");
+        throw new Error(errBody?.error || "تعذّر الاتصال، حاول مرة أخرى.");
       }
 
       const reader = response.body.getReader();
@@ -215,10 +215,10 @@ export function BthAiChat({
     <section className="bth-panel-card bth-ai-card" aria-labelledby="bth-ai-heading">
       <div className="bth-panel-head">
         <div className="bth-panel-title-wrap">
-          <img src={aiAssistantIcon} alt="مساعد المغني الذكي" className="bth-ai-avatar" />
+          <img src={aiAssistantIcon} alt="المغني الذكي" className="bth-ai-avatar" />
           <div>
             <h2 id="bth-ai-heading">شات الذكاء الاصطناعي</h2>
-            <p>اسأل مساعد المغني الذكي عن أفكار البث، العناوين، أو أي استفسار مباشر.</p>
+            <p>اسأل المغني الذكي عن أفكار البث، العناوين، أو أي استفسار مباشر.</p>
           </div>
         </div>
         {messages.length > 0 && (
@@ -236,8 +236,8 @@ export function BthAiChat({
               <ConversationEmptyState
                 className="bth-ai-empty"
                 icon={<img src={aiAssistantIcon} alt="" className="bth-ai-empty-avatar" />}
-                title="ابدأ محادثة مع مساعد المغني الذكي"
-                description="اطلب اقتراح أسماء للأزرار، رسالة ترحيب للبث، أو أي مساعدة فورية."
+                title="ابدأ محادثة مع المغني الذكي"
+                description="اطلب اقتراح أسماء للأزرار، رسالة ترحيب للبث، أو أي استفسار فوري."
               />
             ) : (
               messages.map((msg, idx) => {

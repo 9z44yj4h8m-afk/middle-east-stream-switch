@@ -242,7 +242,7 @@ export function AlmoghaniAiPage() {
     const text = rawText.trim() || (attachments.length ? "اقرأ المرفقات وساعدني بشأنها." : "");
     if (!text || streaming || readingAttachments) return;
     if (!user) {
-      setError("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
+      setError("سجّل الدخول أولًا لاستخدام المغني الذكي.");
       return;
     }
     setError("");
@@ -269,7 +269,7 @@ export function AlmoghaniAiPage() {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المساعد الذكي.");
+      if (!token) throw new Error("سجّل الدخول أولًا لاستخدام المغني الذكي.");
       const conversationTurns = history.map(({ role, content }) => ({
         role,
         content: content.slice(0, role === "assistant" ? 12000 : 4000),
@@ -287,7 +287,7 @@ export function AlmoghaniAiPage() {
 
       if (!res.ok || !res.body) {
         const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(errBody?.error || "تعذّر الاتصال بالمساعد، حاول مرة أخرى.");
+        throw new Error(errBody?.error || "تعذّر الاتصال، حاول مرة أخرى.");
       }
 
       const reader = res.body.getReader();
@@ -377,7 +377,7 @@ export function AlmoghaniAiPage() {
         </div>
       </header>
 
-      <nav className="ai-workspace-nav" aria-label="قائمة المساعد">
+      <nav className="ai-workspace-nav" aria-label="قائمة المغني الذكي">
         <Button onClick={startNewChat}>
           <Plus />
           <span>محادثة جديدة</span>
@@ -624,7 +624,7 @@ export function AlmoghaniAiPage() {
                 ? active.inputPlaceholder
                 : studioModes.find((mode) => mode.id === studioMode)?.placeholder
             }
-            aria-label="اكتب سؤالك للمساعد الذكي"
+            aria-label="اكتب سؤالك للمغني الذكي"
             maxLength={4000}
           />
           <PromptInputFooter>

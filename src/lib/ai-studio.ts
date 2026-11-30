@@ -2,7 +2,7 @@ import { z } from "zod";
 import { AiAttachmentSchema } from "@/lib/ai-attachments";
 
 export const studioModes = [
-  { id: "chat", title: "المساعد", placeholder: "ما الذي تريد إنجازه اليوم؟" },
+  { id: "chat", title: "الدردشة", placeholder: "ما الذي تريد إنجازه اليوم؟" },
   {
     id: "web",
     title: "مواقع وتطبيقات",

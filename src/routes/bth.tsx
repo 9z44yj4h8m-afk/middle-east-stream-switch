@@ -129,7 +129,7 @@ function BroadcastPage() {
           <Link to="/auth" className="bth-ai-auth-link">
             سجّل الدخول
           </Link>
-          <span>لإرسال أسئلتك والحصول على ردود فورية من مساعد المغني الذكي.</span>
+          <span>لإرسال أسئلتك والحصول على ردود فورية من المغني الذكي.</span>
         </p>
       );
 

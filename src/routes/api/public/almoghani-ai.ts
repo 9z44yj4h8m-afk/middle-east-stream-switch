@@ -22,7 +22,7 @@ const CATALOG = channels
   .map((c) => `- ${c.name} | ${c.category} | /live?channel=${c.id}`)
   .join("\n");
 
-const INSTRUCTIONS = `أنت "ALMOGHANI AI" (مساعد المغني الذكي)، مساعد عربي ذكي وودود داخل موقع almoghani.net.
+const INSTRUCTIONS = `أنت "ALMOGHANI AI" (المغني الذكي)، ذكاء اصطناعي عربي ودود داخل موقع almoghani.net.
 أجب بالعربية الواضحة والمختصرة (أو بلغة المستخدم إن كتب بغيرها)، ورتّب إجابتك بعناوين أو نقاط قصيرة عند الحاجة.
 
 ## أقسام موقع المغني لايف
