@@ -9,6 +9,7 @@ import {
   royalManifestIdentity,
 } from "./royal-config";
 import { getRequestHostname, isRoyalDesignHost } from "./royal-host";
+import { isShowcaseTemplateId, siteTemplates } from "./site-templates";
 
 describe("almoghani owner identity settings", () => {
   it("uses the owner-chosen installed app name", () => {
@@ -109,6 +110,26 @@ describe("almoghani owner identity settings", () => {
           "/live": { logo: "javascript:alert(1)", appName: "", shortName: "" },
         },
       }).success,
+    ).toBe(false);
+  });
+
+  it("defaults missing templateId to classic-royal and validates the 5 new templates", () => {
+    const { templateId: _omit, ...legacyConfig } = defaultRoyalConfig;
+    const normalized = normalizeRoyalConfig(legacyConfig);
+    expect(normalized.templateId).toBe("classic-royal");
+    expect(siteTemplates).toHaveLength(5);
+    for (const tpl of siteTemplates) {
+      expect(isShowcaseTemplateId(tpl.id)).toBe(true);
+      const parsed = RoyalConfigSchema.safeParse({
+        ...defaultRoyalConfig,
+        templateId: tpl.id,
+        theme: tpl.theme,
+      });
+      expect(parsed.success).toBe(true);
+    }
+    expect(
+      RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, templateId: "unknown-template" })
+        .success,
     ).toBe(false);
   });
 });

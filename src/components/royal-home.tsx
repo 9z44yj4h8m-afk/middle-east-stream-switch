@@ -25,6 +25,8 @@ import {
   resolveRouteBrand,
   royalDestinations,
 } from "@/lib/royal-config";
+import { isShowcaseTemplateId } from "@/lib/site-templates";
+import { SiteTemplateRenderer } from "@/components/site-templates/studio-glass-app";
 import "./royal.css";
 
 export function RoyalLogo({ config, large = false }: { config: RoyalConfig; large?: boolean }) {
@@ -103,6 +105,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const { data: site } = useSiteConfig();
   const [playing, setPlaying] = useState(false);
   const channel = catalog.find((c) => c.id === config.fallback.channelId);
+  if (isShowcaseTemplateId(config.templateId)) {
+    return <SiteTemplateRenderer templateId={config.templateId} config={config} catalog={catalog} />;
+  }
   return (
     <div className="royal-app" style={royalThemeStyle(config)} dir="rtl">
       <header className="royal-header">

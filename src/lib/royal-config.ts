@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { homeCategoryCards } from "./section-content";
+import { SITE_TEMPLATE_IDS } from "./site-templates";
 
 export const ROYAL_SETTING_KEY = "almoghani_platform";
 export const SITE_BRAND_LINKS = [
@@ -108,6 +109,7 @@ export const RoyalConfigSchema = z.object({
   fallback: z.object({ title: text, message: z.string().max(500), channelId: z.string().max(100) }),
   mediaPaths: z.record(z.string().regex(/^[a-zA-Z0-9_/-]+\.(png|jpg|webp)$/)).default({}),
   routeApps: z.record(z.string().regex(/^\/[A-Za-z0-9/_-]{0,80}$/), RouteAppBrandSchema).default({}),
+  templateId: z.enum(SITE_TEMPLATE_IDS).default("classic-royal"),
 });
 export type RoyalConfig = z.infer<typeof RoyalConfigSchema>;
 export type RoyalItem = z.infer<typeof RoyalItemSchema>;
@@ -167,6 +169,7 @@ export const defaultRoyalConfig: RoyalConfig = {
   },
   mediaPaths: {},
   routeApps: {},
+  templateId: "classic-royal",
 };
 export function normalizeRoyalConfig(raw: unknown): RoyalConfig {
   const parsed = RoyalConfigSchema.safeParse(raw);

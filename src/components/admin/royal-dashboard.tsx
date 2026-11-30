@@ -19,6 +19,8 @@ import {
   Plus,
   Trash2,
   Smartphone,
+  Sparkles,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMember } from "@/components/member-provider";
@@ -40,8 +42,15 @@ import { BrandLinksEditor } from "./brand-links-manager";
 import { EasyChannelPanel } from "./easy-channel-panel";
 import { SectionEditor } from "./section-editor";
 import { uploadBrandImage } from "@/lib/brand-upload";
+import {
+  getSiteTemplate,
+  isShowcaseTemplateId,
+  siteTemplates,
+} from "@/lib/site-templates";
+import "@/components/site-templates/site-templates.css";
 const tabs = [
   { id: "overview", title: "نظرة عامة", icon: Crown },
+  { id: "templates", title: "القوالب والتصميمات", icon: Sparkles },
   { id: "branding", title: "الشعارات واسم التطبيق", icon: Smartphone },
   { id: "buttons", title: "الأزرار والروابط", icon: Link2 },
   { id: "screen", title: "شاشة العرض والبث", icon: Radio },
@@ -61,7 +70,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export function RoyalDashboard() {
+export function RoyalDashboard({ initialTemplate }: { initialTemplate?: string }) {
   const { user, ready } = useMember();
   const role = useQuery({
     queryKey: ["royal-owner", user?.id],
@@ -86,15 +95,27 @@ export function RoyalDashboard() {
         {role.isError && <p role="alert">تعذّر التحقق من صلاحية الدخول</p>}
       </div>
     );
-  return <RoyalDashboardEditor />;
+  return <RoyalDashboardEditor {...(initialTemplate ? { initialTemplate } : {})} />;
 }
-function RoyalDashboardEditor() {
+function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string }) {
   const { data } = useSuspenseQuery(royalConfigQuery);
-  const [draft, setDraft] = useState<RoyalConfig>(() => structuredClone(data));
+  const validInitial = isShowcaseTemplateId(initialTemplate) ? initialTemplate : null;
+  const [draft, setDraft] = useState<RoyalConfig>(() => {
+    const clone = structuredClone(data);
+    if (validInitial) {
+      const tpl = getSiteTemplate(validInitial);
+      return { ...clone, templateId: tpl.id, theme: { ...tpl.theme } };
+    }
+    return clone;
+  });
   const [saved, setSaved] = useState(data);
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(validInitial ? "templates" : "overview");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(
+    validInitial
+      ? `تم تجهيز قالب «${getSiteTemplate(validInitial).name}» في المسودة — افتح تبويب المعاينة أو اضغط حفظ لاعتماده`
+      : "",
+  );
   const [uploading, setUploading] = useState(false);
   const [localImages, setLocalImages] = useState<Record<string, string>>({});
   const client = useQueryClient();
@@ -424,6 +445,101 @@ function RoyalDashboardEditor() {
           </>
         )}
         {(tab === "buttons" || tab === "sections" || tab === "banners") && listEditor(tab)}
+        {tab === "templates" && (
+          <section className="royal-admin-section">
+            <div className="royal-toolbar">
+              <div>
+                <h2>قوالب وتصميمات جاهزة لموقع {draft.brand}</h2>
+                <p className="royal-hint">
+                  جرّب أي قالب في المسودة أو افتح المعاينة الكاملة؛ لا يتغير الموقع الحالي إلا إذا ضغطت «حفظ التعديلات».
+                </p>
+              </div>
+              <Button asChild variant="outline">
+                <Link to="/designs" target="_blank">
+                  <Eye />
+                  فتح معرض القوالب الكامل
+                </Link>
+              </Button>
+            </div>
+            <div className="st-admin-cards">
+              <article
+                className="st-admin-card"
+                data-active={draft.templateId === "classic-royal"}
+              >
+                <div>
+                  <div className="st-admin-swatches">
+                    {["#090307", "#170911", "#e51d4d", "#ff91a8"].map((c) => (
+                      <span key={c} style={{ background: c }} />
+                    ))}
+                  </div>
+                  <h3 style={{ margin: "10px 0 4px", fontSize: 17, fontWeight: 800 }}>
+                    التصميم الحالي (الملكي الأصلي)
+                  </h3>
+                  <p style={{ margin: 0, fontSize: 13, color: "var(--royal-muted)" }}>
+                    يبقي صفحتك الرئيسية الحالية كما هي تمامًا دون تغيير في التخطيط.
+                  </p>
+                </div>
+                <Button
+                  variant={draft.templateId === "classic-royal" ? "default" : "outline"}
+                  onClick={() => {
+                    update({
+                      templateId: "classic-royal",
+                      theme: { ...defaultRoyalConfig.theme },
+                    });
+                    setNotice("تمت إعادة المسودة إلى التصميم الملكي الأصلي");
+                  }}
+                >
+                  <Check />
+                  {draft.templateId === "classic-royal" ? "مختار في المسودة" : "استعادة الأصلي"}
+                </Button>
+              </article>
+              {siteTemplates.map((tpl) => {
+                const isActive = draft.templateId === tpl.id;
+                return (
+                  <article className="st-admin-card" key={tpl.id} data-active={isActive}>
+                    <div>
+                      <div className="st-admin-swatches">
+                        {tpl.swatches.map((color) => (
+                          <span key={color} style={{ background: color }} />
+                        ))}
+                      </div>
+                      <h3 style={{ margin: "10px 0 2px", fontSize: 17, fontWeight: 800 }}>
+                        {tpl.number} · {tpl.name}
+                      </h3>
+                      <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--royal-secondary)" }}>
+                        {tpl.styleLabel}
+                      </p>
+                      <p style={{ margin: 0, fontSize: 13, color: "var(--royal-muted)" }}>
+                        {tpl.description}
+                      </p>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <Button
+                        variant={isActive ? "default" : "outline"}
+                        style={{ flex: 1 }}
+                        onClick={() => {
+                          update({ templateId: tpl.id, theme: { ...tpl.theme } });
+                          setNotice(
+                            `تم تطبيق قالب «${tpl.name}» في المسودة — افتح «المعاينة» لمشاهدته أو «حفظ التعديلات» لاعتماده`,
+                          );
+                        }}
+                      >
+                        <Check />
+                        {isActive ? "مختار في المسودة" : "تجربة في المسودة"}
+                      </Button>
+                      <Button asChild variant="outline">
+                        <Link to="/designs" search={{ template: tpl.id }} target="_blank">
+                          <Eye />
+                          معاينة
+                        </Link>
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
         {tab === "branding" && (
           <section className="royal-admin-section">
             <BrandLinksEditor

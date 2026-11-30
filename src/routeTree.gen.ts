@@ -27,6 +27,7 @@ import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
+import { Route as DesignsRouteImport } from './routes/designs'
 import { Route as IptvRouteImport } from './routes/iptv'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as LiveChatRouteImport } from './routes/live-chat'
@@ -151,6 +152,11 @@ const ContactRoute = ContactRouteImport.update({
 const ControlRoute = ControlRouteImport.update({
   id: '/control',
   path: '/control',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignsRoute = DesignsRouteImport.update({
+  id: '/designs',
+  path: '/designs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IptvRoute = IptvRouteImport.update({
@@ -349,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
+  '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
+  '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
@@ -460,6 +468,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
+  '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
@@ -517,6 +526,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/contact'
     | '/control'
+    | '/designs'
     | '/iptv'
     | '/live'
     | '/live-chat'
@@ -572,6 +582,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/contact'
     | '/control'
+    | '/designs'
     | '/iptv'
     | '/live'
     | '/live-chat'
@@ -627,6 +638,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/contact'
     | '/control'
+    | '/designs'
     | '/iptv'
     | '/live'
     | '/live-chat'
@@ -683,6 +695,7 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
+  DesignsRoute: typeof DesignsRoute
   IptvRoute: typeof IptvRoute
   LiveRoute: typeof LiveRoute
   LiveChatRoute: typeof LiveChatRoute
@@ -846,6 +859,13 @@ declare module '@tanstack/react-router' {
       path: '/control'
       fullPath: '/control'
       preLoaderRoute: typeof ControlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/designs': {
+      id: '/designs'
+      path: '/designs'
+      fullPath: '/designs'
+      preLoaderRoute: typeof DesignsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iptv': {
@@ -1115,6 +1135,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,
+  DesignsRoute: DesignsRoute,
   IptvRoute: IptvRoute,
   LiveRoute: LiveRoute,
   LiveChatRoute: LiveChatRoute,

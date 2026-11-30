@@ -3,6 +3,9 @@ import { RoyalDashboard } from "@/components/admin/royal-dashboard";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 export const Route = createFileRoute("/platform-admin")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>) => ({
+    applyTemplate: typeof search["applyTemplate"] === "string" ? search["applyTemplate"] : undefined,
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [
@@ -21,5 +24,10 @@ export const Route = createFileRoute("/platform-admin")({
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
-  component: RoyalDashboard,
+  component: PlatformAdminRoute,
 });
+
+function PlatformAdminRoute() {
+  const { applyTemplate } = Route.useSearch();
+  return <RoyalDashboard {...(applyTemplate ? { initialTemplate: applyTemplate } : {})} />;
+}
