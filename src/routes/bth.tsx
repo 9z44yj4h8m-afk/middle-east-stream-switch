@@ -344,7 +344,7 @@ function BroadcastPage() {
   const isPublicLive = audienceLive || Boolean(publicState?.active);
   const activeMediaLabel = localMedia
     ? captureSource === "camera"
-      ? "الكاميرا"
+      ? "الكاميرا الخلفية"
       : "الشاشة"
     : publicState?.active
       ? publicState.label
@@ -354,7 +354,7 @@ function BroadcastPage() {
     ? "البث مباشر للجمهور الآن"
     : localMedia
       ? captureSource === "camera"
-        ? "معاينة الكاميرا — خاص بك"
+        ? "معاينة الكاميرا الخلفية — خاص بك"
         : "معاينة الشاشة — خاص بك"
       : remoteMedia && publicState?.active
         ? publicState.label

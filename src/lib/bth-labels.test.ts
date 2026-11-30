@@ -34,4 +34,11 @@ describe("bth button labels", () => {
     const labels = normalizeBthButtonLabels({ controlPanel: longText });
     expect(labels.controlPanel.length).toBe(BTH_LABEL_MAX_LENGTH);
   });
+
+  it("names the camera button after the rear camera and upgrades the old front-camera wording", () => {
+    expect(DEFAULT_BTH_BUTTON_LABELS.cameraSource).toBe("الكاميرا الخلفية");
+    expect(normalizeBthButtonLabels(null).cameraSource).toBe("الكاميرا الخلفية");
+    expect(normalizeBthButtonLabels({ cameraSource: "الكاميرا" }).cameraSource).toBe("الكاميرا الخلفية");
+    expect(normalizeBthButtonLabels({ cameraSource: "بث الجوال" }).cameraSource).toBe("بث الجوال");
+  });
 });

@@ -12,8 +12,11 @@ function AudiencePlayer({ local = false, minimized = false, screenSharing = fals
   return <BthPlayer stream={null} mediaStream={media} screenSharing={screenSharing} mediaLabel="الشاشة" isLocalPreview={local} isAudienceLive muted={muted} onToggleMute={() => setMuted((value) => !value)} minimized={minimized} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
 }
 
-describe("broadcast sound controls", () => {
-  it("unmutes and plays visitor audio directly after their click", async () => {
+function LocalPreview({ label }: { label: string }) {
+  return <BthPlayer stream={null} mediaStream={media} screenSharing={false} mediaLabel={label} isLocalPreview isAudienceLive={false} muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
+}
+
+describe("broadcast sound controls", () => {  it("unmutes and plays visitor audio directly after their click", async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     render(<AudiencePlayer />);
     const video = screen.getByLabelText("بث الشاشة");
@@ -39,8 +42,7 @@ describe("broadcast sound controls", () => {
     expect(video.muted).toBe(true);
   });
 
-  it("matches the broadcast stage aspect ratio to the shared screen without stretching", async () => {
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  it("matches the broadcast stage aspect ratio to the shared screen without stretching", async () => {    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     const { container } = render(<AudiencePlayer screenSharing />);
     const video = screen.getByLabelText("بث الشاشة");
     const stage = container.querySelector(".bth-stage") as HTMLElement | null;
@@ -49,5 +51,11 @@ describe("broadcast sound controls", () => {
     Object.defineProperty(video, "videoHeight", { configurable: true, value: 900 });
     fireEvent(video, new Event("resize"));
     await waitFor(() => expect(stage?.style.aspectRatio).toBe("1.6"));
+  });
+
+  it("names the private preview after the rear camera when that is the source", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    render(<LocalPreview label="الكاميرا الخلفية" />);
+    expect(screen.getByText("معاينة الكاميرا الخلفية — خاص بك")).toBeTruthy();
   });
 });

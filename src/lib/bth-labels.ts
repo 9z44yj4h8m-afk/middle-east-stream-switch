@@ -31,7 +31,7 @@ export const DEFAULT_BTH_BUTTON_LABELS: Readonly<BthButtonLabels> = {
   playStream: "تشغيل",
   refreshStream: "تحديث البث",
   screenSource: "الشاشة",
-  cameraSource: "الكاميرا",
+  cameraSource: "الكاميرا الخلفية",
   previewSite: "معاينة الموقع",
   broadcastPanel: "لوحة البث",
   controlPanel: "لوحة التحكم",
@@ -50,7 +50,7 @@ export const BTH_BUTTON_LABEL_FIELDS: readonly BthButtonLabelField[] = [
   { key: "minimizeScreen", title: "زر تصغير الشاشة", group: "controls" },
   { key: "maximizeScreen", title: "زر تكبير الشاشة", group: "controls" },
   { key: "screenSource", title: "زر اختيار الشاشة", group: "controls" },
-  { key: "cameraSource", title: "زر اختيار الكاميرا", group: "controls" },
+  { key: "cameraSource", title: "زر اختيار الكاميرا الخلفية", group: "controls" },
   { key: "copyLink", title: "زر نسخ رابط البث", group: "links" },
   { key: "shareLink", title: "زر مشاركة البث", group: "links" },
   { key: "playStream", title: "زر تشغيل الرابط", group: "links" },
@@ -86,7 +86,9 @@ export function normalizeBthButtonLabels(raw: unknown): BthButtonLabels {
     playStream: cleanLabel(src["playStream"], DEFAULT_BTH_BUTTON_LABELS.playStream),
     refreshStream: refreshStream === "تحديث" ? DEFAULT_BTH_BUTTON_LABELS.refreshStream : refreshStream,
     screenSource: cleanLabel(src["screenSource"], DEFAULT_BTH_BUTTON_LABELS.screenSource),
-    cameraSource: cleanLabel(src["cameraSource"], DEFAULT_BTH_BUTTON_LABELS.cameraSource),
+    cameraSource: cleanLabel(src["cameraSource"], DEFAULT_BTH_BUTTON_LABELS.cameraSource) === "الكاميرا"
+      ? DEFAULT_BTH_BUTTON_LABELS.cameraSource
+      : cleanLabel(src["cameraSource"], DEFAULT_BTH_BUTTON_LABELS.cameraSource),
     previewSite: cleanLabel(src["previewSite"], DEFAULT_BTH_BUTTON_LABELS.previewSite),
     broadcastPanel: cleanLabel(src["broadcastPanel"], DEFAULT_BTH_BUTTON_LABELS.broadcastPanel),
     controlPanel: cleanLabel(src["controlPanel"], DEFAULT_BTH_BUTTON_LABELS.controlPanel),

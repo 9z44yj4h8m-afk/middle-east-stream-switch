@@ -277,7 +277,7 @@ export function BthPlayer({
               <Radio className="h-7 w-7" />
             </div>
             <p className="bth-idle-title">لا يوجد بث نشط حالياً</p>
-            <p className="bth-idle-sub">اضغط «بداية البث» لمعاينة الشاشة أو الكاميرا، أو الصق رابط بثك بالأسفل</p>
+            <p className="bth-idle-sub">اضغط «بداية البث» لمعاينة الشاشة أو الكاميرا الخلفية، أو الصق رابط بثك بالأسفل</p>
           </div>
         )}
 
@@ -320,7 +320,7 @@ export function BthPlayer({
         {hasActiveMedia && (isLocalPreview || isAudienceLive) && (
           <div className="bth-stage-meta">
             <span className="bth-stage-badge" data-live={isAudienceLive ? "true" : "false"}>
-              {isAudienceLive ? "مباشر للجمهور" : "معاينة الشاشة — خاص بك"}
+              {isAudienceLive ? "مباشر للجمهور" : `معاينة ${mediaLabel || "البث"} — خاص بك`}
             </span>
             {isAudienceLive && (
               <span className="bth-stage-viewers" aria-label={`عدد المشاهدين ${viewerCount}`}>

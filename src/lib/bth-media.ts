@@ -35,3 +35,30 @@ export function stopBthCaptureMedia(media: MediaStream | null): void {
   audioCleanup.delete(media);
   media.getTracks().forEach((track) => track.stop());
 }
+
+const BTH_CAMERA_SIZE = { width: { ideal: 1280 }, height: { ideal: 720 } };
+
+function rearCameraMissing(error: unknown): boolean {
+  const name = error instanceof DOMException ? error.name : "";
+  return name === "OverconstrainedError" || name === "NotFoundError";
+}
+
+// Broadcast video always comes from the device's rear camera; the front camera is never requested.
+export async function startBthCameraMedia(micEnabled: boolean): Promise<MediaStream> {
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+    throw new Error("الوصول للكاميرا غير متاح في هذا المتصفح.");
+  }
+  const audio = micEnabled ? { echoCancellation: true, noiseSuppression: true } : false;
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: "environment" }, ...BTH_CAMERA_SIZE },
+      audio,
+    });
+  } catch (error) {
+    if (!rearCameraMissing(error)) throw error;
+    return await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, ...BTH_CAMERA_SIZE },
+      audio,
+    });
+  }
+}
