@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { BthPresenceRole, BthPublicBroadcast, BthStream } from "./bth-stream";
 import { startBthBroadcaster, startBthPresence, type BthPresenceHandle } from "./bth-webrtc";
+import { stopBthCaptureMedia } from "./bth-media";
 
 export type BthSessionSnapshot = {
   stream: BthStream | null;
@@ -187,7 +188,7 @@ export function setBthAudienceLive(audienceLive: boolean) {
 
 export function setBthLocalMedia(media: MediaStream | null, onTrackEnded?: () => void) {
   if (snapshot.localMedia && snapshot.localMedia !== media) {
-    snapshot.localMedia.getTracks().forEach((t) => t.stop());
+    stopBthCaptureMedia(snapshot.localMedia);
   }
   if (media && onTrackEnded) {
     const primaryVideo = media.getVideoTracks()[0];
@@ -214,7 +215,7 @@ export function stopBthSessionBroadcaster() {
 export function stopBthSessionLocalMedia() {
   broadcaster?.stop();
   broadcaster = null;
-  snapshot.localMedia?.getTracks().forEach((t) => t.stop());
+  stopBthCaptureMedia(snapshot.localMedia);
   emit({ localMedia: null, peerCount: 0 });
 }
 

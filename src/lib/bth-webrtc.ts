@@ -1,6 +1,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { countBthPresenceViewers, hasBthPresenceHost, type BthPresenceRole } from "./bth-stream";
+import { addBthIceCandidate, flushBthIceCandidates } from "./bth-ice";
 
 export const BTH_SIGNAL_CHANNEL = "almoghani-bth-live-signal";
 export const BTH_NOTIFY_CHANNEL = "almoghani-bth-public-notify";
@@ -24,6 +25,7 @@ export function startBthBroadcaster(
   onPeerCountChange?: (count: number) => void,
 ): { stop: () => void } {
   const peers = new Map<string, RTCPeerConnection>();
+  const pendingIce = new Map<string, RTCIceCandidateInit[]>();
   let closed = false;
   const emitCount = () => onPeerCountChange?.(peers.size);
 
@@ -31,6 +33,7 @@ export function startBthBroadcaster(
     const pc = peers.get(viewerId);
     if (!pc) return;
     peers.delete(viewerId);
+    pendingIce.delete(viewerId);
     try {
       pc.close();
     } catch {
@@ -51,6 +54,7 @@ export function startBthBroadcaster(
 
       const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
       peers.set(viewerId, pc);
+      pendingIce.set(viewerId, []);
       emitCount();
 
       for (const track of stream.getTracks()) {
@@ -90,6 +94,7 @@ export function startBthBroadcaster(
       if (!pc) return;
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        await flushBthIceCandidates(pc, pendingIce.get(data.viewerId) ?? []);
       } catch {
         dropPeer(data.viewerId);
       }
@@ -100,11 +105,7 @@ export function startBthBroadcaster(
       if (data.sessionId !== sessionId || !data.viewerId || !data.candidate) return;
       const pc = peers.get(data.viewerId);
       if (!pc) return;
-      try {
-        await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
-      } catch {
-        /* ignore late candidates */
-      }
+      await addBthIceCandidate(pc, data.candidate, pendingIce.get(data.viewerId) ?? []);
     })
     .subscribe((status) => {
       if (status === "SUBSCRIBED" && !closed) {
@@ -135,6 +136,7 @@ export function startBthViewer(
   const viewerId = `v-${Math.random().toString(36).slice(2, 10)}`;
   let closed = false;
   let pc: RTCPeerConnection | null = null;
+  const pendingIce: RTCIceCandidateInit[] = [];
   let gotStream = false;
   let retryTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -146,6 +148,7 @@ export function startBthViewer(
       /* ignore */
     }
     pc = null;
+    pendingIce.length = 0;
   };
 
   const room: RealtimeChannel = supabase
@@ -189,6 +192,7 @@ export function startBthViewer(
 
       try {
         await nextPc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        await flushBthIceCandidates(nextPc, pendingIce);
         const answer = await nextPc.createAnswer();
         await nextPc.setLocalDescription(answer);
         if (closed) return;
@@ -202,14 +206,10 @@ export function startBthViewer(
       }
     })
     .on("broadcast", { event: "host-ice" }, async ({ payload }) => {
-      if (closed || !pc) return;
+      if (closed) return;
       const data = (payload ?? {}) as SignalPayload;
       if (data.sessionId !== sessionId || data.viewerId !== viewerId || !data.candidate) return;
-      try {
-        await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
-      } catch {
-        /* ignore */
-      }
+      await addBthIceCandidate(pc, data.candidate, pendingIce);
     })
     .on("broadcast", { event: "host-ended" }, ({ payload }) => {
       if (closed) return;

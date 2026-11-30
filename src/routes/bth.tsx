@@ -428,6 +428,7 @@ function BroadcastPage() {
           ref={playerRef}
           stream={stream}
           mediaStream={activeMediaStream}
+          screenSharing={Boolean(localMedia) ? captureSource === "screen" : Boolean(remoteMedia && publicState?.active && publicState.mode === "webrtc" && publicState.source === "screen")}
           mediaLabel={activeMediaLabel}
           isLocalPreview={isLocalPreview}
           isAudienceLive={isPublicLive}

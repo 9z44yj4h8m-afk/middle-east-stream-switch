@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { AlertTriangle, Eye, Maximize, Maximize2, Minimize2, PictureInPicture2, Radio, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   formatBthViewerCount,
   supportsFloatingVideo,
@@ -18,6 +19,7 @@ type Props = {
   ref?: Ref<BthPlayerHandle>;
   stream: BthStream | null;
   mediaStream: MediaStream | null;
+  screenSharing?: boolean;
   mediaLabel?: string;
   isLocalPreview?: boolean;
   isAudienceLive?: boolean;
@@ -35,6 +37,7 @@ export function BthPlayer({
   ref,
   stream,
   mediaStream,
+  screenSharing = false,
   mediaLabel,
   isLocalPreview = false,
   isAudienceLive = false,
@@ -188,7 +191,7 @@ export function BthPlayer({
   const handleFullscreen = () => {
     setNotice("");
     const vid = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
-    if (stream?.kind === "video" && vid && typeof vid.webkitEnterFullscreen === "function" && !containerRef.current?.requestFullscreen) {
+    if ((mediaStream || stream?.kind === "video") && vid && typeof vid.webkitEnterFullscreen === "function" && !containerRef.current?.requestFullscreen) {
       vid.webkitEnterFullscreen();
       return;
     }
@@ -203,6 +206,18 @@ export function BthPlayer({
     void containerRef.current.requestFullscreen().catch(() => {
       setNotice("تعذر تفعيل ملء الشاشة من الخارج؛ استخدم زر المشغل.");
     });
+  };
+
+  const handleToggleAudio = () => {
+    const video = videoRef.current;
+    if (video && !isLocalPreview) {
+      video.muted = !muted;
+      if (muted) {
+        video.volume = 1;
+        void video.play().then(() => setNotice("")).catch(() => setNotice("تعذر تشغيل الصوت؛ حاول مجدداً."));
+      }
+    }
+    onToggleMute();
   };
 
   const handlePiP = () => {
@@ -234,7 +249,7 @@ export function BthPlayer({
 
   return (
     <section className="bth-player-card" data-minimized={minimized ? "true" : "false"} aria-label="مشغل البث المباشر">
-      <div ref={containerRef} className="bth-stage">
+      <div ref={containerRef} className="bth-stage" data-screen-sharing={screenSharing ? "true" : "false"}>
         {!hasActiveMedia && (
           <div className="bth-idle-stage">
             <div className="bth-rings" aria-hidden="true">
@@ -266,6 +281,12 @@ export function BthPlayer({
               updateStatus("error");
             }}
           />
+        )}
+
+        {mediaStream && !isLocalPreview && muted && (
+          <Button type="button" className="bth-audio-enable bth-gold-btn" onClick={handleToggleAudio}>
+            <Volume2 className="h-4 w-4" /> تشغيل صوت البث
+          </Button>
         )}
 
         {(mediaStream || stream?.kind === "video") && (
@@ -319,7 +340,7 @@ export function BthPlayer({
             type="button"
             className="bth-tool-btn"
             disabled={!hasActiveMedia || isLocalPreview}
-            onClick={onToggleMute}
+            onClick={handleToggleAudio}
             aria-label={muted ? "تشغيل الصوت" : "كتم الصوت"}
             title={muted ? "تشغيل الصوت" : "كتم الصوت"}
           >

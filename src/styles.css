@@ -2008,6 +2008,25 @@ body:has(.voice-studio-page) { overflow: hidden; }
   object-fit: contain;
 }
 
+.bth-stage[data-screen-sharing="true"] .bth-media {
+  object-fit: fill;
+}
+
+.bth-stage:fullscreen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.bth-audio-enable {
+  position: absolute;
+  z-index: 5;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+}
+
 .bth-idle-stage {
   position: relative;
   height: 100%;

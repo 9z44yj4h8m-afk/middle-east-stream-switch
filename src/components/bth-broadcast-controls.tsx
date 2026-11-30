@@ -11,6 +11,7 @@ import {
   stopBthSessionBroadcaster, stopBthSessionLocalMedia, useBthSession,
 } from "@/lib/bth-session";
 import { notifyBthPublicRefresh } from "@/lib/bth-webrtc";
+import { combineBthCaptureAudio, stopBthCaptureMedia } from "@/lib/bth-media";
 
 // Mounted only after the dashboard's existing owner verification.
 export function BthBroadcastControls({ labels, onPublished }: { labels: BthButtonLabels; onPublished: () => void }) {
@@ -32,12 +33,14 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
       if (session.captureSource === "screen") {
         if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("مشاركة الشاشة غير متاحة في هذا المتصفح؛ اختر الكاميرا.");
         media = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+        let mic: MediaStream | null = null;
         if (session.micEnabled && navigator.mediaDevices?.getUserMedia) {
           try {
-            const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-            mic.getAudioTracks().forEach((track) => media?.addTrack(track));
+            mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
           } catch { setNotice("بدأت المعاينة بدون المايكروفون لعدم منح الإذن."); }
         }
+        media = await combineBthCaptureAudio(media, mic);
+        if (!media.getAudioTracks().length) setNotice("لم تتم مشاركة أي صوت. أعد اختيار تبويب مع تفعيل «مشاركة صوت التبويب»، أو فعّل المايك ثم ابدأ المعاينة مجدداً.");
       } else {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error("الوصول للكاميرا غير متاح في هذا المتصفح.");
         media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: session.micEnabled });
@@ -58,7 +61,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
         stopBthSessionLocalMedia();
       });
     } catch (err) {
-      media?.getTracks().forEach((track) => track.stop());
+      stopBthCaptureMedia(media);
       setError(err instanceof Error && err.name === "NotAllowedError" ? "لم تسمح بمشاركة الشاشة أو الكاميرا؛ حاول مجدداً وامنح الإذن." : err instanceof Error ? err.message : "تعذر بدء المعاينة.");
     } finally { setBusy(null); }
   }
@@ -88,7 +91,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
 
   return (
     <section className="bth-controls-panel" aria-label="بدء الشاشة وبث الجمهور">
-      {(session.localMedia || session.stream) && <BthPlayer ref={playerRef} stream={session.stream} mediaStream={session.localMedia} mediaLabel={session.captureSource === "camera" ? "الكاميرا" : "الشاشة"} isLocalPreview={Boolean(session.localMedia)} isAudienceLive={session.audienceLive} minimized={session.minimized} onMinimizedChange={setBthMinimized} muted={muted} onToggleMute={() => setMuted((value) => !value)} refreshKey={refreshKey} onRefresh={() => setRefreshKey((value) => value + 1)} onStateChange={() => {}} />}
+      {(session.localMedia || session.stream) && <BthPlayer ref={playerRef} stream={session.stream} mediaStream={session.localMedia} screenSharing={Boolean(session.localMedia) && session.captureSource === "screen"} mediaLabel={session.captureSource === "camera" ? "الكاميرا" : "الشاشة"} isLocalPreview={Boolean(session.localMedia)} isAudienceLive={session.audienceLive} minimized={session.minimized} onMinimizedChange={setBthMinimized} muted={muted} onToggleMute={() => setMuted((value) => !value)} refreshKey={refreshKey} onRefresh={() => setRefreshKey((value) => value + 1)} onStateChange={() => {}} />}
       <div className="bth-source-switch" role="group" aria-label="مصدر البث من جهازك">
         <Button className="bth-provider-chip" data-active={session.captureSource === "screen"} aria-pressed={session.captureSource === "screen"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("screen")}><MonitorUp />{labels.screenSource}</Button>
         <Button className="bth-provider-chip" data-active={session.captureSource === "camera"} aria-pressed={session.captureSource === "camera"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("camera")}><Camera />{labels.cameraSource}</Button>
