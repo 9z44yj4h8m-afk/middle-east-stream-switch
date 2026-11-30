@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { ArrowRight, Eye, LogOut, Radio, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/components/member-provider";
 import { Button } from "@/components/ui/button";
@@ -10,24 +10,28 @@ import { ScheduleManager } from "@/components/admin/schedule-manager";
 import { ContentManager } from "@/components/admin/content-manager";
 import { SectionEditor } from "@/components/admin/section-editor";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
-import { StandaloneBrandLinksManager } from "@/components/admin/brand-links-manager";
+import { RoyalDashboardEditor } from "@/components/admin/royal-dashboard";
+import { EasyChannelPanel } from "@/components/admin/easy-channel-panel";
+import { MovieManager } from "@/components/admin/movie-manager";
+import { CHAT_ADMIN_SECTIONS } from "@/components/admin/chat-tab";
+import { refreshSiteContent } from "@/lib/content-updates";
+import { royalThemeStyle } from "@/components/royal-home";
 import { resolveRouteBrand } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
-import { channels as baseChannels } from "@/lib/channels";
 import { movies as baseMovies } from "@/lib/movies";
-import { listMembers, listRoles, setMemberRole, findMemberByEmail, checkStreamUrl, createMember, setMemberPassword } from "@/lib/admin.functions";
+import { listMembers, listRoles, setMemberRole, findMemberByEmail, createMember, setMemberPassword } from "@/lib/admin.functions";
 import {
-  useSiteConfig, siteConfigKey, channelCategories, youtubeIdFrom,
-  useHiddenMovies, hiddenMoviesKey,
-  siteFonts, designColorFields, defaultTexts, defaultContacts, defaultDesign, defaultAd, defaultTicker, defaultChat, type SiteTexts, safeLibraryLink, safeHttpsImage, type SiteContacts, type SiteDesign, type SiteAd, type SiteTicker,
+  useSiteConfig, useCatalog, applyMovieConfig,
+  useHiddenMovies,
+  siteFonts, designColorFields, defaultTexts, defaultContacts, defaultDesign, defaultAd, defaultTicker, type SiteTexts, safeLibraryLink, safeHttpsImage, type SiteContacts, type SiteDesign, type SiteAd, type SiteTicker,
 } from "@/lib/site-config";
 
 const ADMIN_SECTIONS = [
-  { id: "branding", label: "الشعارات واسم التطبيق", content: StandaloneBrandLinksManager },
+  { id: "branding", label: "الرئيسية والهوية والتطبيق", content: RoyalDashboardEditor },
   { id: "sections", label: "الصور وترتيب الأقسام", content: SectionEditor },
-  { id: "channels", label: "القنوات", content: ChannelsTab },
-  { id: "movies", label: "الأفلام", content: MoviesTab },
+  { id: "channels", label: "القنوات", content: AdminChannels },
+  { id: "movies", label: "الأفلام", content: MovieManager },
   { id: "content", label: "الإضافة الجماعية", content: ContentManager },
   { id: "schedule", label: "مواعيد البث", content: ScheduleManager },
   { id: "members", label: "الأعضاء والصلاحيات", content: MembersTab },
@@ -36,6 +40,8 @@ const ADMIN_SECTIONS = [
   { id: "design", label: "التصميم", content: DesignTab },
   { id: "ads", label: "الإعلان والشريط", content: AdsTab },
   { id: "overview", label: "الإحصاءات", content: OverviewTab },
+  ...CHAT_ADMIN_SECTIONS.map((section) => ({ ...section, id: `chat-${section.id}` })),
+  { id: "tools", label: "البث والذكاء والمايك", content: ConnectedTools },
 ];
 
 export const Route = createFileRoute("/admin")({
@@ -73,10 +79,10 @@ function AdminPage() {
   const adminLogo = platform ? resolveRouteBrand(platform, "/admin").headerLogo : "";
 
   return (
-    <div dir="rtl" className="min-h-screen bg-background text-foreground">
+    <div dir="rtl" className="royal-app min-h-screen bg-background text-foreground" style={platform ? royalThemeStyle(platform) : undefined}>
       <header className="border-b border-border px-4 py-4 sm:px-6"><Link to="/" className="flex items-center gap-2 font-bold"><ArrowRight className="h-5 w-5" />{adminLogo && <img src={adminLogo} alt="" className="h-7 w-7 rounded object-contain" />}ALMOGHANI LIVE</Link></header>
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <h1 className="font-display text-3xl font-black">لوحة التحكم</h1>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="font-display text-3xl font-black text-primary">لوحة التحكم الشاملة</h1><div className="flex gap-2"><Button asChild variant="outline"><Link to="/" target="_blank"><Eye />فتح الموقع</Link></Button><Button variant="outline" onClick={() => void supabase.auth.signOut()}><LogOut />خروج</Button></div></div>
         <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/platform-admin">لوحة الهوية والموقعين</Link></Button>
         <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/control">لوحة القنوات السهلة</Link></Button>
         <Button asChild className="mt-4"><Link to="/admin-chat">لوحة الشات (المستخدمين والأصوات)</Link></Button>
@@ -85,7 +91,7 @@ function AdminPage() {
         </nav>
         {ADMIN_SECTIONS.map(({ id, label, content: Content }) => <section key={id} id={`admin-${id}`} aria-label={label} className="scroll-mt-24 space-y-6 border-t border-border py-8">
           <h2 className="font-display text-2xl font-black">{label}</h2>
-          <Content />
+          {id === "branding" ? <RoyalDashboardEditor embedded /> : <Content />}
         </section>)}
       </main>
     </div>
@@ -94,118 +100,14 @@ function AdminPage() {
 
 function useRefresh() {
   const qc = useQueryClient();
-  return () => {
-    qc.invalidateQueries({ queryKey: siteConfigKey });
-    qc.invalidateQueries({ queryKey: hiddenMoviesKey });
-  };
+  return () => refreshSiteContent(qc);
 }
-
-function ChannelsTab() {
-  const { data } = useSiteConfig();
-  const refresh = useRefresh();
-  const check = useServerFn(checkStreamUrl);
-  const [q, setQ] = useState("");
-  const [form, setForm] = useState({ name: "", category: "عامة", url: "", logo: "" });
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const overrides = new Map((data?.overrides ?? []).map((o) => [o.channel_id, o]));
-  const all = useMemo(() => [
-    ...(data?.customChannels ?? []).map((c) => ({ id: c.id, name: c.name, category: c.category, custom: true })),
-    ...baseChannels.map((c) => ({ id: c.id, name: c.name, category: c.category as string, custom: false })),
-  ], [data]);
-  const list = all.filter((c) => !q || c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 80);
-
-  async function setOverride(id: string, patch: { hidden?: boolean; category?: string | null; name?: string | null }) {
-    const cur = overrides.get(id);
-    await supabase.from("channel_overrides").upsert({ channel_id: id, hidden: patch.hidden ?? cur?.hidden ?? false, category: patch.category !== undefined ? patch.category : cur?.category ?? null, name: patch.name !== undefined ? patch.name : cur?.name ?? null, updated_at: new Date().toISOString() });
-    void refresh();
-  }
-  async function setCategory(c: { id: string; custom: boolean }, category: string) {
-    if (c.custom) { await supabase.from("custom_channels").update({ category }).eq("id", c.id); void refresh(); }
-    else void setOverride(c.id, { category });
-  }
-  async function rename(c: { id: string; name: string; custom: boolean }) {
-    const v = window.prompt("الاسم الجديد للقناة", c.name)?.trim().slice(0, 80);
-    if (!v || v === c.name) return;
-    if (c.custom) { await supabase.from("custom_channels").update({ name: v }).eq("id", c.id); void refresh(); }
-    else void setOverride(c.id, { name: v });
-  }
-  async function add(e: React.FormEvent) {
-    e.preventDefault(); setMsg(""); setBusy(true);
-    try {
-      const r = await check({ data: { url: form.url.trim() } });
-      if (!r.ok) { setMsg(r.reason); return; }
-      const { error } = await supabase.from("custom_channels").insert({ id: `c-${crypto.randomUUID().slice(0, 8)}`, name: form.name.trim().slice(0, 80), category: form.category, stream_url: form.url.trim(), logo: form.logo.trim().startsWith("https://") ? form.logo.trim() : "" });
-      if (error) { setMsg("تعذّر الحفظ."); return; }
-      setForm({ ...form, name: "", url: "", logo: "" }); setMsg("أُضيفت القناة ✓"); void refresh();
-    } catch { setMsg("الرابط غير صالح."); } finally { setBusy(false); }
-  }
-
-  return <div className="space-y-8">
-    <form onSubmit={add} className="grid gap-3 rounded-2xl border border-border bg-card/50 p-4">
-      <h2 className="font-black">إضافة قناة</h2>
-      <input className={input} placeholder="اسم القناة" required minLength={2} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-      <select className={input} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{channelCategories.map((c) => <option key={c}>{c}</option>)}</select>
-      <input className={input} dir="ltr" placeholder="رابط البث (يوتيوب أو m3u8)" required value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
-      <input className={input} dir="ltr" placeholder="رابط الشعار (اختياري)" value={form.logo} onChange={(e) => setForm({ ...form, logo: e.target.value })} />
-      <Button type="submit" disabled={busy}>{busy ? "جارٍ فحص الرابط…" : "فحص وإضافة"}</Button>
-      {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-    </form>
-    <div>
-      <input className={input} placeholder="ابحث عن قناة…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <ul className="mt-3 divide-y divide-border">
-        {list.map((c) => {
-          const o = overrides.get(c.id); const hidden = !!o?.hidden;
-          const category = c.custom ? c.category : o?.category ?? c.category;
-          const name = c.custom ? c.name : o?.name || c.name;
-          return <li key={c.id} className={`flex flex-wrap items-center gap-2 py-3 ${hidden ? "opacity-50" : ""}`}>
-            <span className="min-w-0 flex-1 font-bold">{name}{c.custom && <span className="ms-2 text-xs text-accent">مضافة</span>}</span>
-            <select className="h-9 rounded-lg border border-border bg-card px-2 text-sm" value={category} onChange={(e) => setCategory(c, e.target.value)}>{channelCategories.map((x) => <option key={x}>{x}</option>)}</select>
-            <Button size="icon" variant="ghost" aria-label="تعديل الاسم" onClick={() => rename({ ...c, name })}><Pencil className="h-4 w-4" /></Button>
-            <Button size="icon" variant="ghost" aria-label={hidden ? "إظهار" : "إخفاء"} onClick={() => setOverride(c.id, { hidden: !hidden })}>{hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button>
-            {c.custom && <Button size="icon" variant="ghost" aria-label="حذف" onClick={async () => { await supabase.from("custom_channels").delete().eq("id", c.id); void refresh(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
-          </li>;
-        })}
-      </ul>
-    </div>
-  </div>;
-}
-
-function MoviesTab() {
-  const { data } = useSiteConfig();
-  const refresh = useRefresh();
-  const check = useServerFn(checkStreamUrl);
-  const [form, setForm] = useState({ url: "", title: "", description: "" });
-  const [msg, setMsg] = useState("");
-  const hidden = new Set(useHiddenMovies().data ?? []);
-  async function add(e: React.FormEvent) {
-    e.preventDefault(); setMsg("");
-    const id = youtubeIdFrom(form.url.trim());
-    if (!id) return setMsg("الصق رابط فيديو يوتيوب صحيح.");
-    const r = await check({ data: { url: `https://www.youtube.com/watch?v=${id}` } });
-    if (!r.ok) return setMsg(r.reason);
-    const { error } = await supabase.from("custom_movies").insert({ youtube_id: id, title: form.title.trim().slice(0, 150), description: form.description.trim().slice(0, 400) });
-    if (error) return setMsg("تعذّر الحفظ.");
-    setForm({ url: "", title: "", description: "" }); setMsg("أُضيف الفيلم ✓"); void refresh();
-  }
-  async function toggle(id: string) {
-    if (hidden.has(id)) await supabase.from("hidden_movies").delete().eq("movie_id", id);
-    else await supabase.from("hidden_movies").insert({ movie_id: id });
-    void refresh();
-  }
-  return <div className="space-y-8">
-    <form onSubmit={add} className="grid gap-3 rounded-2xl border border-border bg-card/50 p-4">
-      <h2 className="font-black">إضافة فيلم</h2>
-      <input className={input} dir="ltr" placeholder="رابط يوتيوب" required value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
-      <input className={input} placeholder="عنوان الفيلم" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-      <textarea className={`${input} h-24 py-2`} placeholder="وصف قصير" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-      <Button type="submit">فحص وإضافة</Button>
-      {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-    </form>
-    <ul className="divide-y divide-border">
-      {(data?.customMovies ?? []).map((m) => <li key={m.id} className="flex items-center gap-2 py-3"><span className="flex-1 font-bold">{m.title}<span className="ms-2 text-xs text-accent">مضاف</span></span><Button size="icon" variant="ghost" aria-label="تعديل" onClick={async () => { const t = window.prompt("عنوان الفيلم", m.title)?.trim(); if (!t) return; const d = window.prompt("الوصف", m.description) ?? m.description; await supabase.from("custom_movies").update({ title: t.slice(0, 150), description: d.trim().slice(0, 400) }).eq("id", m.id); void refresh(); }}><Pencil className="h-4 w-4" /></Button><Button size="icon" variant="ghost" aria-label="حذف" onClick={async () => { await supabase.from("custom_movies").delete().eq("id", m.id); void refresh(); }}><Trash2 className="h-4 w-4 text-destructive" /></Button></li>)}
-      {baseMovies.map((m) => <li key={m.id} className={`flex items-center gap-2 py-3 ${hidden.has(m.id) ? "opacity-50" : ""}`}><span className="flex-1">{m.title}</span><Button size="icon" variant="ghost" aria-label={hidden.has(m.id) ? "إظهار" : "إخفاء"} onClick={() => toggle(m.id)}>{hidden.has(m.id) ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></li>)}
-    </ul>
+function AdminChannels() { return <EasyChannelPanel embedded />; }
+function ConnectedTools() {
+  return <div className="flex flex-wrap gap-3">
+    <Button asChild variant="outline"><Link to="/bth-dashboard"><Radio />إدارة البث الشخصي</Link></Button>
+    <Button asChild variant="outline"><Link to="/admin_ai"><Sparkles />إدارة الذكاء الاصطناعي</Link></Button>
+    <Button asChild variant="outline"><Link to="/22">إدارة المايك والأصوات</Link></Button>
   </div>;
 }
 
@@ -379,15 +281,15 @@ function Center({ children }: { children: React.ReactNode }) {
 
 function OverviewTab() {
   const { data } = useSiteConfig();
+  const catalog = useCatalog();
   const fetchMembers = useServerFn(listMembers);
   const members = useQuery({ queryKey: ["admin-members"], queryFn: () => fetchMembers() });
   const chat = useQuery({ queryKey: ["admin-chat-count"], queryFn: async () => (await supabase.from("chat_messages").select("id", { count: "exact", head: true })).count ?? 0 });
-  const hiddenCh = (data?.overrides ?? []).filter((o) => o.hidden).length;
-  const hiddenFilms = (useHiddenMovies().data ?? []).length;
+  const hiddenList = useHiddenMovies().data ?? [];
   const stats = [
-    ["القنوات الظاهرة", baseChannels.length + (data?.customChannels.length ?? 0) - hiddenCh],
+    ["القنوات الظاهرة", catalog.length],
     ["القنوات المضافة", data?.customChannels.length ?? 0],
-    ["الأفلام", baseMovies.length + (data?.customMovies.length ?? 0) - hiddenFilms],
+    ["الأفلام", applyMovieConfig(baseMovies.filter((movie) => !(hiddenList.includes(movie.id))), data).length],
     ["الأعضاء", members.data?.length ?? "…"],
     ["الأعضاء الموقوفون", members.data?.filter((m) => m.suspended).length ?? "…"],
     ["رسائل الدردشة", chat.data ?? "…"],

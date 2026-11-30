@@ -1,0 +1,16 @@
+ALTER TABLE public.channel_overrides ADD COLUMN IF NOT EXISTS stream_url text, ADD COLUMN IF NOT EXISTS logo text, ADD COLUMN IF NOT EXISTS description text;
+CREATE TABLE public.site_content_revision (id text PRIMARY KEY, revision bigint NOT NULL DEFAULT 0);
+GRANT SELECT ON public.site_content_revision TO anon, authenticated;
+GRANT ALL ON public.site_content_revision TO service_role;
+ALTER TABLE public.site_content_revision ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public reads content revision" ON public.site_content_revision FOR SELECT TO anon, authenticated USING (id = 'catalog');
+INSERT INTO public.site_content_revision (id) VALUES ('catalog');
+CREATE OR REPLACE FUNCTION public.bump_site_content_revision() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN UPDATE public.site_content_revision SET revision = revision + 1 WHERE id = 'catalog'; RETURN NULL; END; $$;
+REVOKE ALL ON FUNCTION public.bump_site_content_revision() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER content_revision_settings AFTER INSERT OR UPDATE OR DELETE ON public.site_settings FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+CREATE TRIGGER content_revision_channels AFTER INSERT OR UPDATE OR DELETE ON public.custom_channels FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+CREATE TRIGGER content_revision_overrides AFTER INSERT OR UPDATE OR DELETE ON public.channel_overrides FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+CREATE TRIGGER content_revision_movies AFTER INSERT OR UPDATE OR DELETE ON public.custom_movies FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+CREATE TRIGGER content_revision_hidden_movies AFTER INSERT OR UPDATE OR DELETE ON public.hidden_movies FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+CREATE TRIGGER content_revision_schedules AFTER INSERT OR UPDATE OR DELETE ON public.channel_schedules FOR EACH STATEMENT EXECUTE FUNCTION public.bump_site_content_revision();
+ALTER PUBLICATION supabase_realtime ADD TABLE public.site_content_revision;

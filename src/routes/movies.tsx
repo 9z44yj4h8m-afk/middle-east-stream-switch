@@ -56,8 +56,7 @@ function MoviesPage() {
   const [muted, setMuted] = useState(true);
   useEffect(() => {
     const candidates = applyMovieConfig(loaded, siteConfig).filter((movie) => !lang || movie.lang === lang);
-    setPlaying(candidates[Math.floor(Math.random() * candidates.length)] ?? null);
-    setMuted(true);
+    setPlaying((previous) => candidates.find((movie) => movie.id === previous?.id) ?? candidates[Math.floor(Math.random() * candidates.length)] ?? null);
   }, [lang, loaded, siteConfig]);
   function watch(movie: Movie) {
     setMuted(false); setPlaying(movie);

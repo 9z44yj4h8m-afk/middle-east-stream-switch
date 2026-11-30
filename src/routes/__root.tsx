@@ -24,6 +24,7 @@ import { MemberProvider } from "@/components/member-provider";
 import { designColorFields, useSiteConfig } from "@/lib/site-config";
 import { IosInstallBanner } from "@/components/ios-install-banner";
 import { BthFloatingDock } from "@/components/bth-floating-dock";
+import { SiteContentUpdates } from "@/components/site-content-updates";
 import { getGateStatus } from "@/lib/site-gate.functions";
 import { redirect } from "@tanstack/react-router";
 import { siteShellModeQuery } from "@/lib/royal-config-query";
@@ -231,7 +232,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const embeddedChat = useRouterState({ select: (state) => state.location.pathname === "/platform-admin" || state.location.pathname === "/admin_ai" || state.location.pathname === "/manage-channels" || state.location.pathname === "/iptv" || state.location.pathname === "/control" || state.location.pathname === "/" || state.location.pathname === "/live" || state.location.pathname === "/chat" || state.location.pathname === "/live-chat" || state.location.pathname === "/voice-chat" || state.location.pathname === "/22" || state.location.pathname === "/mic" || state.location.pathname === "/ai" || state.location.pathname === "/ai1" || state.location.pathname === "/bth" || state.location.pathname === "/bth-dashboard" || state.location.pathname === "/templates" || state.location.pathname === "/designs" || state.location.pathname === "/unlock" });
+  const embeddedChat = useRouterState({ select: (state) => state.location.pathname === "/admin" || state.location.pathname === "/platform-admin" || state.location.pathname === "/admin_ai" || state.location.pathname === "/manage-channels" || state.location.pathname === "/iptv" || state.location.pathname === "/control" || state.location.pathname === "/" || state.location.pathname === "/live" || state.location.pathname === "/chat" || state.location.pathname === "/live-chat" || state.location.pathname === "/voice-chat" || state.location.pathname === "/22" || state.location.pathname === "/mic" || state.location.pathname === "/ai" || state.location.pathname === "/ai1" || state.location.pathname === "/bth" || state.location.pathname === "/bth-dashboard" || state.location.pathname === "/templates" || state.location.pathname === "/designs" || state.location.pathname === "/unlock" });
 
   useEffect(() => {
     const onPreloadError = (event: Event) => {
@@ -254,7 +255,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <MemberProvider><SiteDesignStyle />{embeddedChat ? <Outlet /> : <><div className="broadcast-app"><BroadcastHeader /><div className="broadcast-content"><Outlet /></div><MobileBottomNav /><BroadcastFooter /></div><IosInstallBanner /></>}<BthFloatingDock /></MemberProvider>
+      <MemberProvider><SiteDesignStyle /><SiteContentUpdates />{embeddedChat ? <Outlet /> : <><div className="broadcast-app"><BroadcastHeader /><div className="broadcast-content"><Outlet /></div><MobileBottomNav /><BroadcastFooter /></div><IosInstallBanner /></>}<BthFloatingDock /></MemberProvider>
     </QueryClientProvider>
   );
 }

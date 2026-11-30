@@ -99,22 +99,31 @@ export type Database = {
         Row: {
           category: string | null
           channel_id: string
+          description: string | null
           hidden: boolean
+          logo: string | null
           name: string | null
+          stream_url: string | null
           updated_at: string
         }
         Insert: {
           category?: string | null
           channel_id: string
+          description?: string | null
           hidden?: boolean
+          logo?: string | null
           name?: string | null
+          stream_url?: string | null
           updated_at?: string
         }
         Update: {
           category?: string | null
           channel_id?: string
+          description?: string | null
           hidden?: boolean
+          logo?: string | null
           name?: string | null
+          stream_url?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -417,6 +426,21 @@ export type Database = {
           library_approved?: boolean
           suspended?: boolean
           user_id?: string
+        }
+        Relationships: []
+      }
+      site_content_revision: {
+        Row: {
+          id: string
+          revision: number
+        }
+        Insert: {
+          id: string
+          revision?: number
+        }
+        Update: {
+          id?: string
+          revision?: number
         }
         Relationships: []
       }

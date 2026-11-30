@@ -64,6 +64,13 @@
       "when": 1795970502299,
       "tag": "0008_published_brand_artwork_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796025374829,
+      "tag": "0009_admin_catalog_overrides_and_updates",
+      "breakpoints": true
     }
   ]
 }

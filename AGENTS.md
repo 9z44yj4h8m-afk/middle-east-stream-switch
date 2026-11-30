@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- /admin reuses protected editors; a public revision counter refreshes content without private row events.
 - AI chat attachments share browser-safe validation and picker; send bounded inline images/PDF/text only to the authenticated AI endpoint, never persist attachment bytes in history, to protect privacy and storage.
 - Keep /bth mobile-first with refresh/minimize, shared persistent session and return dock, real Presence counts, copy/share, PiP and YouTube/Kick/Twitch/X/HLS playback. Mount capture/publish controls only inside owner-verified /bth-dashboard, using the same session so navigation preserves broadcasting. Both pages share authenticated AI chat; guests see a sign-in hint. Dashboard edits site_settings button labels and bth_app_name (manifest and iOS title).
 - Keep /manage-channels as the imported dashboard shell backed by this site's existing owner login, channel panel and section editor; never copy the source project's backend or private records, so all saves update this site's shared catalogs under admin RLS.

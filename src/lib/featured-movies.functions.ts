@@ -24,20 +24,11 @@ const TTL = 60 * 60 * 1000;
 
 // The owner's hidden list is owner-only in the database, so the public catalog is
 // filtered here on the server instead of shipping the list to visitors.
-let hiddenCache: { at: number; ids: Set<string> } | null = null;
-const HIDDEN_TTL = 60 * 1000;
-
 async function hiddenIds(): Promise<Set<string>> {
-  if (hiddenCache && Date.now() - hiddenCache.at < HIDDEN_TTL) return hiddenCache.ids;
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin.from("hidden_movies").select("movie_id");
-    const ids = new Set((data ?? []).map((r) => r.movie_id));
-    hiddenCache = { at: Date.now(), ids };
-    return ids;
-  } catch {
-    return hiddenCache?.ids ?? new Set();
-  }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("hidden_movies").select("movie_id");
+  if (error) throw error;
+  return new Set((data ?? []).map((r) => r.movie_id));
 }
 
 type VR = {
@@ -75,9 +66,9 @@ async function fromChannel({ handle, name, lang }: Source): Promise<Movie[]> {
   if (!res.ok) return [];
   const html = await res.text();
   const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
-  if (!m) return [];
+  if (!m?.[1]) return [];
   const found: VR[] = [];
-  collect(JSON.parse(m[1]!), found);
+  collect(JSON.parse(m[1]), found);
   return found
     .filter((v) => {
       const len = v.lengthText?.simpleText ?? "";
@@ -92,7 +83,7 @@ async function fromChannel({ handle, name, lang }: Source): Promise<Movie[]> {
         return { id: v.videoId, youtubeId: v.videoId, title, duration: v.lengthText?.simpleText ?? "", description: `فيلم عالمي كامل من ${name}.`, source: name, lang };
       }
       const parts = raw.split("|").map((s) => s.trim()).filter(Boolean);
-      const title = (parts.length > 1 ? parts[1]! : raw).replace(/["“”]/g, "").slice(0, 60);
+      const title = (parts.length > 1 ? parts[1] ?? raw : raw).replace(/["“”]/g, "").slice(0, 60);
       const desc = parts.slice(2).join(" ").replace(/-?\s*Full HD/i, "").trim() || raw;
       return {
         id: v.videoId,
@@ -115,7 +106,7 @@ export const getFeaturedMovies = createServerFn({ method: "GET" }).handler(async
     const merged: Movie[] = [];
     // Interleave sources, then append the hand-picked list (incl. international titles).
     const max = Math.max(...lists.map((l) => l.length));
-    for (let i = 0; i < max; i++) for (const l of lists) if (l[i]) merged.push(l[i]!);
+    for (let i = 0; i < max; i++) for (const l of lists) { const movie = l[i]; if (movie) merged.push(movie); }
     const list = [...merged, ...fallback].filter((m, i, a) => a.findIndex((x) => x.youtubeId === m.youtubeId) === i);
     if (list.length > fallback.length) cache = { at: Date.now(), list };
     return visible(list);

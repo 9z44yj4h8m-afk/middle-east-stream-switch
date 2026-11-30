@@ -97,7 +97,7 @@ export function RoyalDashboard({ initialTemplate }: { initialTemplate?: string }
     );
   return <RoyalDashboardEditor {...(initialTemplate ? { initialTemplate } : {})} />;
 }
-function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string }) {
+export function RoyalDashboardEditor({ initialTemplate, embedded = false }: { initialTemplate?: string; embedded?: boolean }) {
   const { data } = useSuspenseQuery(royalConfigQuery);
   const validInitial = isShowcaseTemplateId(initialTemplate) ? initialTemplate : null;
   const [draft, setDraft] = useState<RoyalConfig>(() => {
@@ -355,8 +355,8 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
     ),
   };
   return (
-    <div className="royal-app royal-admin" style={royalThemeStyle(defaultRoyalConfig)} dir="rtl">
-      <aside className="royal-sidebar">
+    <div className={embedded ? "royal-app" : "royal-app royal-admin"} style={royalThemeStyle(defaultRoyalConfig)} dir="rtl">
+      {!embedded && <aside className="royal-sidebar">
         <RoyalLogo config={preview} />
         <nav aria-label="أقسام لوحة التحكم">
           {tabs.map((t) => (
@@ -375,10 +375,10 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
           <LogOut />
           تسجيل الخروج
         </Button>
-      </aside>
-      <main className="royal-admin-main">
+      </aside>}
+      <main className={embedded ? "space-y-8" : "royal-admin-main"}>
         <header className="royal-admin-top">
-          <h1>{tabs.find((t) => t.id === tab)?.title}</h1>
+          <h2>{embedded ? "الرئيسية والهوية والأزرار والبنرات" : tabs.find((t) => t.id === tab)?.title}</h2>
           <div>
             <Button asChild variant="outline">
               <Link to="/" target="_blank">
@@ -408,7 +408,7 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
             {notice}
           </p>
         )}
-        {tab === "overview" && (
+        {!embedded && tab === "overview" && (
           <>
             <section className="royal-overview">
               <Crown />
@@ -444,7 +444,7 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
             </div>
           </>
         )}
-        {(tab === "buttons" || tab === "sections" || tab === "banners") && listEditor(tab)}
+        {embedded ? <>{listEditor("buttons")}{listEditor("sections")}{listEditor("banners")}</> : (tab === "buttons" || tab === "sections" || tab === "banners") && listEditor(tab)}
         {tab === "templates" && (
           <section className="royal-admin-section">
             <div className="royal-toolbar">
@@ -540,7 +540,7 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
             </div>
           </section>
         )}
-        {tab === "branding" && (
+        {(embedded || tab === "branding") && (
           <section className="royal-admin-section">
             <BrandLinksEditor
               draft={draft}
@@ -553,14 +553,14 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
             />
           </section>
         )}
-        {tab === "sections" && (
+        {!embedded && tab === "sections" && (
           <details className="royal-details">
             <summary>تعديل بطاقات الصفحات السابقة</summary>
             <SectionEditor />
           </details>
         )}
-        {tab === "catalog" && <EasyChannelPanel embedded />}
-        {tab === "screen" && (
+        {!embedded && tab === "catalog" && <EasyChannelPanel embedded />}
+        {(embedded || tab === "screen") && (
           <section className="royal-admin-section">
             <div className="royal-form-grid">
               <Field label="عنوان شاشة العرض">
@@ -605,7 +605,7 @@ function RoyalDashboardEditor({ initialTemplate }: { initialTemplate?: string })
             </Button>
           </section>
         )}
-        {tab === "appearance" && (
+        {(embedded || tab === "appearance") && (
           <section className="royal-admin-section">
             <h2>الموقع والتطبيق</h2>
             <div className="royal-form-grid">

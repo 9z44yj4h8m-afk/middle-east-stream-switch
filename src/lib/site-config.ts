@@ -5,6 +5,7 @@ import type { Movie } from "./movies";
 import { defaultSectionContent, type SectionContent } from "./section-content";
 import { dedupeChannels, orderChannels } from "./channel-order";
 import { defaultChatAppearance, normalizeChatAppearance, type ChatAppearance } from "./chat-appearance";
+import { mergeMovieOverrides, type MovieOverrides } from "./movie-overrides";
 
 export type SiteTexts = { bannerTitle: string; bannerSubtitle: string; proLabel: string; siteName?: string; libraryLink?: string; chatImage?: string };
 /** Only same-site paths are allowed for the library button so the owner setting can never send visitors off-site. */
@@ -50,17 +51,19 @@ export type SiteConfig = {
   botNameAliases: Record<string, string>;
   sectionContent: SectionContent;
   customChannels: { id: string; name: string; category: string; stream_url: string; logo: string; description: string }[];
-  overrides: { channel_id: string; hidden: boolean; category: string | null; name: string | null }[];
+  overrides: { channel_id: string; hidden: boolean; category: string | null; name: string | null; stream_url?: string | null; logo?: string | null; description?: string | null }[];
   customMovies: { id: string; youtube_id: string; title: string; description: string }[];
+  movieOverrides?: MovieOverrides;
 };
 
 async function fetchSiteConfig(): Promise<SiteConfig> {
   const [settings, custom, overrides, movies] = await Promise.all([
     supabase.from("site_settings").select("key,value"),
     supabase.from("custom_channels").select("id,name,category,stream_url,logo,description").order("created_at"),
-    supabase.from("channel_overrides").select("channel_id,hidden,category,name"),
+    supabase.from("channel_overrides").select("channel_id,hidden,category,name,stream_url,logo,description"),
     supabase.from("custom_movies").select("id,youtube_id,title,description").order("created_at", { ascending: false }),
   ]);
+  for (const response of [settings, custom, overrides, movies]) if (response.error) throw response.error;
   const get = <T,>(key: string, fallback: T): T => {
     const row = settings.data?.find((r) => r.key === key);
     return { ...fallback, ...((row?.value as Partial<T>) ?? {}) };
@@ -80,6 +83,7 @@ async function fetchSiteConfig(): Promise<SiteConfig> {
     customChannels: custom.data ?? [],
     overrides: overrides.data ?? [],
     customMovies: movies.data ?? [],
+    movieOverrides: get<MovieOverrides>("movie-overrides", {}),
   };
 }
 
@@ -118,7 +122,13 @@ export function mergeChannels(config: SiteConfig | undefined): Channel[] {
       const o = ov.get(c.id);
       const cat = o?.category;
       const named = o?.name ? { ...c, name: o.name } : c;
-      return cat && channelCategories.includes(cat as ChannelCategory) ? { ...named, category: cat as ChannelCategory } : named;
+      const edited = { ...named, thumbnail: o?.logo ?? named.thumbnail, description: o?.description ?? named.description };
+      if (o?.stream_url) {
+        const { youtubeId: _oldVideo, youtubeChannelId: _oldChannel, streamUrl: _oldStream, ...metadata } = edited;
+        const yt = youtubeIdFrom(o.stream_url);
+        return { ...metadata, ...(yt ? { youtubeId: yt } : { streamUrl: o.stream_url }), category: cat && channelCategories.includes(cat as ChannelCategory) ? cat as ChannelCategory : c.category };
+      }
+      return cat && channelCategories.includes(cat as ChannelCategory) ? { ...edited, category: cat as ChannelCategory } : edited;
     });
   const extra: Channel[] = config.customChannels
     .filter((c) => !ov.get(c.id)?.hidden)
@@ -154,5 +164,5 @@ export function applyMovieConfig(movies: Movie[], config: SiteConfig | undefined
     source: "ALMOGHANI",
     lang: "عربي",
   } as Movie));
-  return [...extra, ...movies];
+  return mergeMovieOverrides([...extra, ...movies], config.movieOverrides);
 }

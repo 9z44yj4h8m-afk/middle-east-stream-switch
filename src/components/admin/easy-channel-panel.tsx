@@ -15,7 +15,7 @@ import { channelPanelStats } from "@/lib/channel-panel-stats";
 import { dedupeChannels, orderChannels } from "@/lib/channel-order";
 
 const input = "h-11 w-full min-w-0 rounded-lg border border-input bg-secondary px-3 text-sm text-foreground outline-none focus:border-primary";
-type EditChannel = PlaylistChannel & { id?: string; custom?: boolean };
+type EditChannel = PlaylistChannel & { id?: string; custom?: boolean; description?: string };
 const empty: EditChannel = { name: "", url: "", logo: "", category: "عامة" };
 type ImportSummary = { ids: string[]; names: string[]; at: string };
 const importKey = ["owner-channel-import"] as const;
@@ -50,10 +50,10 @@ export function EasyChannelPanel({ embedded = false, moviesOnly = false }: { emb
   const stats = channelPanelStats(dedupeChannels(baseChannels).length, (data?.customChannels ?? []).map((c) => c.id), imports.data?.ids ?? [], pending.length);
   const overrides = new Map((data?.overrides ?? []).map((o) => [o.channel_id, o]));
   const catalog = useMemo(() => orderChannels(dedupeChannels([
-    ...baseChannels.map((c) => ({ id: c.id, name: c.name, category: c.category, logo: c.thumbnail, url: c.streamUrl ?? (c.youtubeId ? `https://www.youtube.com/watch?v=${c.youtubeId}` : ""), custom: false })),
-    ...(data?.customChannels ?? []).map((c) => ({ id: c.id, name: c.name, category: c.category as EditChannel["category"], logo: c.logo, url: c.stream_url, custom: true })),
+    ...baseChannels.map((c) => ({ id: c.id, name: c.name, description: c.description, category: c.category, logo: c.thumbnail, url: c.streamUrl ?? (c.youtubeId ? `https://www.youtube.com/watch?v=${c.youtubeId}` : ""), custom: false })),
+    ...(data?.customChannels ?? []).map((c) => ({ id: c.id, name: c.name, description: c.description, category: c.category as EditChannel["category"], logo: c.logo, url: c.stream_url, custom: true })),
   ])), [data]);
-  const all = catalog.map((c) => ({ ...c, name: overrides.get(c.id)?.name || c.name, category: (overrides.get(c.id)?.category || c.category) as EditChannel["category"], hidden: overrides.get(c.id)?.hidden ?? false }));
+  const all = catalog.map((c) => ({ ...c, name: overrides.get(c.id)?.name || c.name, url: overrides.get(c.id)?.stream_url ?? c.url, logo: overrides.get(c.id)?.logo ?? c.logo, description: overrides.get(c.id)?.description ?? c.description, category: (overrides.get(c.id)?.category || c.category) as EditChannel["category"], hidden: overrides.get(c.id)?.hidden ?? false }));
   const filtered = all.filter((c) => (!moviesOnly || ["مسلسلات وأفلام", "أفلام كاملة"].includes(c.category)) && c.name.toLowerCase().includes(query.toLowerCase()) && (category === "الكل" || c.category === category) && (filter === "الكل" || (filter === "المخفية" ? c.hidden : c.custom)));
   const shown = filtered.slice((page - 1) * 24, page * 24);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: siteConfigKey }), qc.invalidateQueries({ queryKey: importKey })]);
@@ -65,22 +65,26 @@ export function EasyChannelPanel({ embedded = false, moviesOnly = false }: { emb
     catch (e) { setError(e instanceof Error && e.message.startsWith("الرابط") ? e.message : "تعذّر الحفظ؛ تحقق من الاتصال وحاول مجددًا."); }
     finally { setBusy(false); }
   }
-  async function override(id: string, patch: { hidden?: boolean; name?: string; category?: string }) {
+  async function override(id: string, patch: { hidden?: boolean; name?: string; category?: string; stream_url?: string; logo?: string; description?: string }) {
     const old = overrides.get(id);
-    const { error } = await supabase.from("channel_overrides").upsert({ channel_id: id, hidden: patch.hidden ?? old?.hidden ?? false, name: patch.name ?? old?.name ?? null, category: patch.category ?? old?.category ?? null, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from("channel_overrides").upsert({ channel_id: id, hidden: patch.hidden ?? old?.hidden ?? false, name: patch.name ?? old?.name ?? null, category: patch.category ?? old?.category ?? null, stream_url: patch.stream_url ?? old?.stream_url ?? null, logo: patch.logo ?? old?.logo ?? null, description: patch.description ?? old?.description ?? null, updated_at: new Date().toISOString() });
     if (error) throw error;
   }
   async function saveChannel(e: React.FormEvent) {
     e.preventDefault(); if (!editor) return;
     await action(async () => {
-      if (!editor.id || editor.custom) {
+      const original = all.find((c) => c.id === editor.id);
+      if (!editor.id || editor.url.trim() !== original?.url) {
         if (!publicChannelUrl(editor.url)) throw new Error("الرابط يجب أن يكون عامًا وآمنًا دون بيانات اشتراك خاصة.");
         const result = await check({ data: { url: editor.url.trim() } });
         if (!result.ok) { setError(result.reason); return; }
-        const row = { name: editor.name.trim(), category: editor.category, stream_url: editor.url.trim(), logo: editor.logo.trim() };
+      }
+      if (editor.logo && !editor.logo.startsWith("https://")) throw new Error("الرابط للشعار يجب أن يبدأ بـ https.");
+      if (!editor.id || editor.custom) {
+        const row = { name: editor.name.trim(), description: editor.description?.trim() ?? "", category: editor.category, stream_url: editor.url.trim(), logo: editor.logo.trim() };
         const response = editor.id ? await supabase.from("custom_channels").update(row).eq("id", editor.id) : await supabase.from("custom_channels").insert({ id: `c-${crypto.randomUUID()}`, ...row });
         if (response.error) throw response.error;
-      } else await override(editor.id, { name: editor.name.trim(), category: editor.category });
+      } else await override(editor.id, { name: editor.name.trim(), category: editor.category, ...(editor.url.trim() !== original?.url ? { stream_url: editor.url.trim() } : {}), logo: editor.logo.trim(), description: editor.description?.trim() ?? "" });
       setEditor(null); notify("تم حفظ القناة وتحديث الأعداد ✓");
     });
   }
@@ -146,7 +150,7 @@ export function EasyChannelPanel({ embedded = false, moviesOnly = false }: { emb
       {!isPending && !filtered.length && <p className="py-8 text-center text-muted-foreground">لا توجد قنوات مطابقة.</p>}{filtered.length > 24 && <div className="flex items-center justify-center gap-4"><Button size="sm" variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>السابق</Button><span className="text-sm">{page} / {Math.ceil(filtered.length / 24)}</span><Button size="sm" variant="outline" disabled={page * 24 >= filtered.length} onClick={() => setPage(page + 1)}>التالي</Button></div>}</section>
     </main>
     {notice && <div role="status" aria-live="polite" className="fixed bottom-5 left-4 right-4 z-[60] mx-auto flex max-w-lg items-center gap-3 rounded-lg border border-primary bg-secondary px-4 py-3 text-sm text-foreground shadow-lg"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary" /><span>{notice}</span></div>}
-    <Dialog open={editor !== null} onOpenChange={(open) => { if (!open && !busy) setEditor(null); }}><DialogContent className="owner-panel w-[calc(100%-32px)] max-h-[85dvh] overflow-y-auto rounded-lg" dir="rtl"><DialogTitle>{editor?.id ? "تعديل القناة" : "إضافة قناة"}</DialogTitle><DialogDescription className="sr-only">بيانات القناة</DialogDescription>{editor && <form onSubmit={saveChannel} className="space-y-4"><label className="block space-y-2 text-sm">اسم القناة<input className={input} required maxLength={80} value={editor.name} onChange={(e) => setEditor({ ...editor, name: e.target.value })} /></label><label className="block space-y-2 text-sm">القسم<select className={input} value={editor.category} onChange={(e) => setEditor({ ...editor, category: e.target.value as PlaylistChannel["category"] })}>{channelCategories.map((c) => <option key={c}>{c}</option>)}</select></label>{(!editor.id || editor.custom) && <><label className="block space-y-2 text-sm">رابط البث العام<input className={input} type="url" dir="ltr" required maxLength={1000} value={editor.url} onChange={(e) => setEditor({ ...editor, url: e.target.value })} /></label><label className="block space-y-2 text-sm">رابط الشعار (اختياري)<input className={input} type="url" dir="ltr" pattern="https://.*" maxLength={1000} value={editor.logo} onChange={(e) => setEditor({ ...editor, logo: e.target.value })} /></label></>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit" disabled={busy} className="w-full"><Save />{busy ? "جارٍ الفحص والحفظ…" : "حفظ القناة"}</Button></form>}</DialogContent></Dialog>
+    <Dialog open={editor !== null} onOpenChange={(open) => { if (!open && !busy) setEditor(null); }}><DialogContent className="owner-panel w-[calc(100%-32px)] max-h-[85dvh] overflow-y-auto rounded-lg" dir="rtl"><DialogTitle>{editor?.id ? "تعديل القناة" : "إضافة قناة"}</DialogTitle><DialogDescription className="sr-only">بيانات القناة</DialogDescription>{editor && <form onSubmit={saveChannel} className="space-y-4"><label className="block space-y-2 text-sm">اسم القناة<input className={input} required maxLength={80} value={editor.name} onChange={(e) => setEditor({ ...editor, name: e.target.value })} /></label><label className="block space-y-2 text-sm">القسم<select className={input} value={editor.category} onChange={(e) => setEditor({ ...editor, category: e.target.value as PlaylistChannel["category"] })}>{channelCategories.map((c) => <option key={c}>{c}</option>)}</select></label>{<><label className="block space-y-2 text-sm">رابط البث العام<input className={input} type="url" dir="ltr" required maxLength={1000} value={editor.url} onChange={(e) => setEditor({ ...editor, url: e.target.value })} /></label><label className="block space-y-2 text-sm">رابط الشعار (اختياري)<input className={input} type="url" dir="ltr" pattern="https://.*" maxLength={1000} value={editor.logo} onChange={(e) => setEditor({ ...editor, logo: e.target.value })} /></label></>}<label className="block space-y-2 text-sm">وصف القناة<textarea className={`${input} h-24 py-2`} maxLength={400} value={editor.description ?? ""} onChange={(e) => setEditor({ ...editor, description: e.target.value })} /></label>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit" disabled={busy} className="w-full"><Save />{busy ? "جارٍ الفحص والحفظ…" : "حفظ القناة"}</Button></form>}</DialogContent></Dialog>
     <Dialog open={linkOpen} onOpenChange={setLinkOpen}><DialogContent className="owner-panel w-[calc(100%-32px)] rounded-lg" dir="rtl"><DialogTitle>استيراد من رابط</DialogTitle><DialogDescription>قائمة قنوات عامة من iptv-org؛ الملفات الأخرى يمكن رفعها من زر استيراد M3U.</DialogDescription><form onSubmit={importLink} className="space-y-4"><label className="block space-y-2 text-sm">رابط ملف M3U<input className={input} type="url" required dir="ltr" value={playlistUrl} placeholder="https://iptv-org.github.io/iptv/countries/sa.m3u" onChange={(e) => setPlaylistUrl(e.target.value)} /></label><Button type="submit" disabled={busy} className="w-full"><Link2 />{busy ? "جارٍ التحميل…" : "تحميل القنوات"}</Button></form></DialogContent></Dialog>
     <Dialog open={deleting !== null} onOpenChange={(open) => { if (!open) setDeleting(null); }}><DialogContent className="owner-panel w-[calc(100%-32px)] rounded-lg" dir="rtl"><DialogTitle>حذف القناة؟</DialogTitle><DialogDescription>{deleting?.name}</DialogDescription><div className="flex gap-2"><Button variant="destructive" disabled={busy} onClick={() => action(async () => { if (!deleting?.id) return; const { error } = await supabase.from("custom_channels").delete().eq("id", deleting.id); if (error) throw error; setDeleting(null); setMessage("تم حذف القناة ✓"); })}><Trash2 />حذف</Button><Button variant="outline" onClick={() => setDeleting(null)}>إلغاء</Button></div></DialogContent></Dialog>
   </div>;
