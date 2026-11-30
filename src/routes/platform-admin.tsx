@@ -3,9 +3,8 @@ import { RoyalDashboard } from "@/components/admin/royal-dashboard";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 export const Route = createFileRoute("/platform-admin")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>) => ({
-    applyTemplate: typeof search["applyTemplate"] === "string" ? search["applyTemplate"] : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { applyTemplate?: string } =>
+    typeof search["applyTemplate"] === "string" ? { applyTemplate: search["applyTemplate"] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [

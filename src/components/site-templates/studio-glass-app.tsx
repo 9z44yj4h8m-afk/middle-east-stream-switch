@@ -65,7 +65,7 @@ export function GoldStudioTemplate({ config, catalog, themeOverride }: SiteTempl
           </Link>
           <nav className="st-cinema-links" aria-label="التنقل الرئيسي">
             <Link to="/live" data-active="true">البث المباشر</Link>
-            <Link to="/iptv">تطبيق IPTV</Link>
+            <a href="/iptv">تطبيق IPTV</a>
             <Link to="/movies">الأفلام</Link>
             <Link to="/bedouin-drama">البدوية دراما</Link>
             <Link to="/bth">البث الشخصي</Link>
@@ -258,9 +258,9 @@ export function VisionGlassTemplate({ config, catalog, themeOverride }: SiteTemp
                 <Play size={16} fill="currentColor" />
                 ابدأ المشاهدة
               </Link>
-              <Link to="/iptv" className="st-btn-glass">
+              <a href="/iptv" className="st-btn-glass">
                 تطبيق IPTV
-              </Link>
+              </a>
               <Link to="/ai" className="st-btn-glass">
                 استوديو AI
               </Link>
