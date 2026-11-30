@@ -57,6 +57,7 @@ export function BthPlayer({
   const [errorMsg, setErrorMsg] = useState("");
   const [notice, setNotice] = useState("");
   const [pipReady, setPipReady] = useState(false);
+  const [stageAspect, setStageAspect] = useState<number | null>(null);
 
   const hasActiveMedia = Boolean(mediaStream || stream);
   const activeTag = mediaStream ? mediaLabel || "البث المباشر" : stream?.label;
@@ -69,19 +70,28 @@ export function BthPlayer({
   useEffect(() => {
     setNotice("");
     setErrorMsg("");
+    setStageAspect(null);
 
     if (mediaStream) {
       const video = videoRef.current;
       if (video) {
         video.srcObject = mediaStream;
         video.muted = isLocalPreview ? true : muted;
-        const onMeta = () => setPipReady(supportsFloatingVideo(video as FloatingVideoEl, document));
-        video.addEventListener("loadedmetadata", onMeta);
+        const syncVideo = () => {
+          setPipReady(supportsFloatingVideo(video as FloatingVideoEl, document));
+          if (video.videoWidth > 0 && video.videoHeight > 0) {
+            const ratio = video.videoWidth / video.videoHeight;
+            setStageAspect(Math.min(21 / 9, Math.max(9 / 16, ratio)));
+          }
+        };
+        video.addEventListener("loadedmetadata", syncVideo);
+        video.addEventListener("resize", syncVideo);
         void video.play().catch(() => {});
-        onMeta();
+        syncVideo();
         updateStatus(isAudienceLive || !isLocalPreview ? "live" : "preview");
         return () => {
-          video.removeEventListener("loadedmetadata", onMeta);
+          video.removeEventListener("loadedmetadata", syncVideo);
+          video.removeEventListener("resize", syncVideo);
           video.srcObject = null;
         };
       }
@@ -249,7 +259,13 @@ export function BthPlayer({
 
   return (
     <section className="bth-player-card" data-minimized={minimized ? "true" : "false"} aria-label="مشغل البث المباشر">
-      <div ref={containerRef} className="bth-stage" data-screen-sharing={screenSharing ? "true" : "false"}>
+      <div
+        ref={containerRef}
+        className="bth-stage"
+        data-screen-sharing={screenSharing ? "true" : "false"}
+        data-has-video={mediaStream || stream?.kind === "video" ? "true" : "false"}
+        style={stageAspect && !minimized ? { aspectRatio: String(stageAspect) } : undefined}
+      >
         {!hasActiveMedia && (
           <div className="bth-idle-stage">
             <div className="bth-rings" aria-hidden="true">

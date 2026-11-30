@@ -33,6 +33,10 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
       if (session.captureSource === "screen") {
         if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("مشاركة الشاشة غير متاحة في هذا المتصفح؛ اختر الكاميرا.");
         media = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+        const screenVideo = media.getVideoTracks()[0];
+        if (screenVideo && "contentHint" in screenVideo) {
+          try { screenVideo.contentHint = "detail"; } catch { /* unsupported browser hint */ }
+        }
         let mic: MediaStream | null = null;
         if (session.micEnabled && navigator.mediaDevices?.getUserMedia) {
           try {

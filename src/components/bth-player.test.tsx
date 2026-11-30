@@ -7,9 +7,9 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const media = { getTracks: () => [], getAudioTracks: () => [] } as unknown as MediaStream;
 
-function AudiencePlayer({ local = false }: { local?: boolean }) {
+function AudiencePlayer({ local = false, minimized = false, screenSharing = false }: { local?: boolean; minimized?: boolean; screenSharing?: boolean }) {
   const [muted, setMuted] = useState(true);
-  return <BthPlayer stream={null} mediaStream={media} mediaLabel="الشاشة" isLocalPreview={local} isAudienceLive muted={muted} onToggleMute={() => setMuted((value) => !value)} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
+  return <BthPlayer stream={null} mediaStream={media} screenSharing={screenSharing} mediaLabel="الشاشة" isLocalPreview={local} isAudienceLive muted={muted} onToggleMute={() => setMuted((value) => !value)} minimized={minimized} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
 }
 
 describe("broadcast sound controls", () => {
@@ -37,5 +37,17 @@ describe("broadcast sound controls", () => {
     expect(video.muted).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "تشغيل الصوت" }));
     expect(video.muted).toBe(true);
+  });
+
+  it("matches the broadcast stage aspect ratio to the shared screen without stretching", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const { container } = render(<AudiencePlayer screenSharing />);
+    const video = screen.getByLabelText("بث الشاشة");
+    const stage = container.querySelector(".bth-stage") as HTMLElement | null;
+    expect(stage).not.toBeNull();
+    Object.defineProperty(video, "videoWidth", { configurable: true, value: 1440 });
+    Object.defineProperty(video, "videoHeight", { configurable: true, value: 900 });
+    fireEvent(video, new Event("resize"));
+    await waitFor(() => expect(stage?.style.aspectRatio).toBe("1.6"));
   });
 });

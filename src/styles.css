@@ -2008,14 +2008,16 @@ body:has(.voice-studio-page) { overflow: hidden; }
   object-fit: contain;
 }
 
-.bth-stage[data-screen-sharing="true"] .bth-media {
-  object-fit: fill;
+.bth-stage[data-has-video="true"] {
+  max-height: min(76dvh, 720px);
 }
 
-.bth-stage:fullscreen {
+.bth-stage:fullscreen,
+.bth-stage:-webkit-full-screen {
   width: 100%;
   height: 100%;
-  aspect-ratio: auto;
+  max-height: none;
+  aspect-ratio: auto !important;
 }
 
 .bth-audio-enable {
