@@ -29,6 +29,7 @@ type Props = {
   refreshKey: number;
   muted: boolean;
   onToggleMute: () => void;
+  onMutedChange?: (muted: boolean) => void;
   onRefresh: () => void;
   onStateChange: (state: BthPlaybackState) => void;
 };
@@ -47,12 +48,16 @@ export function BthPlayer({
   refreshKey,
   muted,
   onToggleMute,
+  onMutedChange,
   onRefresh,
   onStateChange,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const prevMutedRef = useRef(muted);
   const [status, setStatus] = useState<BthPlaybackState>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [notice, setNotice] = useState("");
@@ -61,6 +66,12 @@ export function BthPlayer({
 
   const hasActiveMedia = Boolean(mediaStream || stream);
   const activeTag = mediaStream ? mediaLabel || "البث المباشر" : stream?.label;
+  const setMutedState = (next: boolean) => {
+    if (onMutedChange) onMutedChange(next);
+    else if (next !== mutedRef.current) onToggleMute();
+  };
+  const setMutedStateRef = useRef(setMutedState);
+  setMutedStateRef.current = setMutedState;
 
   const updateStatus = (next: BthPlaybackState) => {
     setStatus(next);
@@ -76,7 +87,11 @@ export function BthPlayer({
       const video = videoRef.current;
       if (video) {
         video.srcObject = mediaStream;
-        video.muted = isLocalPreview ? true : muted;
+        if (!isLocalPreview) {
+          mediaStream.getAudioTracks?.().forEach((track) => { track.enabled = true; });
+          video.volume = 1;
+        }
+        video.muted = isLocalPreview ? true : mutedRef.current;
         const syncVideo = () => {
           setPipReady(supportsFloatingVideo(video as FloatingVideoEl, document));
           if (video.videoWidth > 0 && video.videoHeight > 0) {
@@ -86,13 +101,28 @@ export function BthPlayer({
         };
         const ensurePlay = () => {
           syncVideo();
-          if (video.paused) void video.play().catch(() => {});
+          if (!isLocalPreview) {
+            mediaStream.getAudioTracks?.().forEach((track) => { track.enabled = true; });
+            video.volume = 1;
+            video.muted = mutedRef.current;
+          } else {
+            video.muted = true;
+          }
+          if (!video.paused) return;
+          void video.play().catch(() => {
+            if (!isLocalPreview && !mutedRef.current) {
+              video.muted = true;
+              setMutedStateRef.current(true);
+              void video.play().catch(() => {});
+            }
+          });
         };
         video.addEventListener("loadedmetadata", syncVideo);
         video.addEventListener("loadeddata", ensurePlay);
         video.addEventListener("canplay", ensurePlay);
         video.addEventListener("resize", syncVideo);
-        void video.play().catch(() => {});
+        mediaStream.addEventListener?.("addtrack", ensurePlay);
+        ensurePlay();
         syncVideo();
         updateStatus(isAudienceLive || !isLocalPreview ? "live" : "preview");
         return () => {
@@ -100,6 +130,7 @@ export function BthPlayer({
           video.removeEventListener("loadeddata", ensurePlay);
           video.removeEventListener("canplay", ensurePlay);
           video.removeEventListener("resize", syncVideo);
+          mediaStream.removeEventListener?.("addtrack", ensurePlay);
           video.srcObject = null;
         };
       }
@@ -141,14 +172,25 @@ export function BthPlayer({
     const onErr = () => fail("تعذر تشغيل رابط البث المباشر. تحقق من توفر البث وأعد المحاولة.");
 
     video.disableRemotePlayback = true;
-    video.muted = muted;
+    video.volume = 1;
+    video.muted = mutedRef.current;
     video.addEventListener("playing", onPlaying);
     video.addEventListener("loadedmetadata", onMeta);
     video.addEventListener("error", onErr);
 
+    const playWithAudioFallback = () => {
+      void video.play().catch(() => {
+        if (!mutedRef.current) {
+          video.muted = true;
+          setMutedStateRef.current(true);
+          void video.play().catch(() => {});
+        }
+      });
+    };
+
     const startNative = () => {
       video.src = stream.streamUrl;
-      void video.play().catch(() => {});
+      playWithAudioFallback();
     };
 
     void (async () => {
@@ -172,7 +214,7 @@ export function BthPlayer({
           });
           instance.loadSource(stream.streamUrl);
           instance.attachMedia(video);
-          void video.play().catch(() => {});
+          playWithAudioFallback();
           return;
         }
       }
@@ -197,17 +239,40 @@ export function BthPlayer({
   }, [mediaStream, isAudienceLive, isLocalPreview]);
 
   useEffect(() => {
+    const mutedChanged = prevMutedRef.current !== muted;
+    prevMutedRef.current = muted;
     if (mediaStream && videoRef.current) {
       videoRef.current.muted = isLocalPreview ? true : muted;
-      if (!isLocalPreview && !muted) void videoRef.current.play().catch(() => setNotice("اضغط داخل المشغل لتفعيل الصوت."));
+      if (!isLocalPreview && !muted && mutedChanged) {
+        mediaStream.getAudioTracks?.().forEach((track) => { track.enabled = true; });
+        videoRef.current.volume = 1;
+        void videoRef.current.play().catch(() => {
+          if (videoRef.current) videoRef.current.muted = true;
+          setMutedStateRef.current(true);
+          setNotice("اضغط «تشغيل صوت البث» لسماع الصوت.");
+        });
+      }
     } else if (stream?.kind === "video" && videoRef.current) {
       videoRef.current.muted = muted;
-      if (!muted) void videoRef.current.play().catch(() => setNotice("اضغط داخل المشغل لتفعيل الصوت."));
+      if (!muted && mutedChanged) {
+        videoRef.current.volume = 1;
+        void videoRef.current.play().catch(() => {
+          if (videoRef.current) videoRef.current.muted = true;
+          setMutedStateRef.current(true);
+          setNotice("اضغط «تشغيل صوت البث» لسماع الصوت.");
+        });
+      }
     } else if (stream?.kind === "embed" && stream.canJsMute && iframeRef.current?.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
         JSON.stringify({ event: "command", func: muted ? "mute" : "unMute", args: [] }),
         "https://www.youtube.com",
       );
+      if (!muted) {
+        iframeRef.current.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+          "https://www.youtube.com",
+        );
+      }
     }
   }, [muted, stream, mediaStream, isLocalPreview]);
 
@@ -232,15 +297,31 @@ export function BthPlayer({
   };
 
   const handleToggleAudio = () => {
+    const nextMuted = !muted;
     const video = videoRef.current;
     if (video && !isLocalPreview) {
-      video.muted = !muted;
-      if (muted) {
+      video.muted = nextMuted;
+      if (!nextMuted) {
+        mediaStream?.getAudioTracks?.().forEach((track) => { track.enabled = true; });
         video.volume = 1;
-        void video.play().then(() => setNotice("")).catch(() => setNotice("تعذر تشغيل الصوت؛ حاول مجدداً."));
+        void video.play().then(() => {
+          const hasVideo = Boolean(mediaStream?.getVideoTracks?.().length);
+          const hasAudio = Boolean(mediaStream?.getAudioTracks?.().length);
+          if (mediaStream && hasVideo && !hasAudio) {
+            setNotice("البث الحالي بدون صوت من جهاز المذيع؛ تأكد من تفعيل المايك في لوحة البث.");
+          } else {
+            setNotice("");
+          }
+        }).catch(() => {
+          video.muted = true;
+          setMutedState(true);
+          setNotice("تعذر تشغيل الصوت؛ اضغط مرة أخرى داخل المشغل.");
+        });
+      } else {
+        setNotice("");
       }
     }
-    onToggleMute();
+    setMutedState(nextMuted);
   };
 
   const handlePiP = () => {
@@ -312,7 +393,7 @@ export function BthPlayer({
           />
         )}
 
-        {mediaStream && !isLocalPreview && muted && (
+        {!isLocalPreview && muted && (mediaStream || stream?.kind === "video" || (stream?.kind === "embed" && stream.provider !== "x")) && (
           <Button type="button" className="bth-audio-enable bth-gold-btn" onClick={handleToggleAudio}>
             <Volume2 className="h-4 w-4" /> تشغيل صوت البث
           </Button>
@@ -325,6 +406,14 @@ export function BthPlayer({
             muted={isLocalPreview ? true : muted}
             autoPlay
             playsInline
+            onVolumeChange={(event) => {
+              if (isLocalPreview) return;
+              const el = event.currentTarget;
+              const effectiveMuted = el.muted || el.volume === 0;
+              if (effectiveMuted !== mutedRef.current) {
+                setMutedState(effectiveMuted);
+              }
+            }}
             className="bth-media"
             aria-label={activeTag ? `بث ${activeTag}` : "معاينة البث المباشر"}
           />

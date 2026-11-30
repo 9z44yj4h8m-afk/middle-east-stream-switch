@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { combineBthCaptureAudio, startBthCameraMedia, stopBthCaptureMedia } from "./bth-media";
 
 class Track {
+  enabled = true;
   constructor(public kind: string, public id: string) {}
   stop = vi.fn();
 }
@@ -54,6 +55,28 @@ describe("shared-screen audience audio", () => {
     const display = new Stream([new Track("video", "screen")]) as unknown as MediaStream;
     await combineBthCaptureAudio(display, new Stream([mic]) as unknown as MediaStream);
     expect(display.getAudioTracks()).toEqual([mic]);
+  });
+
+  it("keeps working screen audio instead of silence when AudioContext remains suspended", async () => {
+    const screenAudio = new Track("audio", "tab");
+    const micAudio = new Track("audio", "mic");
+    const mixed = new Track("audio", "silent-mix");
+    const close = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("MediaStream", Stream);
+    const suspendedCtx = {
+      state: "suspended",
+      createMediaStreamDestination: () => ({ stream: new Stream([mixed]) }),
+      createMediaStreamSource: () => ({ connect: vi.fn() }),
+      resume: vi.fn().mockResolvedValue(undefined),
+      close,
+    } as unknown as AudioContext;
+    const display = new Stream([new Track("video", "screen"), screenAudio]) as unknown as MediaStream;
+    await combineBthCaptureAudio(display, new Stream([micAudio]) as unknown as MediaStream, suspendedCtx);
+    expect(display.getAudioTracks()).toEqual([screenAudio]);
+    expect(screenAudio.enabled).toBe(true);
+    expect(screenAudio.stop).not.toHaveBeenCalled();
+    expect(micAudio.stop).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
   });
 });
 

@@ -160,27 +160,43 @@ export function startBthViewer(
       cleanupPc();
       const nextPc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
       pc = nextPc;
-      const remoteStream = new MediaStream();
+      const fallbackStream = new MediaStream();
+      let activeStream: MediaStream | null = null;
+      let delivered = false;
 
       nextPc.ontrack = (ev) => {
         if (closed) return;
-        let changed = false;
-        ev.streams[0]?.getTracks().forEach((t) => {
-          if (!remoteStream.getTracks().some((x) => x.id === t.id)) {
-            remoteStream.addTrack(t);
-            changed = true;
-          }
-        });
-        if (!remoteStream.getTracks().some((x) => x.id === ev.track.id)) {
-          remoteStream.addTrack(ev.track);
-          changed = true;
+        const incoming = ev.streams[0] ?? null;
+        if (!activeStream) {
+          activeStream = incoming ?? fallbackStream;
+        }
+        let manuallyAdded = false;
+        if (incoming && incoming !== activeStream) {
+          incoming.getTracks().forEach((t) => {
+            if (!activeStream!.getTracks().some((x) => x.id === t.id)) {
+              activeStream!.addTrack(t);
+              manuallyAdded = true;
+            }
+          });
+        }
+        if (!activeStream.getTracks().some((x) => x.id === ev.track.id)) {
+          activeStream.addTrack(ev.track);
+          manuallyAdded = true;
+        }
+        if (ev.track.kind === "audio") {
+          ev.track.enabled = true;
         }
         gotStream = true;
         if (retryTimer) {
           clearInterval(retryTimer);
           retryTimer = null;
         }
-        if (changed) callbacks.onStream(new MediaStream(remoteStream.getTracks()));
+        if (!delivered) {
+          delivered = true;
+          callbacks.onStream(activeStream);
+        } else if (manuallyAdded && activeStream === fallbackStream) {
+          callbacks.onStream(new MediaStream(activeStream.getTracks()));
+        }
       };
       nextPc.onicecandidate = (ev) => {
         if (closed || !ev.candidate) return;

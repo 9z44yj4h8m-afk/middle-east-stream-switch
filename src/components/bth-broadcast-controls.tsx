@@ -29,10 +29,20 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
     setNotice("");
     setBusy("capture");
     let media: MediaStream | null = null;
+    // Create AudioContext synchronously inside the click gesture so mixing never starts suspended.
+    let preAudioCtx: AudioContext | null = null;
+    if (session.captureSource === "screen" && typeof AudioContext !== "undefined") {
+      try { preAudioCtx = new AudioContext(); } catch { preAudioCtx = null; }
+    }
     try {
       if (session.captureSource === "screen") {
         if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("مشاركة الشاشة غير متاحة في هذا المتصفح؛ اختر الكاميرا الخلفية.");
-        media = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+        const displayOptions = {
+          video: { frameRate: { ideal: 30 } },
+          audio: true,
+          systemAudio: "include",
+        } as DisplayMediaStreamOptions;
+        media = await navigator.mediaDevices.getDisplayMedia(displayOptions);
         const screenVideo = media.getVideoTracks()[0];
         if (screenVideo && "contentHint" in screenVideo) {
           try { screenVideo.contentHint = "detail"; } catch { /* unsupported browser hint */ }
@@ -41,12 +51,25 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
         if (session.micEnabled && navigator.mediaDevices?.getUserMedia) {
           try {
             mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-          } catch { setNotice("بدأت المعاينة بدون المايكروفون لعدم منح الإذن."); }
+          } catch {
+            try {
+              mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch {
+              setNotice("بدأت المعاينة بدون المايكروفون لعدم منح الإذن.");
+            }
+          }
         }
-        media = await combineBthCaptureAudio(media, mic);
+        const ctxToPass = preAudioCtx;
+        preAudioCtx = null;
+        media = await combineBthCaptureAudio(media, mic, ctxToPass);
         if (!media.getAudioTracks().length) setNotice("لم تتم مشاركة أي صوت. أعد اختيار تبويب مع تفعيل «مشاركة صوت التبويب»، أو فعّل المايك ثم ابدأ المعاينة مجدداً.");
       } else {
         media = await startBthCameraMedia(session.micEnabled);
+        if (!session.micEnabled) {
+          setNotice("المايك مغلق حالياً؛ لن يسمع المشاهدون الصوت حتى تفعّل المايك وتعيد البدء.");
+        } else if (!media.getAudioTracks().length) {
+          setNotice("لم يتم التقاط صوت من المايكروفون؛ تأكد من منح إذن المايك ثم أعد البدء.");
+        }
       }
       stopBthSessionLocalMedia();
       setBthStream(null);
@@ -66,7 +89,24 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
     } catch (err) {
       stopBthCaptureMedia(media);
       setError(err instanceof Error && err.name === "NotAllowedError" ? "لم تسمح بمشاركة الشاشة أو الكاميرا؛ حاول مجدداً وامنح الإذن." : err instanceof Error ? err.message : "تعذر بدء المعاينة.");
-    } finally { setBusy(null); }
+    } finally {
+      if (preAudioCtx) void preAudioCtx.close().catch(() => {});
+      setBusy(null);
+    }
+  }
+
+  function toggleMic() {
+    const next = !session.micEnabled;
+    setBthMicEnabled(next);
+    const current = getBthSession().localMedia;
+    if (!current) return;
+    const audioTracks = current.getAudioTracks();
+    if (audioTracks.length > 0) {
+      audioTracks.forEach((track) => { track.enabled = next; });
+      setNotice(next ? "تم تشغيل الصوت للمشاهدين." : "تم كتم الصوت عن المشاهدين.");
+    } else if (next) {
+      setNotice("لتفعيل الصوت اضغط زر بدء المعاينة مجدداً بعد تفعيل المايك.");
+    }
   }
 
   async function publish() {
@@ -98,7 +138,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
       <div className="bth-source-switch" role="group" aria-label="مصدر البث من جهازك">
         <Button className="bth-provider-chip" data-active={session.captureSource === "screen"} aria-pressed={session.captureSource === "screen"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("screen")}><MonitorUp />{labels.screenSource}</Button>
         <Button className="bth-provider-chip" data-active={session.captureSource === "camera"} aria-pressed={session.captureSource === "camera"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("camera")}><Camera />{labels.cameraSource}</Button>
-        <Button className="bth-provider-chip" data-active={session.micEnabled} aria-pressed={session.micEnabled} disabled={busy !== null || session.audienceLive} onClick={() => setBthMicEnabled(!session.micEnabled)}>{session.micEnabled ? <Mic /> : <MicOff />}{session.micEnabled ? "المايك مفعّل" : "المايك مغلق"}</Button>
+        <Button className="bth-provider-chip" data-active={session.micEnabled} aria-pressed={session.micEnabled} disabled={busy !== null || (session.audienceLive && !(session.localMedia?.getAudioTracks().length))} onClick={toggleMic}>{session.micEnabled ? <Mic /> : <MicOff />}{session.micEnabled ? "المايك مفعّل" : "المايك مغلق"}</Button>
       </div>
       <div className="bth-action-grid">
         <Button className="bth-action-btn bth-action-silver" disabled={busy !== null || session.audienceLive} onClick={() => void startPreview()}>{session.captureSource === "camera" ? <Camera /> : <MonitorPlay />}{busy === "capture" ? "جارٍ التجهيز…" : session.captureSource === "camera" ? "بدء الكاميرا الخلفية" : labels.startBroadcast}</Button>

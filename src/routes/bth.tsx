@@ -110,7 +110,7 @@ function BroadcastPage() {
   const [selectedProvider, setSelectedProvider] = useState<BthProviderChip["id"]>("youtube");
   const [remoteMedia, setRemoteMedia] = useState<MediaStream | null>(null);
   const [playbackState, setPlaybackState] = useState<BthPlaybackState>("idle");
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
   const [studioError, setStudioError] = useState("");
@@ -172,6 +172,7 @@ function BroadcastPage() {
       const host = typeof window === "undefined" ? "almoghani.net" : window.location.hostname;
       const parsed = parseBthStream(normalized.sourceUrl, host, true);
       if (parsed.ok) {
+        setMuted(parsed.stream.kind === "embed");
         setBthStream(parsed.stream);
         setRefreshKey((k) => k + 1);
       }
@@ -187,6 +188,7 @@ function BroadcastPage() {
       return;
     }
     setBthStream(null);
+    setMuted(false);
     setPlaybackState("loading");
     viewerRef.current = startBthViewer(normalized.sessionId, {
       onStream: (media) => {
@@ -303,6 +305,10 @@ function BroadcastPage() {
 
   const handleToggleMute = () => {
     const nextMuted = !muted;
+    handleMutedChange(nextMuted);
+  };
+
+  const handleMutedChange = (nextMuted: boolean) => {
     setMuted(nextMuted);
     if (stream && stream.kind === "embed" && !stream.canJsMute) {
       startStream(stream.sourceUrl, nextMuted);
@@ -438,6 +444,7 @@ function BroadcastPage() {
           refreshKey={refreshKey}
           muted={muted}
           onToggleMute={handleToggleMute}
+          onMutedChange={handleMutedChange}
           onRefresh={handleRefresh}
           onStateChange={setPlaybackState}
         />

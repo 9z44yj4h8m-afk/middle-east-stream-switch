@@ -20,7 +20,7 @@ const initialSnapshot: BthSessionSnapshot = {
   stream: null,
   localMedia: null,
   captureSource: "screen",
-  micEnabled: false,
+  micEnabled: true,
   audienceLive: false,
   publicState: null,
   peerCount: 0,

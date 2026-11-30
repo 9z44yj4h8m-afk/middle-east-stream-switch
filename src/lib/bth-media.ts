@@ -1,30 +1,63 @@
 // One audio track carries both the shared tab/system and the optional microphone.
 const audioCleanup = new WeakMap<MediaStream, () => void>();
 
-export async function combineBthCaptureAudio(display: MediaStream, microphone: MediaStream | null): Promise<MediaStream> {
+async function resumeAudioContext(context: AudioContext): Promise<boolean> {
+  const state = (context as { state?: AudioContextState }).state;
+  if (state === "running") return true;
+  try {
+    await Promise.race([
+      context.resume(),
+      new Promise<void>((resolve) => setTimeout(resolve, 600)),
+    ]);
+  } catch {
+    return false;
+  }
+  const nextState = (context as { state?: AudioContextState }).state;
+  return nextState === undefined || nextState === "running";
+}
+
+export async function combineBthCaptureAudio(
+  display: MediaStream,
+  microphone: MediaStream | null,
+  precreatedContext?: AudioContext | null,
+): Promise<MediaStream> {
   const inputs = [display, microphone].filter((input): input is MediaStream => Boolean(input?.getAudioTracks().length));
   if (inputs.length < 2) {
-    microphone?.getAudioTracks().forEach((track) => display.addTrack(track));
+    if (precreatedContext) void precreatedContext.close().catch(() => {});
+    microphone?.getAudioTracks().forEach((track) => {
+      track.enabled = true;
+      display.addTrack(track);
+    });
+    display.getAudioTracks().forEach((track) => { track.enabled = true; });
     return display;
   }
-  const context = new AudioContext();
+  const context = precreatedContext ?? new AudioContext();
   const destination = context.createMediaStreamDestination();
   const originals = inputs.flatMap((input) => input.getAudioTracks());
   try {
     for (const input of inputs) {
       context.createMediaStreamSource(new MediaStream(input.getAudioTracks())).connect(destination);
     }
-    await context.resume();
+    const running = await resumeAudioContext(context);
+    if (!running) {
+      microphone?.getAudioTracks().forEach((track) => track.stop());
+      display.getAudioTracks().forEach((track) => { track.enabled = true; });
+      void context.close().catch(() => {});
+      return display;
+    }
     display.getAudioTracks().forEach((track) => display.removeTrack(track));
-    destination.stream.getAudioTracks().forEach((track) => display.addTrack(track));
+    destination.stream.getAudioTracks().forEach((track) => {
+      track.enabled = true;
+      display.addTrack(track);
+    });
     audioCleanup.set(display, () => {
       originals.forEach((track) => track.stop());
-      void context.close();
+      void context.close().catch(() => {});
     });
     return display;
   } catch (error) {
     originals.forEach((track) => track.stop());
-    void context.close();
+    void context.close().catch(() => {});
     throw error;
   }
 }
@@ -73,7 +106,9 @@ export async function startBthCameraMedia(micEnabled: boolean): Promise<MediaStr
   let lastError: unknown;
   for (const constraints of attempts) {
     try {
-      return await navigator.mediaDevices.getUserMedia(constraints);
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      stream.getAudioTracks().forEach((track) => { track.enabled = true; });
+      return stream;
     } catch (error) {
       if (isPermissionError(error)) throw error;
       lastError = error;
@@ -81,13 +116,15 @@ export async function startBthCameraMedia(micEnabled: boolean): Promise<MediaStr
   }
   const rearDeviceId = await findRearCameraDeviceId();
   const fallbacks: MediaStreamConstraints[] = [
-    ...(rearDeviceId ? [{ video: { deviceId: { exact: rearDeviceId } }, audio }] : []),
+    ...(rearDeviceId ? [{ video: { deviceId: { exact: rearDeviceId } }, audio: micEnabled ? true : false }] : []),
     { video: { facingMode: { ideal: "environment" } }, audio: micEnabled ? true : false },
     { video: true, audio: micEnabled ? true : false },
   ];
   for (const constraints of fallbacks) {
     try {
-      return await navigator.mediaDevices.getUserMedia(constraints);
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      stream.getAudioTracks().forEach((track) => { track.enabled = true; });
+      return stream;
     } catch (error) {
       if (isPermissionError(error)) throw error;
       lastError = error;

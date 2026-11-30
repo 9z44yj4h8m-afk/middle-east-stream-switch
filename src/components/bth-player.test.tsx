@@ -5,11 +5,11 @@ import { BthPlayer } from "./bth-player";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-const media = { getTracks: () => [], getAudioTracks: () => [] } as unknown as MediaStream;
+const media = { getTracks: () => [], getAudioTracks: () => [], getVideoTracks: () => [] } as unknown as MediaStream;
 
-function AudiencePlayer({ local = false, minimized = false, screenSharing = false }: { local?: boolean; minimized?: boolean; screenSharing?: boolean }) {
-  const [muted, setMuted] = useState(true);
-  return <BthPlayer stream={null} mediaStream={media} screenSharing={screenSharing} mediaLabel="الشاشة" isLocalPreview={local} isAudienceLive muted={muted} onToggleMute={() => setMuted((value) => !value)} minimized={minimized} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
+function AudiencePlayer({ local = false, minimized = false, screenSharing = false, initialMuted = true }: { local?: boolean; minimized?: boolean; screenSharing?: boolean; initialMuted?: boolean }) {
+  const [muted, setMuted] = useState(initialMuted);
+  return <BthPlayer stream={null} mediaStream={media} screenSharing={screenSharing} mediaLabel="الشاشة" isLocalPreview={local} isAudienceLive muted={muted} onToggleMute={() => setMuted((value) => !value)} onMutedChange={setMuted} minimized={minimized} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
 }
 
 function LocalPreview({ label }: { label: string }) {
@@ -81,5 +81,28 @@ describe("broadcast sound controls", () => {  it("unmutes and plays visitor audi
       <BthPlayer stream={null} mediaStream={media} mediaLabel="الكاميرا الخلفية" isLocalPreview isAudienceLive muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />,
     );
     expect(srcSpy).not.toHaveBeenCalled();
+  });
+
+  it("falls back to muted autoplay with an unmute button when the browser blocks sound", async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockRejectedValueOnce(new DOMException("autoplay blocked", "NotAllowedError"))
+      .mockResolvedValue(undefined);
+    render(<AudiencePlayer initialMuted={false} />);
+    const video = screen.getByLabelText("بث الشاشة") as HTMLVideoElement;
+    await waitFor(() => expect(video.muted).toBe(true));
+    expect(screen.getByRole("button", { name: "تشغيل صوت البث" })).toBeTruthy();
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it("syncs React state when the viewer unmutes via the native video controls", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    render(<AudiencePlayer initialMuted />);
+    const video = screen.getByLabelText("بث الشاشة") as HTMLVideoElement;
+    expect(screen.getByRole("button", { name: "تشغيل صوت البث" })).toBeTruthy();
+    video.muted = false;
+    video.volume = 1;
+    fireEvent(video, new Event("volumechange"));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "تشغيل صوت البث" })).toBeNull());
   });
 });
