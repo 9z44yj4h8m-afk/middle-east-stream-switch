@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Mic, MicOff, MonitorPlay, MonitorUp, Radio } from "lucide-react";
+import { Camera, Maximize2, Mic, MicOff, Minimize2, MonitorPlay, MonitorUp, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BthPlayer } from "@/components/bth-player";
+import { BthPlayer, type BthPlayerHandle } from "@/components/bth-player";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
 import type { BthButtonLabels } from "@/lib/bth-labels";
 import {
   getBthSession, setBthAudienceLive, setBthCaptureSource, setBthLocalMedia,
-  setBthMicEnabled, setBthPublicState, setBthStream, startBthSessionBroadcaster,
+  setBthMicEnabled, setBthMinimized, setBthPublicState, setBthStream, startBthSessionBroadcaster,
   stopBthSessionBroadcaster, stopBthSessionLocalMedia, useBthSession,
 } from "@/lib/bth-session";
 import { notifyBthPublicRefresh } from "@/lib/bth-webrtc";
@@ -15,12 +15,12 @@ import { notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 // Mounted only after the dashboard's existing owner verification.
 export function BthBroadcastControls({ labels, onPublished }: { labels: BthButtonLabels; onPublished: () => void }) {
   const session = useBthSession();
+  const playerRef = useRef<BthPlayerHandle>(null);
   const saveBroadcast = useServerFn(saveBthPublicBroadcast);
   const [busy, setBusy] = useState<"capture" | "publish" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [muted, setMuted] = useState(true);
-  const [minimized, setMinimized] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   async function startPreview() {
@@ -88,7 +88,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
 
   return (
     <section className="bth-controls-panel" aria-label="بدء الشاشة وبث الجمهور">
-      {(session.localMedia || session.stream) && <BthPlayer stream={session.stream} mediaStream={session.localMedia} mediaLabel={session.captureSource === "camera" ? "الكاميرا" : "الشاشة"} isLocalPreview={Boolean(session.localMedia)} isAudienceLive={session.audienceLive} minimized={minimized} onMinimizedChange={setMinimized} muted={muted} onToggleMute={() => setMuted((value) => !value)} refreshKey={refreshKey} onRefresh={() => setRefreshKey((value) => value + 1)} onStateChange={() => {}} />}
+      {(session.localMedia || session.stream) && <BthPlayer ref={playerRef} stream={session.stream} mediaStream={session.localMedia} mediaLabel={session.captureSource === "camera" ? "الكاميرا" : "الشاشة"} isLocalPreview={Boolean(session.localMedia)} isAudienceLive={session.audienceLive} minimized={session.minimized} onMinimizedChange={setBthMinimized} muted={muted} onToggleMute={() => setMuted((value) => !value)} refreshKey={refreshKey} onRefresh={() => setRefreshKey((value) => value + 1)} onStateChange={() => {}} />}
       <div className="bth-source-switch" role="group" aria-label="مصدر البث من جهازك">
         <Button className="bth-provider-chip" data-active={session.captureSource === "screen"} aria-pressed={session.captureSource === "screen"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("screen")}><MonitorUp />{labels.screenSource}</Button>
         <Button className="bth-provider-chip" data-active={session.captureSource === "camera"} aria-pressed={session.captureSource === "camera"} disabled={busy !== null || session.audienceLive} onClick={() => setBthCaptureSource("camera")}><Camera />{labels.cameraSource}</Button>
@@ -97,6 +97,7 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
       <div className="bth-action-grid">
         <Button className="bth-action-btn bth-action-silver" disabled={busy !== null || session.audienceLive} onClick={() => void startPreview()}><MonitorPlay />{busy === "capture" ? "جارٍ التجهيز…" : labels.startBroadcast}</Button>
         <Button className="bth-gold-btn bth-action-btn" disabled={busy !== null || session.audienceLive} onClick={() => void publish()}><Radio />{busy === "publish" ? "جارٍ البدء…" : labels.startAudience}</Button>
+        <Button type="button" className="bth-action-btn bth-action-silver" onClick={() => (playerRef.current ? playerRef.current.toggleMinimize() : setBthMinimized(!session.minimized))}>{session.minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}<span>{session.minimized ? labels.maximizeScreen : labels.minimizeScreen}</span></Button>
       </div>
       {error && <p role="alert" className="bth-form-error">{error}</p>}
       {notice && <p role="status" className="bth-studio-notice">{notice}</p>}
