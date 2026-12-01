@@ -22,7 +22,7 @@ export function BthFloatingDock() {
   const [copied, setCopied] = useState(false);
   const [stopping, setStopping] = useState(false);
 
-  const visible = pathname !== "/bth" && pathname !== "/bth-dashboard" && (session.audienceLive || Boolean(session.localMedia));
+  const visible = pathname !== "/bth" && pathname !== "/bth-embed" && pathname !== "/bth-dashboard" && (session.audienceLive || Boolean(session.localMedia));
   const viewerCount = getBthLiveViewerCount(session);
 
   useEffect(() => {

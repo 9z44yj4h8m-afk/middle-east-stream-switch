@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Copy, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
+import { Check, Code2, Copy, ExternalLink, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { BthAiChat } from "@/components/bth-ai-chat";
 import { BthAppNameEditor } from "@/components/bth-app-name-editor";
@@ -26,7 +26,7 @@ import {
   type BthButtonLabels,
 } from "@/lib/bth-labels";
 import { getBthSession, setBthMonitorMounted, setBthPublicState, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
-import { formatBthViewerCount, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
+import { formatBthViewerCount, getBthEmbedCode, getBthEmbedUrl, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 
 export const Route = createFileRoute("/bth-dashboard")({
@@ -72,6 +72,7 @@ function BthDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [stopping, setStopping] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedEmbed, setCopiedEmbed] = useState<"url" | "code" | null>(null);
   const [error, setError] = useState("");
 
   const verified = Boolean(user && checked?.userId === user.id && checked.admin);
@@ -130,17 +131,36 @@ function BthDashboardPage() {
   const copy = STATUS_COPY[status];
   const viewerCount = publicState?.active ? Math.max(presenceViewers, session.audienceLive ? session.peerCount : 0) : 0;
   const shareUrl = getBthShareUrl(window.location.origin, window.location.hostname);
+  const embedUrl = getBthEmbedUrl(window.location.origin, window.location.hostname);
+  const embedCode = getBthEmbedCode(embedUrl);
   const stateDate = publicState?.active ? publicState.startedAt : publicState?.updatedAt;
   const chipState = status === "live" ? "live" : status === "waiting" ? "loading" : status === "link" ? "preview" : "idle";
 
-  async function copyLink() {
+  async function copyTextSafe(text: string) {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      await navigator.clipboard.writeText(text);
     } catch {
-      setError("تعذر نسخ الرابط؛ انسخه من صفحة البث مباشرة.");
+      const el = document.createElement("textarea");
+      el.value = text;
+      el.style.position = "fixed";
+      el.style.opacity = "0";
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
     }
+  }
+
+  async function copyLink() {
+    await copyTextSafe(shareUrl);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2200);
+  }
+
+  async function copyEmbed(kind: "url" | "code") {
+    await copyTextSafe(kind === "url" ? embedUrl : embedCode);
+    setCopiedEmbed(kind);
+    window.setTimeout(() => setCopiedEmbed(null), 2200);
   }
 
   async function stopPublicBroadcast() {
@@ -207,6 +227,37 @@ function BthDashboardPage() {
           <button type="button" className="bth-action-btn bth-action-silver" onClick={() => void loadState()} disabled={loading}><RefreshCw className={loading ? "bth-spin" : ""} />{loading ? "جارٍ التحديث…" : "تحديث الحالة"}</button>
           <button type="button" className="bth-action-btn bth-action-silver" onClick={() => void copyLink()}>{copied ? <Check /> : <Copy />}{copied ? "تم نسخ الرابط" : "نسخ رابط البث"}</button>
           {publicState?.active && <button type="button" className="bth-action-btn bth-action-live" onClick={() => void stopPublicBroadcast()} disabled={stopping}><Square />{stopping ? "جارٍ الإيقاف…" : "إنهاء بث الجمهور"}</button>}
+        </section>
+
+        <section className="bth-controls-panel bth-embed-panel" aria-label="رابط وكود التضمين">
+          <div className="bth-share-bar">
+            <div className="bth-share-link-box">
+              <span className="bth-share-label">رابط التضمين المباشر</span>
+              <input type="text" readOnly dir="ltr" value={embedUrl} aria-label="رابط التضمين المباشر" onFocus={(e) => e.currentTarget.select()} className="bth-share-input" />
+            </div>
+            <div className="bth-share-actions">
+              <button type="button" className="bth-share-btn bth-share-copy" data-copied={copiedEmbed === "url" ? "true" : "false"} onClick={() => void copyEmbed("url")}>
+                {copiedEmbed === "url" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                <span>{copiedEmbed === "url" ? "تم النسخ" : "نسخ الرابط"}</span>
+              </button>
+              <a href={embedUrl} target="_blank" rel="noreferrer" className="bth-share-btn">
+                <ExternalLink className="h-4 w-4" />
+                <span>معاينة</span>
+              </a>
+            </div>
+          </div>
+          <div className="bth-share-bar">
+            <div className="bth-share-link-box">
+              <span className="bth-share-label">كود التضمين (HTML)</span>
+              <input type="text" readOnly dir="ltr" value={embedCode} aria-label="كود التضمين HTML" onFocus={(e) => e.currentTarget.select()} className="bth-share-input" />
+            </div>
+            <div className="bth-share-actions">
+              <button type="button" className="bth-share-btn bth-share-copy" data-copied={copiedEmbed === "code" ? "true" : "false"} onClick={() => void copyEmbed("code")}>
+                {copiedEmbed === "code" ? <Check className="h-4 w-4" /> : <Code2 className="h-4 w-4" />}
+                <span>{copiedEmbed === "code" ? "تم النسخ" : "نسخ الكود"}</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         {error && <p className="bth-form-error" role="alert">{error}</p>}

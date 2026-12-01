@@ -24,6 +24,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BedouinDramaRouteImport } from './routes/bedouin-drama'
 import { Route as BthRouteImport } from './routes/bth'
 import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
+import { Route as BthEmbedRouteImport } from './routes/bth-embed'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
@@ -137,6 +138,11 @@ const BthRoute = BthRouteImport.update({
 const BthDashboardRoute = BthDashboardRouteImport.update({
   id: '/bth-dashboard',
   path: '/bth-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BthEmbedRoute = BthEmbedRouteImport.update({
+  id: '/bth-embed',
+  path: '/bth-embed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRoute = ChatRouteImport.update({
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
+  '/bth-embed': typeof BthEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -408,6 +415,7 @@ export interface FileRoutesByTo {
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
+  '/bth-embed': typeof BthEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -465,6 +473,7 @@ export interface FileRoutesById {
   '/bedouin-drama': typeof BedouinDramaRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
+  '/bth-embed': typeof BthEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -523,6 +532,7 @@ export interface FileRouteTypes {
     | '/bedouin-drama'
     | '/bth'
     | '/bth-dashboard'
+    | '/bth-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -579,6 +589,7 @@ export interface FileRouteTypes {
     | '/bedouin-drama'
     | '/bth'
     | '/bth-dashboard'
+    | '/bth-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -635,6 +646,7 @@ export interface FileRouteTypes {
     | '/bedouin-drama'
     | '/bth'
     | '/bth-dashboard'
+    | '/bth-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -692,6 +704,7 @@ export interface RootRouteChildren {
   BedouinDramaRoute: typeof BedouinDramaRoute
   BthRoute: typeof BthRoute
   BthDashboardRoute: typeof BthDashboardRoute
+  BthEmbedRoute: typeof BthEmbedRoute
   ChatRoute: typeof ChatRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
@@ -838,6 +851,13 @@ declare module '@tanstack/react-router' {
       path: '/bth-dashboard'
       fullPath: '/bth-dashboard'
       preLoaderRoute: typeof BthDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bth-embed': {
+      id: '/bth-embed'
+      path: '/bth-embed'
+      fullPath: '/bth-embed'
+      preLoaderRoute: typeof BthEmbedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -1132,6 +1152,7 @@ const rootRouteChildren: RootRouteChildren = {
   BedouinDramaRoute: BedouinDramaRoute,
   BthRoute: BthRoute,
   BthDashboardRoute: BthDashboardRoute,
+  BthEmbedRoute: BthEmbedRoute,
   ChatRoute: ChatRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   countBthPresenceViewers,
   formatBthViewerCount,
+  getBthEmbedCode,
+  getBthEmbedUrl,
   getBthOperationalStatus,
   getBthShareUrl,
   hasBthPresenceHost,
@@ -95,6 +97,21 @@ describe("parseBthStream", () => {
     expect(getBthShareUrl("https://almoghani.net", "almoghani.net")).toBe("https://almoghani.net/bth");
     expect(getBthShareUrl("http://localhost:8080/", "localhost")).toBe("http://localhost:8080/bth");
     expect(getBthShareUrl()).toBe("https://almoghani.net/bth");
+  });
+
+  it("builds canonical embed URLs and safe iframe embed code", () => {
+    expect(getBthEmbedUrl("https://www.almoghani.net", "www.almoghani.net")).toBe("https://almoghani.net/bth-embed");
+    expect(getBthEmbedUrl("https://almoghani.net", "almoghani.net")).toBe("https://almoghani.net/bth-embed");
+    expect(getBthEmbedUrl("http://localhost:8080/", "localhost")).toBe("http://localhost:8080/bth-embed");
+    expect(getBthEmbedUrl()).toBe("https://almoghani.net/bth-embed");
+
+    const code = getBthEmbedCode("https://almoghani.net/bth-embed");
+    expect(code).toContain('<iframe src="https://almoghani.net/bth-embed"');
+    expect(code).toContain('allow="autoplay; fullscreen; picture-in-picture; encrypted-media"');
+    expect(code).toContain("allowfullscreen");
+
+    const fallback = getBthEmbedCode("javascript:alert(1)");
+    expect(fallback).toContain('src="https://almoghani.net/bth-embed"');
   });
 
   it("counts only connected viewers from realtime presence and formats Arabic labels", () => {

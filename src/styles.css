@@ -4091,3 +4091,33 @@ body:has(.voice-studio-page) { overflow: hidden; }
     padding-inline: 16px;
   }
 }
+
+.bth-embed-shell {
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bth-graphite-0, #050507);
+  color: var(--bth-silver, #f3f1eb);
+}
+
+.bth-player-card[data-embed="true"] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.bth-player-card[data-embed="true"] .bth-stage {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.bth-embed-panel a.bth-share-btn {
+  text-decoration: none;
+}

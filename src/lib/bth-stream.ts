@@ -231,6 +231,24 @@ export function getBthShareUrl(origin?: string, hostname?: string): string {
   return "https://almoghani.net/bth";
 }
 
+export function getBthEmbedUrl(origin?: string, hostname?: string): string {
+  return getBthShareUrl(origin, hostname).replace(/\/bth$/, "/bth-embed");
+}
+
+export function getBthEmbedCode(embedUrl: string): string {
+  let safeUrl = "https://almoghani.net/bth-embed";
+  try {
+    const parsed = new URL(embedUrl.trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      safeUrl = parsed.href;
+    }
+  } catch {
+    /* fall back to canonical embed URL */
+  }
+  const escaped = safeUrl.replace(/["<>]/g, "");
+  return `<iframe src="${escaped}" title="بث المغني المباشر" width="100%" height="500" style="border:0;border-radius:12px;overflow:hidden;background:#000" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>`;
+}
+
 export type BthPresenceRole = "host" | "viewer" | "idle";
 
 export function countBthPresenceViewers(state: Record<string, unknown>): number {

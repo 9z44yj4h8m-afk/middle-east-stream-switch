@@ -34,6 +34,7 @@ type Props = {
   onStateChange: (state: BthPlaybackState) => void;
   stageStyle?: CSSProperties | undefined;
   showFrame?: boolean | undefined;
+  embedMode?: boolean;
 };
 
 export function BthPlayer({
@@ -55,6 +56,7 @@ export function BthPlayer({
   onStateChange,
   stageStyle,
   showFrame = true,
+  embedMode = false,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -357,7 +359,9 @@ export function BthPlayer({
 
   const mergedStageStyle: CSSProperties | undefined = minimized
     ? undefined
-    : stageStyle || stageAspect
+    : embedMode
+      ? undefined
+      : stageStyle || stageAspect
       ? {
           ...(stageStyle ?? {}),
           ...(stageAspect && !stageStyle?.aspectRatio ? { aspectRatio: String(stageAspect) } : {}),
@@ -368,6 +372,7 @@ export function BthPlayer({
     <section
       className="bth-player-card"
       data-minimized={minimized ? "true" : "false"}
+      data-embed={embedMode ? "true" : "false"}
       style={showFrame ? undefined : { border: 0, boxShadow: "none", padding: 0, background: "transparent" }}
       aria-label="مشغل البث المباشر"
     >
@@ -389,7 +394,9 @@ export function BthPlayer({
               <Radio className="h-7 w-7" />
             </div>
             <p className="bth-idle-title">لا يوجد بث نشط حالياً</p>
-            <p className="bth-idle-sub">اضغط «بداية البث» لمعاينة الشاشة أو الكاميرا الخلفية، أو الصق رابط بثك بالأسفل</p>
+            <p className="bth-idle-sub">
+              {embedMode ? "سيبدأ البث تلقائياً فور تشغيله من المذيع" : "اضغط «بداية البث» لمعاينة الشاشة أو الكاميرا الخلفية، أو الصق رابط بثك بالأسفل"}
+            </p>
           </div>
         )}
 
@@ -482,15 +489,27 @@ export function BthPlayer({
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
-          <button
-            type="button"
-            className="bth-tool-btn"
-            onClick={handlePiP}
-            aria-label={minimized ? "تكبير الشاشة" : "تصغير الشاشة"}
-            title={minimized ? "تكبير الشاشة" : "تصغير الشاشة"}
-          >
-            {minimized ? <Maximize2 className="h-4 w-4" /> : pipReady ? <PictureInPicture2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
-          </button>
+          {embedMode ? (
+            <button
+              type="button"
+              className="bth-tool-btn"
+              onClick={onRefresh}
+              aria-label="تحديث البث"
+              title="تحديث البث"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="bth-tool-btn"
+              onClick={handlePiP}
+              aria-label={minimized ? "تكبير الشاشة" : "تصغير الشاشة"}
+              title={minimized ? "تكبير الشاشة" : "تصغير الشاشة"}
+            >
+              {minimized ? <Maximize2 className="h-4 w-4" /> : pipReady ? <PictureInPicture2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+            </button>
+          )}
           <button
             type="button"
             className="bth-tool-btn"
