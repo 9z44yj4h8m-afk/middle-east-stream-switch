@@ -47,6 +47,26 @@
   border-bottom: 1px solid var(--royal-border);
   background: var(--royal-bg);
 }
+.royal-header-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.royal-header-transparent {
+  background: color-mix(in srgb, var(--royal-bg) 72%, transparent);
+  backdrop-filter: blur(12px);
+}
+.royal-banner-copy {
+  padding: 14px;
+}
+.royal-banner-copy h2 {
+  padding: 0;
+}
+.royal-banner-copy p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--royal-muted);
+}
 .royal-header nav {
   display: flex;
   gap: 28px;

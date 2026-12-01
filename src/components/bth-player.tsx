@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { AlertTriangle, Eye, Maximize, Maximize2, Minimize2, PictureInPicture2, Radio, RefreshCw, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +32,8 @@ type Props = {
   onMutedChange?: (muted: boolean) => void;
   onRefresh: () => void;
   onStateChange: (state: BthPlaybackState) => void;
+  stageStyle?: CSSProperties | undefined;
+  showFrame?: boolean | undefined;
 };
 
 export function BthPlayer({
@@ -51,6 +53,8 @@ export function BthPlayer({
   onMutedChange,
   onRefresh,
   onStateChange,
+  stageStyle,
+  showFrame = true,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -351,14 +355,28 @@ export function BthPlayer({
             ? "انقطاع الإشارة"
             : "بانتظار الإشارة";
 
+  const mergedStageStyle: CSSProperties | undefined = minimized
+    ? undefined
+    : stageStyle || stageAspect
+      ? {
+          ...(stageStyle ?? {}),
+          ...(stageAspect && !stageStyle?.aspectRatio ? { aspectRatio: String(stageAspect) } : {}),
+        }
+      : undefined;
+
   return (
-    <section className="bth-player-card" data-minimized={minimized ? "true" : "false"} aria-label="مشغل البث المباشر">
+    <section
+      className="bth-player-card"
+      data-minimized={minimized ? "true" : "false"}
+      style={showFrame ? undefined : { border: 0, boxShadow: "none", padding: 0, background: "transparent" }}
+      aria-label="مشغل البث المباشر"
+    >
       <div
         ref={containerRef}
         className="bth-stage"
         data-screen-sharing={screenSharing ? "true" : "false"}
         data-has-video={mediaStream || stream?.kind === "video" ? "true" : "false"}
-        style={stageAspect && !minimized ? { aspectRatio: String(stageAspect) } : undefined}
+        style={mergedStageStyle}
       >
         {!hasActiveMedia && (
           <div className="bth-idle-stage">

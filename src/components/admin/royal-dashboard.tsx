@@ -219,6 +219,9 @@ export function RoyalDashboardEditor({ initialTemplate, embedded = false }: { in
                     href: "/ai",
                     image: "",
                     enabled: true,
+                    icon: "crown",
+                    accentColor: "",
+                    placement: "below-hero",
                   },
                 ],
               })

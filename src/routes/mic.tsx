@@ -3,6 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { VoicePinGate } from "@/components/admin/voice-pin-gate";
 import { MicVoiceChanger } from "@/components/admin/mic-voice-changer";
 import { royalThemeStyle } from "@/components/royal-home";
+import { SiteLiveTicker } from "@/components/site-live-chrome";
+import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/mic")({
@@ -22,18 +24,27 @@ export const Route = createFileRoute("/mic")({
 
 function MicRoute() {
   const { data: platform } = useSuspenseQuery(royalConfigQuery);
+  const micLogo = resolveRouteBrand(platform, "/mic").headerLogo;
   return (
-    <div className="royal-surface min-h-screen" style={royalThemeStyle(platform)} dir="rtl">
+    <div className="royal-app royal-surface min-h-screen" style={royalThemeStyle(platform)} dir="rtl">
+      <SiteLiveTicker config={platform} position="above-header" />
+      <SiteLiveTicker config={platform} position="below-header" />
       <VoicePinGate>
-        <MicPage />
+        <MicPage logo={micLogo} logoShape={platform.logoShape} />
       </VoicePinGate>
     </div>
   );
 }
 
-function MicPage() {
+function MicPage({ logo, logoShape }: { logo: string; logoShape: "circle" | "rounded" | "free" }) {
   return <div dir="rtl" className="min-h-screen overflow-y-auto bg-background p-4">
-    <Link to="/22" className="inline-block mb-3 text-sm text-primary">→ رجوع للوحة الأصوات</Link>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        {logo && <img src={logo} alt="" className="h-8 w-8 object-cover" style={{ borderRadius: royalLogoShapeRadius(logoShape) }} />}
+        <Link to="/22" className="text-sm font-bold text-primary">→ رجوع للوحة الأصوات</Link>
+      </div>
+      <Link to="/admin" className="text-xs font-semibold text-muted-foreground hover:text-primary">لوحة التحكم الشاملة</Link>
+    </div>
     <MicVoiceChanger />
   </div>;
 }

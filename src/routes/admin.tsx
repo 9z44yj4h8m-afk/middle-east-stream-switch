@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Eye, LogOut, Radio, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, LogOut, Mic, Radio, Save, Sparkles, Volume2 } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/components/member-provider";
 import { Button } from "@/components/ui/button";
@@ -10,14 +11,27 @@ import { ScheduleManager } from "@/components/admin/schedule-manager";
 import { ContentManager } from "@/components/admin/content-manager";
 import { SectionEditor } from "@/components/admin/section-editor";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
-import { RoyalDashboardEditor } from "@/components/admin/royal-dashboard";
 import { EasyChannelPanel } from "@/components/admin/easy-channel-panel";
 import { MovieManager } from "@/components/admin/movie-manager";
+import { MicVoiceChanger } from "@/components/admin/mic-voice-changer";
+import { VoicePanelEditor } from "@/components/admin/voice-panel-editor";
+import { CoreLinksHub, StudioBrandingAndThemePanel } from "@/components/admin/studio-theme-panel";
+import { StudioBroadcastAndTickerPanel } from "@/components/admin/studio-broadcast-panel";
+import { StudioLayoutBuilderPanel } from "@/components/admin/studio-layout-panel";
+import { StudioSecurityAndBackupPanel } from "@/components/admin/studio-security-backup";
 import { CHAT_ADMIN_SECTIONS } from "@/components/admin/chat-tab";
 import { refreshSiteContent } from "@/lib/content-updates";
 import { royalThemeStyle } from "@/components/royal-home";
-import { resolveRouteBrand } from "@/lib/royal-config";
-import { royalConfigQuery } from "@/lib/royal-config-query";
+import {
+  defaultRoyalConfig,
+  resolveRouteBrand,
+  RoyalConfigSchema,
+  royalLogoShapeRadius,
+  writeRoyalLocalCache,
+  type RoyalConfig,
+} from "@/lib/royal-config";
+import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
+import { saveRoyalConfig } from "@/lib/royal-config.functions";
 
 import { movies as baseMovies } from "@/lib/movies";
 import { listMembers, listRoles, setMemberRole, findMemberByEmail, createMember, setMemberPassword } from "@/lib/admin.functions";
@@ -28,20 +42,26 @@ import {
 } from "@/lib/site-config";
 
 const ADMIN_SECTIONS = [
-  { id: "branding", label: "الرئيسية والهوية والتطبيق", content: RoyalDashboardEditor },
-  { id: "sections", label: "الصور وترتيب الأقسام", content: SectionEditor },
-  { id: "channels", label: "القنوات", content: AdminChannels },
-  { id: "movies", label: "الأفلام", content: MovieManager },
-  { id: "content", label: "الإضافة الجماعية", content: ContentManager },
-  { id: "schedule", label: "مواعيد البث", content: ScheduleManager },
-  { id: "members", label: "الأعضاء والصلاحيات", content: MembersTab },
-  { id: "settings", label: "إعدادات الموقع", content: SiteSettingsTab },
-  { id: "texts", label: "النصوص والتواصل", content: TextsTab },
-  { id: "design", label: "التصميم", content: DesignTab },
-  { id: "ads", label: "الإعلان والشريط", content: AdsTab },
-  { id: "overview", label: "الإحصاءات", content: OverviewTab },
-  ...CHAT_ADMIN_SECTIONS.map((section) => ({ ...section, id: `chat-${section.id}` })),
-  { id: "tools", label: "البث والذكاء والمايك", content: ConnectedTools },
+  { id: "links", label: "الروابط الخمسة الأساسية", kind: "studio" as const },
+  { id: "branding", label: "الهوية والشعارات والألوان والخطوط", kind: "studio" as const },
+  { id: "broadcast", label: "شاشة البث والشريط المتحرك", kind: "studio" as const },
+  { id: "layout", label: "الهيدر والهيرو والبنرات والأقسام", kind: "studio" as const },
+  { id: "security", label: "رمز الدخول والنسخ الاحتياطي", kind: "studio" as const },
+  { id: "voice-100", label: "إعدادات الأصوات (/100)", kind: "component" as const, content: EmbeddedVoice100 },
+  { id: "mic-studio", label: "المايك وتحويل الصوت (/mic)", kind: "component" as const, content: EmbeddedMicStudio },
+  { id: "sections", label: "الصور وترتيب الأقسام", kind: "component" as const, content: SectionEditor },
+  { id: "channels", label: "القنوات (/live)", kind: "component" as const, content: AdminChannels },
+  { id: "movies", label: "الأفلام", kind: "component" as const, content: MovieManager },
+  { id: "content", label: "الإضافة الجماعية", kind: "component" as const, content: ContentManager },
+  { id: "schedule", label: "مواعيد البث", kind: "component" as const, content: ScheduleManager },
+  { id: "members", label: "الأعضاء والصلاحيات", kind: "component" as const, content: MembersTab },
+  { id: "settings", label: "إعدادات الموقع", kind: "component" as const, content: SiteSettingsTab },
+  { id: "texts", label: "النصوص والتواصل", kind: "component" as const, content: TextsTab },
+  { id: "design", label: "تصميم الصفحات الإضافية", kind: "component" as const, content: DesignTab },
+  { id: "ads", label: "الإعلان والشريط الإضافي", kind: "component" as const, content: AdsTab },
+  { id: "overview", label: "الإحصاءات", kind: "component" as const, content: OverviewTab },
+  ...CHAT_ADMIN_SECTIONS.map((section) => ({ ...section, id: `chat-${section.id}`, kind: "component" as const })),
+  { id: "tools", label: "أدوات البث والذكاء", kind: "component" as const, content: ConnectedTools },
 ];
 
 export const Route = createFileRoute("/admin")({
@@ -66,7 +86,22 @@ function AdminPage() {
   const { user, ready } = useMember();
   const { tab } = Route.useSearch();
   const { data: platform } = useQuery(royalConfigQuery);
+  const queryClient = useQueryClient();
+  const savePlatform = useServerFn(saveRoyalConfig);
   const [admin, setAdmin] = useState<boolean | null>(null);
+  const [draft, setDraft] = useState<RoyalConfig>(() => structuredClone(platform ?? defaultRoyalConfig));
+  const [saved, setSaved] = useState<RoyalConfig>(() => structuredClone(platform ?? defaultRoyalConfig));
+  const [localImages, setLocalImages] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (!platform) return;
+    setSaved(structuredClone(platform));
+    setDraft((prev) => (JSON.stringify(prev) === JSON.stringify(saved) ? structuredClone(platform) : prev));
+  }, [platform]);
+
   useEffect(() => { setAdmin(null); if (user) void supabase.rpc("claim_owner_admin").then(({ data }) => setAdmin(!!data)); }, [user]);
   useEffect(() => {
     if (admin && tab) document.getElementById(`admin-${tab}`)?.scrollIntoView({ block: "start" });
@@ -76,23 +111,125 @@ function AdminPage() {
   if (!user) return <AdminPasswordLogin />;
   if (admin === null) return <Center>جارٍ التحقق…</Center>;
   if (!admin) return <AdminPasswordLogin />;
-  const adminLogo = platform ? resolveRouteBrand(platform, "/admin").headerLogo : "";
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const adminLogo = localImages[draft.logo] || resolveRouteBrand(draft, "/admin").headerLogo;
+
+  async function handleSaveAll() {
+    const parsed = RoyalConfigSchema.safeParse(draft);
+    if (!parsed.success) {
+      const err = `راجع الإعدادات: ${parsed.error.issues[0]?.message ?? "قيمة غير صالحة"}`;
+      setNotice(err);
+      toast.error(err);
+      return;
+    }
+    setSaving(true);
+    setNotice("");
+    try {
+      await savePlatform({ data: parsed.data });
+      setSaved(parsed.data);
+      queryClient.setQueryData(royalConfigQuery.queryKey, parsed.data);
+      queryClient.setQueryData(siteShellModeQuery.queryKey, (prev) =>
+        prev ? { ...prev, platform: parsed.data } : prev,
+      );
+      writeRoyalLocalCache(parsed.data);
+      await refreshSiteContent(queryClient);
+      setNotice("تم حفظ وتطبيق جميع التعديلات فوريًا على الروابط الخمسة ✓");
+      toast.success("تم حفظ وتطبيق الكل فوريًا ✓");
+    } catch (e) {
+      const err = e instanceof Error ? e.message : "تعذّر حفظ الإعدادات.";
+      setNotice(err);
+      toast.error(err);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
-    <div dir="rtl" className="royal-app min-h-screen bg-background text-foreground" style={platform ? royalThemeStyle(platform) : undefined}>
-      <header className="border-b border-border px-4 py-4 sm:px-6"><Link to="/" className="flex items-center gap-2 font-bold"><ArrowRight className="h-5 w-5" />{adminLogo && <img src={adminLogo} alt="" className="h-7 w-7 rounded object-contain" />}ALMOGHANI LIVE</Link></header>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="font-display text-3xl font-black text-primary">لوحة التحكم الشاملة</h1><div className="flex gap-2"><Button asChild variant="outline"><Link to="/" target="_blank"><Eye />فتح الموقع</Link></Button><Button variant="outline" onClick={() => void supabase.auth.signOut()}><LogOut />خروج</Button></div></div>
+    <div dir="rtl" className="royal-app min-h-screen bg-background text-foreground pb-24" style={royalThemeStyle(draft)}>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+          <Link to="/" className="flex items-center gap-2 font-bold">
+            <ArrowRight className="h-5 w-5" />
+            {adminLogo && (
+              <img
+                src={adminLogo}
+                alt=""
+                style={{
+                  width: `${Math.min(40, draft.logoSize)}px`,
+                  height: `${Math.min(40, draft.logoSize)}px`,
+                  borderRadius: royalLogoShapeRadius(draft.logoShape),
+                  objectFit: draft.logoShape === "free" ? "contain" : "cover",
+                }}
+              />
+            )}
+            <span>{draft.header.text || "ALMOGHANI LIVE"}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" disabled={saving || uploading} onClick={() => void handleSaveAll()}>
+              <Save className="h-4 w-4" />
+              {saving ? "جارٍ الحفظ…" : dirty ? "حفظ وتطبيق الكل *" : "حفظ وتطبيق الكل"}
+            </Button>
+            <Button asChild size="sm" variant="outline"><Link to="/" target="_blank"><Eye className="h-4 w-4" />فتح الموقع</Link></Button>
+            <Button size="sm" variant="outline" onClick={() => void supabase.auth.signOut()}><LogOut className="h-4 w-4" />خروج</Button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="space-y-1">
+          <h1 className="font-display text-3xl font-black text-primary">لوحة التحكم الشاملة الموحدة</h1>
+          <p className="text-sm text-muted-foreground">تحكّم كامل وفوري بـ almoghani.net و/bth و/live و/100 و/mic من مكان واحد.</p>
+        </div>
+        {notice && <p role="status" className="mt-4 rounded-xl border border-primary/40 bg-card/80 px-4 py-2.5 text-sm font-bold text-primary">{notice}</p>}
         <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/platform-admin">لوحة الهوية والموقعين</Link></Button>
         <Button asChild variant="outline" className="mt-4 ms-2"><Link to="/control">لوحة القنوات السهلة</Link></Button>
         <Button asChild className="mt-4"><Link to="/admin-chat">لوحة الشات (المستخدمين والأصوات)</Link></Button>
         <nav aria-label="أقسام لوحة التحكم" className="my-6 flex flex-wrap gap-2">
           {ADMIN_SECTIONS.map(({ id, label }) => <Button key={id} asChild size="sm" variant="outline"><a href={`#admin-${id}`}>{label}</a></Button>)}
         </nav>
-        {ADMIN_SECTIONS.map(({ id, label, content: Content }) => <section key={id} id={`admin-${id}`} aria-label={label} className="scroll-mt-24 space-y-6 border-t border-border py-8">
-          <h2 className="font-display text-2xl font-black">{label}</h2>
-          {id === "branding" ? <RoyalDashboardEditor embedded /> : <Content />}
-        </section>)}
+        {ADMIN_SECTIONS.map((section) => (
+          <section key={section.id} id={`admin-${section.id}`} aria-label={section.label} className="scroll-mt-24 space-y-6 border-t border-border py-8">
+            <h2 className="font-display text-2xl font-black">{section.label}</h2>
+            {section.id === "links" ? (
+              <CoreLinksHub draft={draft} />
+            ) : section.id === "branding" ? (
+              <StudioBrandingAndThemePanel
+                draft={draft}
+                setDraft={setDraft}
+                localImages={localImages}
+                setLocalImages={setLocalImages}
+                uploading={uploading}
+                setUploading={setUploading}
+                onNotice={setNotice}
+              />
+            ) : section.id === "broadcast" ? (
+              <StudioBroadcastAndTickerPanel draft={draft} setDraft={setDraft} onNotice={setNotice} />
+            ) : section.id === "layout" ? (
+              <StudioLayoutBuilderPanel
+                draft={draft}
+                setDraft={setDraft}
+                localImages={localImages}
+                setLocalImages={setLocalImages}
+                uploading={uploading}
+                setUploading={setUploading}
+                onNotice={setNotice}
+              />
+            ) : section.id === "security" ? (
+              <StudioSecurityAndBackupPanel
+                draft={draft}
+                dirty={dirty}
+                busy={saving}
+                uploading={uploading}
+                onSaveAll={handleSaveAll}
+                onImport={(next) => setDraft(next)}
+                onResetDefault={() => setNotice("تمت استعادة الإعدادات الافتراضية — اضغط «حفظ وتطبيق الكل» لتطبيقها.")}
+                onLockNow={() => void supabase.auth.signOut()}
+                onNotice={setNotice}
+              />
+            ) : section.kind === "component" ? (
+              <section.content />
+            ) : null}
+          </section>
+        ))}
       </main>
     </div>
   );
@@ -103,10 +240,34 @@ function useRefresh() {
   return () => refreshSiteContent(qc);
 }
 function AdminChannels() { return <EasyChannelPanel embedded />; }
+function EmbeddedVoice100() {
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">إدارة الأصوات وإخفائها وإضافة أصوات جديدة مباشرة داخل اللوحة، مطابقة لصفحة /100.</p>
+        <Button asChild size="sm" variant="outline"><Link to="/100" target="_blank"><Volume2 className="h-4 w-4" />فتح صفحة /100</Link></Button>
+      </div>
+      <VoicePanelEditor embedded />
+    </div>
+  );
+}
+function EmbeddedMicStudio() {
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">أداة المايك وتحويل الصوت وتسجيله مطابقة لصفحة /mic.</p>
+        <Button asChild size="sm" variant="outline"><Link to="/mic" target="_blank"><Mic className="h-4 w-4" />فتح صفحة /mic</Link></Button>
+      </div>
+      <MicVoiceChanger />
+    </div>
+  );
+}
 function ConnectedTools() {
   return <div className="flex flex-wrap gap-3">
     <Button asChild variant="outline"><Link to="/bth-dashboard"><Radio />إدارة البث الشخصي</Link></Button>
     <Button asChild variant="outline"><Link to="/admin_ai"><Sparkles />إدارة الذكاء الاصطناعي</Link></Button>
+    <Button asChild variant="outline"><Link to="/100"><Volume2 />صفحة الأصوات (/100)</Link></Button>
+    <Button asChild variant="outline"><Link to="/mic"><Mic />صفحة المايك (/mic)</Link></Button>
     <Button asChild variant="outline"><Link to="/22">إدارة المايك والأصوات</Link></Button>
   </div>;
 }

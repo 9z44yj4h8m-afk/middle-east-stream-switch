@@ -4,10 +4,11 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Crown, Film, Heart, Home, LayoutGrid, Menu, Newspaper, Search, Settings, Tv } from "lucide-react";
 import { useCatalog } from "@/lib/site-config";
 import { LivePlayer } from "@/components/live-player";
+import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { royalConfigQuery } from "@/lib/royal-config-query";
-import { resolveRouteBrand } from "@/lib/royal-config";
+import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
 
 const categories = [
   { label: "الكل", value: "all", icon: Tv },
@@ -35,6 +36,9 @@ export function LiveConsole({ themeStyle }: { themeStyle?: CSSProperties }) {
   const path = useRouterState({ select: s => s.location.pathname });
   const { data: platform } = useQuery(royalConfigQuery);
   const headerLogo = platform ? resolveRouteBrand(platform, path).headerLogo : "";
+  const logoRadius = platform ? royalLogoShapeRadius(platform.logoShape) : "8px";
+  const logoPx = platform ? Math.min(48, Math.max(24, platform.logoSize)) : 28;
+  const liveStageStyle = platform ? royalBroadcastStageStyle(platform.broadcastScreen) : undefined;
   const list = useMemo(() => catalog.filter(c => c.streamUrl || c.youtubeId || c.youtubeChannelId), [catalog]);
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -56,21 +60,38 @@ export function LiveConsole({ themeStyle }: { themeStyle?: CSSProperties }) {
   const paletteClass = themeStyle ? " live-reference-royal" : "";
   if (!current) return <div className={`live-reference${paletteClass}`} style={themeStyle}>لا توجد قنوات متاحة حاليًا</div>;
   return <div className={`live-reference${paletteClass}`} style={themeStyle} dir="rtl">
+    <SiteLiveTicker config={platform} position="above-header" />
+    <SitePromoBanners config={platform} placement="top" />
     <div className="live-reference-wrap">
-      <header className="live-reference-header" dir="ltr">
+      <header
+        className={`live-reference-header ${platform?.header.sticky ? "sticky top-0 z-30" : ""}`}
+        style={platform?.header.transparent ? { background: "color-mix(in srgb, var(--royal-bg, #090307) 72%, transparent)", backdropFilter: "blur(12px)" } : undefined}
+        dir="ltr"
+      >
         <Button variant="ghost" size="icon" title="القائمة" aria-label="القائمة" onClick={() => setMenuOpen(true)}><Menu /></Button>
-        <Link to="/" className="live-reference-brand">{headerLogo ? <img src={headerLogo} alt="" className="h-7 w-7 rounded object-contain" /> : <Crown aria-hidden="true" />}<h1>ALMOGHANI LIVE</h1></Link>
+        <Link to="/" className="live-reference-brand">
+          {headerLogo ? (
+            <img src={headerLogo} alt="" style={{ width: `${logoPx}px`, height: `${logoPx}px`, borderRadius: logoRadius, objectFit: platform?.logoShape === "free" ? "contain" : "cover" }} />
+          ) : (
+            <Crown aria-hidden="true" />
+          )}
+          <h1>{platform?.header.text || "ALMOGHANI LIVE"}</h1>
+        </Link>
         <Button variant="ghost" size="icon" title="إعدادات المشغل" aria-label="إعدادات المشغل" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v => !v)}><Settings /></Button>
       </header>
+      <SiteLiveTicker config={platform} position="below-header" />
       <label className="live-reference-search"><input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="البحث عن قناة أو محتوى…" aria-label="البحث عن قناة أو محتوى" /><Search aria-hidden="true" /></label>
       <div className="live-reference-layout">
         <section ref={playerRef} className="live-reference-player" aria-label="مشغل البث">
-          <LivePlayer key={current.id} channel={current} compact settingsOpen={settingsOpen} />
+          <div style={liveStageStyle} className="overflow-hidden">
+            <LivePlayer key={current.id} channel={current} compact settingsOpen={settingsOpen} />
+          </div>
           <div className="live-reference-now"><span><strong>{current.name}</strong><small>{current.category}</small></span><div>
             <Button variant="ghost" size="icon" title="القناة السابقة" aria-label="القناة السابقة" onClick={() => go(-1)}><ChevronRight /></Button>
             <Button variant="ghost" size="icon" title={favorites.includes(current.id) ? "إزالة من المفضلة" : "إضافة إلى المفضلة"} aria-label={favorites.includes(current.id) ? "إزالة من المفضلة" : "إضافة إلى المفضلة"} aria-pressed={favorites.includes(current.id)} onClick={() => toggleFavorite(current.id)}><Heart className={favorites.includes(current.id) ? "fill-current" : ""} /></Button>
             <Button variant="ghost" size="icon" title="القناة التالية" aria-label="القناة التالية" onClick={() => go(1)}><ChevronLeft /></Button>
           </div></div>
+          <SitePromoBanners config={platform} placement="below-player" />
         </section>
         <section className="live-reference-catalog" aria-label={view === "favorites" ? "القنوات المفضلة" : "دليل القنوات"}>
           <div className="live-reference-categories" dir="ltr">{categories.map(({ label, value, icon: Icon }) => <Button key={value} variant="outline" className={category === value ? "live-category active" : "live-category"} onClick={() => setCategory(value)} aria-pressed={category === value}><Icon />{label}</Button>)}</div>

@@ -3,15 +3,27 @@ import { homeCategoryCards } from "./section-content";
 import { SITE_TEMPLATE_IDS } from "./site-templates";
 
 export const ROYAL_SETTING_KEY = "almoghani_platform";
+export const ROYAL_LOCAL_CACHE_KEY = "almoghani_platform_live_v1";
+export const ROYAL_LIVE_EVENT = "almoghani:platform-updated";
+
+export const CORE_SITE_LINKS = [
+  { path: "/", label: "الرئيسية", domainUrl: "https://almoghani.net", description: "واجهة الموقع والهيرو والأقسام والبنرات" },
+  { path: "/bth", label: "البث الشخصي", domainUrl: "https://almoghani.net/bth", description: "شاشة البث الشخصي ومشاركة الشاشة والكاميرا الخلفية" },
+  { path: "/live", label: "البث المباشر", domainUrl: "https://almoghani.net/live", description: "مشغّل القنوات المباشرة ودليل البث" },
+  { path: "/100", label: "إعدادات الأصوات", domainUrl: "https://almoghani.net/100", description: "إضافة وحذف وتخصيص لوحة الأصوات" },
+  { path: "/mic", label: "المايك وتحويل الصوت", domainUrl: "https://almoghani.net/mic", description: "تغيير الصوت المباشر من المايك وتسجيله" },
+] as const;
+
 export const SITE_BRAND_LINKS = [
   { path: "/", label: "الرئيسية" },
-  { path: "/live", label: "البث المباشر" },
   { path: "/bth", label: "البث الشخصي" },
+  { path: "/live", label: "البث المباشر" },
+  { path: "/100", label: "إعدادات الأصوات" },
+  { path: "/mic", label: "المايك وتحويل الصوت" },
   { path: "/bth-dashboard", label: "لوحة البث" },
   { path: "/iptv", label: "تطبيق IPTV" },
   { path: "/vip", label: "سمارتر والمكتبة الخاصة" },
   { path: "/ai", label: "الذكاء الاصطناعي" },
-  { path: "/mic", label: "المايك وتحويل الصوت" },
   { path: "/movies", label: "الأفلام" },
   { path: "/quran", label: "القرآن الكريم" },
   { path: "/chat", label: "الدردشة" },
@@ -26,7 +38,6 @@ export const SITE_BRAND_LINKS = [
   { path: "/admin-chat", label: "لوحة الشات" },
   { path: "/22", label: "لوحة الأصوات" },
   { path: "/control", label: "لوحة القنوات" },
-  { path: "/100", label: "إعدادات الصوت" },
   { path: "/manage-channels", label: "إدارة القنوات" },
 ] as const;
 export const royalDestinations = [
@@ -41,6 +52,8 @@ export const royalDestinations = [
   "/movies?lang=عالمي",
   "/quran",
   "/mic",
+  "/100",
+  "/22",
   "/auth",
   "/chat",
   "/voice-chat",
@@ -58,6 +71,7 @@ export const royalDestinations = [
   "/vip?kind=series",
 ] as const;
 const text = z.string().trim().min(1).max(100);
+const hexColor = z.string().regex(/^#[\da-fA-F]{6}$/);
 const media = z
   .string()
   .max(1000)
@@ -76,11 +90,44 @@ export const RoyalItemSchema = z.object({
   href: z.enum(royalDestinations),
   image: media,
   enabled: z.boolean(),
+  icon: z.enum(["crown", "sparkles", "radio", "play", "film", "book", "mic", "users", "message", "phone", "tv", "star"]).default("crown"),
+  accentColor: z.union([z.literal(""), hexColor]).default(""),
+  placement: z.enum(["top", "below-hero", "below-player"]).default("below-hero"),
 });
 export const RouteAppBrandSchema = z.object({
   logo: media.default(""),
   appName: z.string().trim().max(40).default(""),
   shortName: z.string().trim().max(12).default(""),
+});
+export const HeaderSettingsSchema = z.object({
+  text: z.string().trim().max(80).default("almoghani"),
+  showSocial: z.boolean().default(true),
+  showLogin: z.boolean().default(true),
+  sticky: z.boolean().default(true),
+  transparent: z.boolean().default(false),
+});
+export const HeroSettingsSchema = z.object({
+  enabled: z.boolean().default(true),
+  primaryButtonText: z.string().trim().max(60).default(""),
+  primaryButtonHref: z.enum(royalDestinations).default("/live"),
+});
+export const BroadcastScreenSettingsSchema = z.object({
+  aspectRatio: z.enum(["16/9", "9/16", "4/3", "full"]).default("16/9"),
+  playerHeight: z.number().min(220).max(760).default(440),
+  borderRadius: z.number().min(0).max(32).default(16),
+  showFrame: z.boolean().default(true),
+  sourceMode: z.enum(["screen", "hls", "mp4", "embed"]).default("screen"),
+  defaultMuted: z.boolean().default(false),
+  showVisitorControls: z.boolean().default(true),
+});
+export const LiveTickerSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  position: z.enum(["above-header", "below-header"]).default("below-header"),
+  text: z.string().max(600).default("أهلاً بكم في منصة المغني لايف | بث مباشر متواصل للقنوات والأفلام | تواصل معنا عبر واتساب 0557073007"),
+  speed: z.enum(["slow", "medium", "fast"]).default("medium"),
+  direction: z.enum(["rtl", "ltr"]).default("rtl"),
+  bgColor: hexColor.default("#170911"),
+  textColor: hexColor.default("#f5d76e"),
 });
 export const RoyalConfigSchema = z.object({
   brand: text,
@@ -88,20 +135,53 @@ export const RoyalConfigSchema = z.object({
   appName: z.string().trim().min(1).max(40),
   shortName: z.string().trim().min(1).max(12),
   logo: media,
+  logoSize: z.number().min(28).max(96).default(48),
+  logoShape: z.enum(["circle", "rounded", "free"]).default("rounded"),
   appIcon: media,
   heroImage: media,
   heading: text,
   description: z.string().max(500),
   theme: z.object({
-    background: z.string().regex(/^#[\da-fA-F]{6}$/),
-    panel: z.string().regex(/^#[\da-fA-F]{6}$/),
-    primary: z.string().regex(/^#[\da-fA-F]{6}$/),
-    secondary: z.string().regex(/^#[\da-fA-F]{6}$/),
-    text: z.string().regex(/^#[\da-fA-F]{6}$/),
-    muted: z.string().regex(/^#[\da-fA-F]{6}$/),
-    border: z.string().regex(/^#[\da-fA-F]{6}$/),
+    background: hexColor,
+    panel: hexColor,
+    primary: hexColor,
+    secondary: hexColor,
+    text: hexColor,
+    muted: hexColor,
+    border: hexColor,
     font: z.enum(["IBM Plex Sans Arabic", "Cairo", "Tajawal"]),
+    fontScale: z.enum(["sm", "md", "lg"]).default("md"),
     radius: z.number().min(0).max(24),
+  }),
+  header: HeaderSettingsSchema.default({
+    text: "almoghani",
+    showSocial: true,
+    showLogin: true,
+    sticky: true,
+    transparent: false,
+  }),
+  hero: HeroSettingsSchema.default({
+    enabled: true,
+    primaryButtonText: "",
+    primaryButtonHref: "/live",
+  }),
+  broadcastScreen: BroadcastScreenSettingsSchema.default({
+    aspectRatio: "16/9",
+    playerHeight: 440,
+    borderRadius: 16,
+    showFrame: true,
+    sourceMode: "screen",
+    defaultMuted: false,
+    showVisitorControls: true,
+  }),
+  ticker: LiveTickerSettingsSchema.default({
+    enabled: false,
+    position: "below-header",
+    text: "أهلاً بكم في منصة المغني لايف | بث مباشر متواصل للقنوات والأفلام | تواصل معنا عبر واتساب 0557073007",
+    speed: "medium",
+    direction: "rtl",
+    bgColor: "#170911",
+    textColor: "#f5d76e",
   }),
   buttons: z.array(RoyalItemSchema).max(20),
   sections: z.array(RoyalItemSchema).max(40),
@@ -114,19 +194,137 @@ export const RoyalConfigSchema = z.object({
 export type RoyalConfig = z.infer<typeof RoyalConfigSchema>;
 export type RoyalItem = z.infer<typeof RoyalItemSchema>;
 export type RouteAppBrand = z.infer<typeof RouteAppBrandSchema>;
+export type HeaderSettings = z.infer<typeof HeaderSettingsSchema>;
+export type HeroSettings = z.infer<typeof HeroSettingsSchema>;
+export type BroadcastScreenSettings = z.infer<typeof BroadcastScreenSettingsSchema>;
+export type LiveTickerSettings = z.infer<typeof LiveTickerSettingsSchema>;
+
+export const ROYAL_THEME_PRESETS = [
+  {
+    id: "royal-gold",
+    label: "الأسود الملكي والذهبي",
+    swatches: ["#09090b", "#161412", "#d4af37", "#f5d76e"],
+    theme: {
+      background: "#09090b",
+      panel: "#161412",
+      primary: "#d4af37",
+      secondary: "#f5d76e",
+      text: "#faf6eb",
+      muted: "#b5aa95",
+      border: "#5c4a1e",
+    },
+  },
+  {
+    id: "dark-crimson",
+    label: "الداكن والقرمزي",
+    swatches: ["#090307", "#170911", "#e51d4d", "#ff91a8"],
+    theme: {
+      background: "#090307",
+      panel: "#170911",
+      primary: "#e51d4d",
+      secondary: "#ff91a8",
+      text: "#f4edf0",
+      muted: "#b9aeb3",
+      border: "#713047",
+    },
+  },
+  {
+    id: "navy-emerald",
+    label: "الكحلي والزمردي",
+    swatches: ["#07111f", "#0e1e33", "#10b981", "#6ee7b7"],
+    theme: {
+      background: "#07111f",
+      panel: "#0e1e33",
+      primary: "#10b981",
+      secondary: "#6ee7b7",
+      text: "#eef6ff",
+      muted: "#9bb2cc",
+      border: "#1e4b52",
+    },
+  },
+  {
+    id: "modern-light",
+    label: "الفاتح العصري",
+    swatches: ["#f8fafc", "#ffffff", "#2563eb", "#0ea5e9"],
+    theme: {
+      background: "#f8fafc",
+      panel: "#ffffff",
+      primary: "#2563eb",
+      secondary: "#0ea5e9",
+      text: "#0f172a",
+      muted: "#475569",
+      border: "#cbd5e1",
+    },
+  },
+] as const;
+
+export function royalFontScalePercent(scale: RoyalConfig["theme"]["fontScale"]): number {
+  if (scale === "sm") return 90;
+  if (scale === "lg") return 112;
+  return 100;
+}
+
+export function royalLogoShapeRadius(shape: RoyalConfig["logoShape"]): string {
+  if (shape === "circle") return "9999px";
+  if (shape === "rounded") return "12px";
+  return "0px";
+}
+
+export function parseTickerItems(text: string): string[] {
+  return text
+    .split(/[|\n]+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+export function writeRoyalLocalCache(config: RoyalConfig) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(ROYAL_LOCAL_CACHE_KEY, JSON.stringify(config));
+    window.dispatchEvent(new CustomEvent(ROYAL_LIVE_EVENT, { detail: config }));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function readRoyalLocalCache(): RoyalConfig | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(ROYAL_LOCAL_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = RoyalConfigSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 const item = (
   id: string,
   title: string,
   href: RoyalItem["href"],
   description = "",
   image = "",
-): RoyalItem => ({ id, title, href, description, image, enabled: true });
+  icon: RoyalItem["icon"] = "crown",
+): RoyalItem => ({
+  id,
+  title,
+  href,
+  description,
+  image,
+  enabled: true,
+  icon,
+  accentColor: "",
+  placement: "below-hero",
+});
 export const defaultRoyalConfig: RoyalConfig = {
   brand: "almoghani",
   subtitle: "منصة الإبداع والتميز",
   appName: "almoghani",
   shortName: "almoghani",
   logo: "",
+  logoSize: 48,
+  logoShape: "rounded",
   appIcon: "",
   heroImage: "",
   heading: "عالم almoghani",
@@ -140,26 +338,57 @@ export const defaultRoyalConfig: RoyalConfig = {
     muted: "#b9aeb3",
     border: "#713047",
     font: "IBM Plex Sans Arabic",
+    fontScale: "md",
     radius: 8,
   },
+  header: {
+    text: "almoghani",
+    showSocial: true,
+    showLogin: true,
+    sticky: true,
+    transparent: false,
+  },
+  hero: {
+    enabled: true,
+    primaryButtonText: "",
+    primaryButtonHref: "/live",
+  },
+  broadcastScreen: {
+    aspectRatio: "16/9",
+    playerHeight: 440,
+    borderRadius: 16,
+    showFrame: true,
+    sourceMode: "screen",
+    defaultMuted: false,
+    showVisitorControls: true,
+  },
+  ticker: {
+    enabled: false,
+    position: "below-header",
+    text: "أهلاً بكم في منصة المغني لايف | بث مباشر متواصل للقنوات والأفلام | تواصل معنا عبر واتساب 0557073007",
+    speed: "medium",
+    direction: "rtl",
+    bgColor: "#170911",
+    textColor: "#f5d76e",
+  },
   buttons: [
-    item("ai", "الذكاء الاصطناعي", "/ai"),
-    item("screen", "البث الشخصي", "/bth"),
-    item("live", "القنوات المباشرة", "/live"),
-    item("members", "دخول الأعضاء", "/auth"),
+    item("ai", "الذكاء الاصطناعي", "/ai", "", "", "sparkles"),
+    item("screen", "البث الشخصي", "/bth", "", "", "radio"),
+    item("live", "القنوات المباشرة", "/live", "", "", "play"),
+    item("members", "دخول الأعضاء", "/auth", "", "", "users"),
   ],
   sections: [
-    item("ai", "الذكاء الاصطناعي", "/ai", "أفكار وتصميم وفيديو"),
-    item("screen", "البث الشخصي", "/bth", "شاهد البث وشارك الرابط"),
-    item("live", "البث المباشر", "/live", "قنواتك في مكان واحد"),
-    item("movies", "الأفلام", "/movies", "مشاهدة الأفلام"),
-    item("quran", "القرآن الكريم", "/quran", "تلاوات وتدبر"),
-    item("mic", "المايك وتحويل الصوت", "/mic", "مساحتك الصوتية"),
-    item("members", "دخول الأعضاء", "/auth", "حسابك ومكتبتك"),
-    item("chat", "الدردشة", "/chat", "تواصل مع الآخرين"),
-    item("bedouin", "البدوية دراما", "/bedouin-drama", "المسلسلات والحلقات"),
-    item("contact", "التواصل", "/contact", "تواصل مع الإدارة"),
-    ...homeCategoryCards.map((c) => item(c.id, c.title, c.link as RoyalItem["href"], "", c.image)),
+    item("ai", "الذكاء الاصطناعي", "/ai", "أفكار وتصميم وفيديو", "", "sparkles"),
+    item("screen", "البث الشخصي", "/bth", "شاهد البث وشارك الرابط", "", "radio"),
+    item("live", "البث المباشر", "/live", "قنواتك في مكان واحد", "", "play"),
+    item("movies", "الأفلام", "/movies", "مشاهدة الأفلام", "", "film"),
+    item("quran", "القرآن الكريم", "/quran", "تلاوات وتدبر", "", "book"),
+    item("mic", "المايك وتحويل الصوت", "/mic", "مساحتك الصوتية", "", "mic"),
+    item("members", "دخول الأعضاء", "/auth", "حسابك ومكتبتك", "", "users"),
+    item("chat", "الدردشة", "/chat", "تواصل مع الآخرين", "", "message"),
+    item("bedouin", "البدوية دراما", "/bedouin-drama", "المسلسلات والحلقات", "", "tv"),
+    item("contact", "التواصل", "/contact", "تواصل مع الإدارة", "", "phone"),
+    ...homeCategoryCards.map((c) => item(c.id, c.title, c.link as RoyalItem["href"], "", c.image, "tv")),
   ],
   banners: [],
   fallback: {

@@ -29,10 +29,11 @@ import {
   X,
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
+import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
 import { useMember } from "@/components/member-provider";
 import { royalThemeStyle } from "@/components/royal-home";
 import { Button } from "@/components/ui/button";
-import { resolveRouteBrand } from "@/lib/royal-config";
+import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
   BTH_PROVIDERS,
@@ -110,7 +111,7 @@ function BroadcastPage() {
   const [selectedProvider, setSelectedProvider] = useState<BthProviderChip["id"]>("youtube");
   const [remoteMedia, setRemoteMedia] = useState<MediaStream | null>(null);
   const [playbackState, setPlaybackState] = useState<BthPlaybackState>("idle");
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => platform.broadcastScreen.defaultMuted);
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState("");
   const [studioError, setStudioError] = useState("");
@@ -380,23 +381,39 @@ function BroadcastPage() {
             : "رابط نشط لهذه الجلسة فقط"
         : "ALMOGHANI LIVE";
   const bthLogo = resolveRouteBrand(platform, "/bth").headerLogo;
+  const bthLogoRadius = royalLogoShapeRadius(platform.logoShape);
+  const bthStageStyle = royalBroadcastStageStyle(platform.broadcastScreen, { minimized });
 
   return (
     <div className="bth-studio bth-studio-royal" style={royalThemeStyle(platform)} dir="rtl">
-      <header className="bth-topbar">
+      <SiteLiveTicker config={platform} position="above-header" />
+      <SitePromoBanners config={platform} placement="top" />
+      <header
+        className={`bth-topbar ${platform.header.sticky ? "sticky top-0 z-40" : ""}`}
+        style={platform.header.transparent ? { background: "color-mix(in srgb, var(--royal-bg) 72%, transparent)", backdropFilter: "blur(12px)" } : undefined}
+      >
         <div className="bth-topbar-inner">
           <div className="bth-brand">
             <div className="bth-brand-mark" aria-hidden="true">
               <span className="bth-brand-wave" />
               {bthLogo ? (
-                <img src={bthLogo} alt="" className="h-7 w-7 rounded object-contain" />
+                <img
+                  src={bthLogo}
+                  alt=""
+                  style={{
+                    width: `${Math.min(44, Math.max(24, platform.logoSize))}px`,
+                    height: `${Math.min(44, Math.max(24, platform.logoSize))}px`,
+                    borderRadius: bthLogoRadius,
+                    objectFit: platform.logoShape === "free" ? "contain" : "cover",
+                  }}
+                />
               ) : (
                 <Radio className="h-4 w-4" />
               )}
             </div>
             <div className="bth-brand-text">
               <div className="bth-wordmark" dir="ltr">
-                <span>ALMOGHANI</span>
+                <span>{platform.header.text || "ALMOGHANI"}</span>
                 <strong>LIVE</strong>
               </div>
               <span className="bth-brand-sub">البث الشخصي</span>
@@ -428,6 +445,7 @@ function BroadcastPage() {
           </nav>
         </div>
       </header>
+      <SiteLiveTicker config={platform} position="below-header" />
 
       <main className="bth-main">
         <BthPlayer
@@ -447,8 +465,13 @@ function BroadcastPage() {
           onMutedChange={handleMutedChange}
           onRefresh={handleRefresh}
           onStateChange={setPlaybackState}
+          stageStyle={bthStageStyle}
+          showFrame={platform.broadcastScreen.showFrame}
         />
 
+        <SitePromoBanners config={platform} placement="below-player" />
+
+        {platform.broadcastScreen.showVisitorControls && (
         <section className="bth-controls-panel" aria-label="أزرار التحكم بالبث">
           <div className="bth-action-grid">
             <Button type="button" className="bth-action-btn bth-action-silver" onClick={handleRefresh}>
@@ -504,6 +527,7 @@ function BroadcastPage() {
           )}
 
         </section>
+        )}
 
         <section className="bth-info-bar" aria-label="حالة البث الحالي">
           <div className="bth-info-copy">

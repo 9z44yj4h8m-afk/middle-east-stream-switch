@@ -14,9 +14,12 @@ import {
   Users,
   MessageCircle,
   Phone,
+  Tv,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LivePlayer } from "@/components/live-player";
+import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
 import { useCatalog, useSiteConfig } from "@/lib/site-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
@@ -24,6 +27,8 @@ import {
   defaultRoyalConfig,
   resolveRouteBrand,
   royalDestinations,
+  royalFontScalePercent,
+  royalLogoShapeRadius,
 } from "@/lib/royal-config";
 import { isShowcaseTemplateId } from "@/lib/site-templates";
 import { SiteTemplateRenderer } from "@/components/site-templates/studio-glass-app";
@@ -32,12 +37,19 @@ import "./royal.css";
 export function RoyalLogo({ config, large = false }: { config: RoyalConfig; large?: boolean }) {
   const id = useId();
   const logoSrc = resolveRouteBrand(config, "/").royalHomeLogo;
+  const logoRadius = royalLogoShapeRadius(config.logoShape);
+  const logoSize = large ? Math.max(96, config.logoSize * 2) : config.logoSize;
+  const brandText = large ? config.brand : (config.header.text || config.brand);
   return (
     <span className={`royal-logo ${large ? "royal-logo-large" : ""}`}>
       {logoSrc ? (
-        <img src={logoSrc} alt={config.brand} />
+        <img
+          src={logoSrc}
+          alt={config.brand}
+          style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: logoRadius, objectFit: config.logoShape === "free" ? "contain" : "cover" }}
+        />
       ) : (
-        <svg viewBox="0 0 100 100" aria-hidden="true">
+        <svg viewBox="0 0 100 100" aria-hidden="true" style={{ width: `${logoSize}px`, height: `${logoSize}px`, borderRadius: logoRadius }}>
           <defs>
             <linearGradient id={id}>
               <stop className="royal-silver-start" />
@@ -67,7 +79,7 @@ export function RoyalLogo({ config, large = false }: { config: RoyalConfig; larg
         </svg>
       )}
       <span>
-        <b dir="ltr">{config.brand}</b>
+        <b dir="ltr">{brandText}</b>
         {large && <small>{config.subtitle}</small>}
       </span>
     </span>
@@ -85,18 +97,32 @@ export function royalThemeStyle(config: RoyalConfig): CSSProperties {
     "--royal-border": t.border,
     "--royal-radius": `${t.radius}px`,
     "--royal-font": t.font,
+    "--royal-logo-size": `${config.logoSize}px`,
+    "--royal-logo-radius": royalLogoShapeRadius(config.logoShape),
+    fontSize: `${royalFontScalePercent(t.fontScale)}%`,
   } as CSSProperties;
 }
 const icons: Record<string, typeof Crown> = {
+  crown: Crown,
   ai: Sparkles,
+  sparkles: Sparkles,
   screen: Radio,
+  radio: Radio,
   live: Play,
+  play: Play,
   movies: Film,
+  film: Film,
   quran: BookOpen,
+  book: BookOpen,
   mic: Mic,
   members: Users,
+  users: Users,
   chat: MessageCircle,
+  message: MessageCircle,
   contact: Phone,
+  phone: Phone,
+  tv: Tv,
+  star: Star,
 };
 export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const { data } = useSuspenseQuery(royalConfigQuery);
@@ -108,31 +134,68 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   if (isShowcaseTemplateId(config.templateId)) {
     return <SiteTemplateRenderer templateId={config.templateId} config={config} catalog={catalog} />;
   }
+  const headerClass = [
+    "royal-header",
+    config.header.sticky ? "royal-header-sticky" : "",
+    config.header.transparent ? "royal-header-transparent" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const stageStyle = royalBroadcastStageStyle(config.broadcastScreen);
   return (
     <div className="royal-app" style={royalThemeStyle(config)} dir="rtl">
-      <header className="royal-header">
+      <SiteLiveTicker config={config} position="above-header" />
+      <SitePromoBanners config={config} placement="top" />
+      <header className={headerClass}>
         <Link to="/" aria-label="الرئيسية">
           <RoyalLogo config={config} />
         </Link>
         <nav aria-label="التنقل الرئيسي">
           <Link to="/">الرئيسية</Link>
           <Link to="/live">القنوات</Link>
+          <Link to="/bth">البث</Link>
           <Link to="/movies">الأفلام</Link>
           <Link to="/quran">القرآن</Link>
         </nav>
-        <Button asChild variant="ghost" size="icon" title="لوحة التحكم">
-          <Link to="/platform-admin" aria-label="لوحة التحكم">
-            <Settings />
-          </Link>
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {config.header.showSocial && (
+            <Button asChild variant="ghost" size="icon" title="التواصل">
+              <Link to="/contact" aria-label="التواصل">
+                <Phone className="h-4 w-4" />
+              </Link>
+            </Button>
+          )}
+          {config.header.showLogin && (
+            <Button asChild variant="ghost" size="icon" title="دخول الأعضاء">
+              <Link to="/auth" aria-label="دخول الأعضاء">
+                <Users className="h-4 w-4" />
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant="ghost" size="icon" title="لوحة التحكم">
+            <Link to="/admin" aria-label="لوحة التحكم">
+              <Settings />
+            </Link>
+          </Button>
+        </div>
       </header>
+      <SiteLiveTicker config={config} position="below-header" />
       <main>
+        {config.hero.enabled && (
         <section className="royal-hero">
           {config.heroImage && <img className="royal-hero-image" src={config.heroImage} alt="" />}
           <RoyalLogo config={config} large />
           <h1>{config.heading}</h1>
           <p>{config.description}</p>
           <div className="royal-hero-actions">
+            {config.hero.primaryButtonText && (
+              <Button asChild>
+                <a href={config.hero.primaryButtonHref}>
+                  {config.hero.primaryButtonText}
+                  <ArrowUpLeft />
+                </a>
+              </Button>
+            )}
             {config.buttons
               .filter((b) => b.enabled)
               .map((b) => (
@@ -145,7 +208,10 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
               ))}
           </div>
         </section>
+        )}
+        <SitePromoBanners config={config} placement="below-hero" />
         <section className="royal-viewing" aria-label="شاشة العرض">
+          <div style={stageStyle} className="overflow-hidden">
           {channel ? (
             <>
               {playing ? (
@@ -174,19 +240,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
               </Button>
             </div>
           )}
+          </div>
         </section>
-        {config.banners.some((b) => b.enabled) && (
-          <section className="royal-banners">
-            {config.banners
-              .filter((b) => b.enabled)
-              .map((b) => (
-                <a key={b.id} href={b.href}>
-                  {b.image && <img src={b.image} alt={b.title} />}
-                  <h2>{b.title}</h2>
-                </a>
-              ))}
-          </section>
-        )}
+        <SitePromoBanners config={config} placement="below-player" />
         <section className="royal-sections">
           <div className="royal-section-heading">
             <small dir="ltr">ALMOGHANI</small>
@@ -209,18 +265,19 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
                   royalDestinations.some((path) => path === previousLink)
                     ? previousLink
                     : s.href;
-                const Icon = icons[s.id] ?? Crown;
+                const Icon = icons[s.icon] ?? icons[s.id] ?? Crown;
                 return (
                   <a
                     className={`royal-section ${image ? "royal-section-photo" : ""}`}
                     key={s.id}
                     href={href}
+                    style={s.accentColor ? { borderColor: s.accentColor } : undefined}
                   >
                     {image ? (
                       <img src={image} alt={s.title} loading="lazy" />
                     ) : (
                       <>
-                        <div className="royal-section-top">
+                        <div className="royal-section-top" style={s.accentColor ? { color: s.accentColor } : undefined}>
                           <Icon />
                           <ArrowUpLeft />
                         </div>

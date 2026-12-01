@@ -109,3 +109,25 @@ export const setMemberPassword = createServerFn({ method: "POST" })
     if (error) throw new Error("تعذّر تغيير كلمة المرور.");
     return { ok: true as const };
   });
+
+/** Owner changes their own admin login passcode/PIN (supports 4-72 chars, matching loginOwner padding for short PINs). */
+export const changeOwnerPasscode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        passcode: z.string().trim().min(4, "الرمز يجب أن يكون 4 خانات على الأقل").max(72),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+    const owner = (users?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === OWNER_EMAIL);
+    if (!owner) throw new Error("تعذّر العثور على حساب المالك.");
+    const storedPassword = data.passcode.length < 8 ? `${data.passcode}#Almoghani-Owner` : data.passcode;
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(owner.id, { password: storedPassword });
+    if (error) throw new Error("تعذّر تحديث رمز الدخول.");
+    return { ok: true as const };
+  });
