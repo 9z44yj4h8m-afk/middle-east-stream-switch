@@ -24,6 +24,7 @@ export type Database = {
           name: string
           sender_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -47,21 +48,22 @@ export type Database = {
       ai_conversations: {
         Row: {
           id: string
-          messages: Json
+          messages: NonNullable<Json>
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           id?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           title?: string
           updated_at?: string
           user_id?: string
@@ -77,6 +79,7 @@ export type Database = {
           size: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -106,6 +109,7 @@ export type Database = {
           stream_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           channel_id: string
@@ -137,6 +141,7 @@ export type Database = {
           starts_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -163,6 +168,7 @@ export type Database = {
           reason: string
           until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind?: string
@@ -188,6 +194,7 @@ export type Database = {
           room_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -219,6 +226,7 @@ export type Database = {
           count: number
           emoji: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           emoji: string
@@ -235,6 +243,7 @@ export type Database = {
           name: string
           room_id: string | null
         }
+        ComputedFields: never
         Insert: {
           moved_at?: string
           name: string
@@ -262,6 +271,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -286,6 +296,7 @@ export type Database = {
           name: string
           stream_url: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -314,6 +325,7 @@ export type Database = {
           title: string
           youtube_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -335,6 +347,7 @@ export type Database = {
           created_at: string
           movie_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           movie_id: string
@@ -352,6 +365,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           failed_count?: number
           locked_until?: string | null
@@ -373,6 +387,7 @@ export type Database = {
           unlocked: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           entered_at?: string
           session_id: string
@@ -392,6 +407,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -411,6 +427,7 @@ export type Database = {
           suspended: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -429,11 +446,37 @@ export type Database = {
         }
         Relationships: []
       }
+      short_links: {
+        Row: {
+          clicks: number
+          code: string
+          created_at: string
+          id: string
+          target_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicks?: number
+          code: string
+          created_at?: string
+          id?: string
+          target_url: string
+        }
+        Update: {
+          clicks?: number
+          code?: string
+          created_at?: string
+          id?: string
+          target_url?: string
+        }
+        Relationships: []
+      }
       site_content_revision: {
         Row: {
           id: string
           revision: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           revision?: number
@@ -448,17 +491,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -474,6 +518,7 @@ export type Database = {
           receipt_name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           amount?: number | null
@@ -504,6 +549,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -531,8 +577,8 @@ export type Database = {
         Args: { p_suspended: boolean; p_user: string }
         Returns: boolean
       }
-      ai_member_active: { Args: never; Returns: boolean }
-      claim_owner_admin: { Args: never; Returns: boolean }
+      ai_member_active: { Args: Record<PropertyKey, never>; Returns: boolean }
+      claim_owner_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       create_chat_room: {
         Args: { p_name: string }
         Returns: {
@@ -548,7 +594,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      ensure_member_profile: { Args: never; Returns: undefined }
+      ensure_member_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_my_chat_ban: {
         Args: { p_name?: string }
         Returns: {
@@ -571,6 +620,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      resolve_short_link: { Args: { _code: string }; Returns: string }
       submit_ai_contact: {
         Args: {
           _email: string

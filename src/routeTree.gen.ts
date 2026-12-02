@@ -30,6 +30,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
 import { Route as DesignsRouteImport } from './routes/designs'
 import { Route as IptvRouteImport } from './routes/iptv'
+import { Route as LinksRouteImport } from './routes/links'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as LiveChatRouteImport } from './routes/live-chat'
 import { Route as ManageChannelsRouteImport } from './routes/manage-channels'
@@ -51,6 +52,7 @@ import { Route as YoutubeRouteImport } from './routes/youtube'
 import { Route as ChannelsSectionRouteImport } from './routes/channels.$section'
 import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
 import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
+import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
 import { Route as ApiPublicAiVideoRouteImport } from './routes/api/public/ai-video'
@@ -170,6 +172,11 @@ const IptvRoute = IptvRouteImport.update({
   path: '/iptv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LinksRoute = LinksRouteImport.update({
+  id: '/links',
+  path: '/links',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
@@ -275,6 +282,11 @@ const FeaturedChannelRoute = FeaturedChannelRouteImport.update({
   path: '/featured/$channel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SCodeRoute = SCodeRouteImport.update({
+  id: '/s/$code',
+  path: '/s/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAiChatRoute = ApiPublicAiChatRouteImport.update({
   id: '/api/public/ai-chat',
   path: '/api/public/ai-chat',
@@ -364,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
+  '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
   '/manage-channels': typeof ManageChannelsRoute
@@ -384,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/youtube': typeof YoutubeRoute
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/s/$code': typeof SCodeRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -421,6 +435,7 @@ export interface FileRoutesByTo {
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
+  '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
   '/manage-channels': typeof ManageChannelsRoute
@@ -441,6 +456,7 @@ export interface FileRoutesByTo {
   '/youtube': typeof YoutubeRoute
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/s/$code': typeof SCodeRoute
   '/featured': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -479,6 +495,7 @@ export interface FileRoutesById {
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
   '/iptv': typeof IptvRoute
+  '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
   '/manage-channels': typeof ManageChannelsRoute
@@ -499,6 +516,7 @@ export interface FileRoutesById {
   '/youtube': typeof YoutubeRoute
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/s/$code': typeof SCodeRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -538,6 +556,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/designs'
     | '/iptv'
+    | '/links'
     | '/live'
     | '/live-chat'
     | '/manage-channels'
@@ -558,6 +577,7 @@ export interface FileRouteTypes {
     | '/youtube'
     | '/channels/$section'
     | '/featured/$channel'
+    | '/s/$code'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -595,6 +615,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/designs'
     | '/iptv'
+    | '/links'
     | '/live'
     | '/live-chat'
     | '/manage-channels'
@@ -615,6 +636,7 @@ export interface FileRouteTypes {
     | '/youtube'
     | '/channels/$section'
     | '/featured/$channel'
+    | '/s/$code'
     | '/featured'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -652,6 +674,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/designs'
     | '/iptv'
+    | '/links'
     | '/live'
     | '/live-chat'
     | '/manage-channels'
@@ -672,6 +695,7 @@ export interface FileRouteTypes {
     | '/youtube'
     | '/channels/$section'
     | '/featured/$channel'
+    | '/s/$code'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -710,6 +734,7 @@ export interface RootRouteChildren {
   ControlRoute: typeof ControlRoute
   DesignsRoute: typeof DesignsRoute
   IptvRoute: typeof IptvRoute
+  LinksRoute: typeof LinksRoute
   LiveRoute: typeof LiveRoute
   LiveChatRoute: typeof LiveChatRoute
   ManageChannelsRoute: typeof ManageChannelsRoute
@@ -730,6 +755,7 @@ export interface RootRouteChildren {
   YoutubeRoute: typeof YoutubeRoute
   ChannelsSectionRoute: typeof ChannelsSectionRoute
   FeaturedChannelRoute: typeof FeaturedChannelRoute
+  SCodeRoute: typeof SCodeRoute
   FeaturedIndexRoute: typeof FeaturedIndexRoute
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
@@ -895,6 +921,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IptvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/links': {
+      id: '/links'
+      path: '/links'
+      fullPath: '/links'
+      preLoaderRoute: typeof LinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live': {
       id: '/live'
       path: '/live'
@@ -1042,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturedChannelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/s/$code': {
+      id: '/s/$code'
+      path: '/s/$code'
+      fullPath: '/s/$code'
+      preLoaderRoute: typeof SCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ai-chat': {
       id: '/api/public/ai-chat'
       path: '/api/public/ai-chat'
@@ -1158,6 +1198,7 @@ const rootRouteChildren: RootRouteChildren = {
   ControlRoute: ControlRoute,
   DesignsRoute: DesignsRoute,
   IptvRoute: IptvRoute,
+  LinksRoute: LinksRoute,
   LiveRoute: LiveRoute,
   LiveChatRoute: LiveChatRoute,
   ManageChannelsRoute: ManageChannelsRoute,
@@ -1178,6 +1219,7 @@ const rootRouteChildren: RootRouteChildren = {
   YoutubeRoute: YoutubeRoute,
   ChannelsSectionRoute: ChannelsSectionRoute,
   FeaturedChannelRoute: FeaturedChannelRoute,
+  SCodeRoute: SCodeRoute,
   FeaturedIndexRoute: FeaturedIndexRoute,
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,

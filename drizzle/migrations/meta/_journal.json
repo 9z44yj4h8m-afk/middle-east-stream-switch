@@ -71,6 +71,13 @@
       "when": 1796025374829,
       "tag": "0009_admin_catalog_overrides_and_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796236941013,
+      "tag": "0010_create_short_links",
+      "breakpoints": true
     }
   ]
 }
