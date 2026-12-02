@@ -1,0 +1,1 @@
+- Short links: owner-only /links uses admin-RLS short_links; public /s/$code resolves via security-definer resolve_short_link so visitors never list links.

@@ -50,4 +50,3 @@
 - Keep /ai backed by /api/public/almoghani-ai using the existing Gateway model; /admin_ai is a public owner sign-in shell with server-role-verified management endpoints, sharing site_settings("ai_page") and the validated logo relay. This preserves existing owner authentication while separating administration.
 - AI conversations and library files are owner-scoped under member-active RLS; guest history stays device-local and account caches are namespaced. Contact messages use a bounded server submission and admin-only inbox to protect private data.
 
-- Short links: owner-only /links writes admin-RLS short_links; public /s/$code server route resolves via security-definer resolve_short_link so visitors never list links.
