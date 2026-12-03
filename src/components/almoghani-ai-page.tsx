@@ -18,8 +18,17 @@ import {
   Code2,
   Smartphone,
   MessagesSquare,
+  Palette,
+  LoaderCircle,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+  type ClipboardEvent,
+} from "react";
 
 import { AiWorkspaceDialogs } from "@/components/ai-workspace-dialogs";
 import { useMember } from "@/components/member-provider";
@@ -29,6 +38,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { parseAiLibrary, type AiConversation } from "@/lib/ai-workspace";
 import { AiVideoStudio } from "@/components/ai-video-studio";
 import { AiDesignResult } from "@/components/ai-design-result";
+import { AiOutputCards } from "@/components/ai-output-cards";
 import { studioModes, type StudioMode } from "@/lib/ai-studio";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import {
@@ -38,13 +48,25 @@ import {
   PromptInputSubmit,
 } from "@/components/ai-elements/prompt-input";
 import { AiAttachmentPicker, AiAttachmentPreview } from "@/components/ai-attachment-picker";
-import type { AiAttachment } from "@/lib/ai-attachments";
+import {
+  AI_ATTACHMENT_MAX_COUNT,
+  AiAttachmentsSchema,
+  readAiAttachment,
+  type AiAttachment,
+} from "@/lib/ai-attachments";
+import type {
+  AiGeneratedFile,
+  AiGeneratedImage,
+  AiGeneratedVideo,
+} from "@/lib/ai-media-outputs";
 import { Button } from "@/components/ui/button";
 import {
+  AI_THEME_PRESETS,
   contrastOnHex,
   defaultAiPageConfig,
   resolvedAiLogoSrc,
   useAiPageConfig,
+  type AiThemePresetId,
 } from "@/lib/ai-page-config";
 
 type ChatMessage = {
@@ -52,9 +74,14 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   attachments?: AiAttachment[];
+  files?: AiGeneratedFile[];
+  images?: AiGeneratedImage[];
+  videos?: AiGeneratedVideo[];
+  statusText?: string;
 };
 
 const STORAGE_KEY = "almoghani_ai_chat_v1";
+const THEME_OVERRIDE_KEY = "almoghani_ai_theme_preset_v1";
 
 function loadSaved(key: string): ChatMessage[] {
   try {
@@ -88,7 +115,25 @@ export function AlmoghaniAiPage() {
   const [chatId, setChatId] = useState("");
   const { data: loadedConfig } = useAiPageConfig();
   const savedConfig = loadedConfig ?? defaultAiPageConfig;
-  const active = savedConfig;
+  const [selectedPresetId, setSelectedPresetId] = useState<
+    Exclude<AiThemePresetId, "custom"> | null
+  >(null);
+  const [dropping, setDropping] = useState(false);
+  const selectedPreset = selectedPresetId
+    ? AI_THEME_PRESETS.find((preset) => preset.id === selectedPresetId)
+    : undefined;
+  const active = selectedPreset
+    ? {
+        ...savedConfig,
+        themePreset: selectedPreset.id,
+        accentColor: selectedPreset.accentColor,
+        bgColor: selectedPreset.bgColor,
+        surfaceColor: selectedPreset.surfaceColor,
+        textColor: selectedPreset.textColor,
+        mutedTextColor: selectedPreset.mutedTextColor,
+        headingColor: selectedPreset.headingColor,
+      }
+    : savedConfig;
   const logoSrc = resolvedAiLogoSrc(active);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -103,6 +148,80 @@ export function AlmoghaniAiPage() {
   const abortRef = useRef<AbortController | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(THEME_OVERRIDE_KEY);
+      if (stored && AI_THEME_PRESETS.some((p) => p.id === stored)) {
+        setSelectedPresetId(stored as Exclude<AiThemePresetId, "custom">);
+      }
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  function chooseColorPreset(id: Exclude<AiThemePresetId, "custom">) {
+    setSelectedPresetId(id);
+    try {
+      localStorage.setItem(THEME_OVERRIDE_KEY, id);
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  async function attachIncomingFiles(incoming: File[]) {
+    if (!incoming.length || streaming || readingAttachments) return;
+    if (incoming.length + attachments.length > AI_ATTACHMENT_MAX_COUNT) {
+      setError("يمكن إرفاق 3 ملفات في الرسالة الواحدة.");
+      return;
+    }
+    setReadingAttachments(true);
+    setError("");
+    try {
+      const added = await Promise.all(incoming.map(readAiAttachment));
+      const parsed = AiAttachmentsSchema.safeParse([...attachments, ...added]);
+      if (!parsed.success)
+        throw new Error(parsed.error.issues[0]?.message ?? "تعذّر إرفاق الملفات.");
+      setAttachments(parsed.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذّر إرفاق الملف.");
+    } finally {
+      setReadingAttachments(false);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setDropping(false);
+    const dropped = Array.from(event.dataTransfer.files ?? []);
+    if (dropped.length) void attachIncomingFiles(dropped);
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const pastedFiles = Array.from(event.clipboardData.files ?? []);
+    if (pastedFiles.length) {
+      event.preventDefault();
+      void attachIncomingFiles(pastedFiles);
+    }
+  }
+
+  const hasActiveVideoJob = messages.some((m) =>
+    m.videos?.some((v) => v.status === "queued" || v.status === "in_progress"),
+  );
+
+  function updateVideoStatus(
+    messageId: string,
+    videoId: string,
+    status: AiGeneratedVideo["status"],
+  ) {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === messageId && m.videos
+          ? { ...m, videos: m.videos.map((v) => (v.id === videoId ? { ...v, status } : v)) }
+          : m,
+      ),
+    );
+  }
 
   useEffect(() => {
     if (!ready) return;
@@ -281,6 +400,8 @@ export function AlmoghaniAiPage() {
           messages: conversationTurns,
           attachments: sentAttachments,
           mode: studioMode === "video" ? "chat" : studioMode,
+          enableTools: true,
+          hasActiveVideoJob,
         }),
         signal: controller.signal,
       });
@@ -303,7 +424,14 @@ export function AlmoghaniAiPage() {
         for (const chunk of parts) {
           const line = chunk.trim();
           if (!line.startsWith("data:")) continue;
-          let evt: { type?: string; text?: string; message?: string };
+          let evt: {
+            type?: string;
+            text?: string;
+            message?: string;
+            file?: AiGeneratedFile;
+            image?: AiGeneratedImage;
+            video?: AiGeneratedVideo;
+          };
           try {
             evt = JSON.parse(line.slice(5).trim()) as typeof evt;
           } catch {
@@ -312,7 +440,35 @@ export function AlmoghaniAiPage() {
           if (evt.type === "delta" && evt.text) {
             const piece = evt.text;
             setMessages((prev) =>
-              prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + piece } : m)),
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: m.content + piece, statusText: "" } : m,
+              ),
+            );
+          } else if (evt.type === "status" && typeof evt.message === "string") {
+            const statusText = evt.message;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, statusText } : m)),
+            );
+          } else if (evt.type === "file" && evt.file) {
+            const file = evt.file;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, files: [...(m.files ?? []), file] } : m,
+              ),
+            );
+          } else if (evt.type === "image" && evt.image) {
+            const image = evt.image;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, images: [...(m.images ?? []), image] } : m,
+              ),
+            );
+          } else if (evt.type === "video" && evt.video) {
+            const video = evt.video;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, videos: [...(m.videos ?? []), video] } : m,
+              ),
             );
           } else if (evt.type === "error" && evt.message) {
             setError(evt.message);
@@ -324,11 +480,25 @@ export function AlmoghaniAiPage() {
         setError((err as Error)?.message || "تعذّر الحصول على رد، حاول مرة أخرى.");
         setAttachments(sentAttachments);
         setInput(rawText);
-        setMessages((prev) => prev.filter((m) => !(m.id === assistantId && !m.content.trim())));
+        setMessages((prev) =>
+          prev.filter(
+            (m) =>
+              !(
+                m.id === assistantId &&
+                !m.content.trim() &&
+                !m.files?.length &&
+                !m.images?.length &&
+                !m.videos?.length
+              ),
+          ),
+        );
       }
     } finally {
       abortRef.current = null;
       setStreaming(false);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === assistantId ? { ...m, statusText: "" } : m)),
+      );
       textareaRef.current?.focus();
     }
   }
@@ -450,6 +620,35 @@ export function AlmoghaniAiPage() {
         </Button>
       </nav>
 
+      <section className="ai-theme-bar" aria-label="نماذج الألوان للتصميم">
+        <span className="ai-theme-bar-label">
+          <Palette />
+          <span>نماذج الألوان ({AI_THEME_PRESETS.length})</span>
+        </span>
+        <div className="ai-theme-bar-list" role="radiogroup" aria-label="اختيار نموذج الألوان">
+          {AI_THEME_PRESETS.map((preset) => {
+            const isCurrent = active.themePreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={isCurrent}
+                className={isCurrent ? "ai-theme-chip is-active" : "ai-theme-chip"}
+                onClick={() => chooseColorPreset(preset.id)}
+              >
+                <span className="ai-ctrl-swatches" aria-hidden="true">
+                  <i style={{ background: preset.bgColor }} />
+                  <i style={{ background: preset.accentColor }} />
+                  <i style={{ background: preset.textColor }} />
+                </span>
+                <span>{preset.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       <main ref={listRef} className="almoghani-ai-scroll" aria-live="polite">
         <div hidden={studioMode !== "video"}>
           <AiVideoStudio key={user?.id ?? "guest"} userId={user?.id ?? null} />
@@ -568,11 +767,37 @@ export function AlmoghaniAiPage() {
                       <AiAttachmentPreview attachments={m.attachments ?? []} />
                       <p>{m.content}</p>
                     </>
-                  ) : m.content ? (
+                  ) : m.content || m.files?.length || m.images?.length || m.videos?.length ? (
                     <>
-                      <MessageResponse isAnimating={streaming}>{m.content}</MessageResponse>
-                      {!streaming && <AiDesignResult content={m.content} />}
+                      {m.content && (
+                        <MessageResponse isAnimating={streaming}>{m.content}</MessageResponse>
+                      )}
+                      {m.statusText && (
+                        <p className="ai-output-status" role="status">
+                          <LoaderCircle className="animate-spin" />
+                          <span>{m.statusText}</span>
+                        </p>
+                      )}
+                      <AiOutputCards
+                        files={m.files ?? []}
+                        images={m.images ?? []}
+                        videos={m.videos ?? []}
+                        userId={user?.id ?? null}
+                        onVideoStatusChange={(videoId, next) =>
+                          updateVideoStatus(m.id, videoId, next)
+                        }
+                      />
+                      {!streaming &&
+                        m.content &&
+                        !m.files?.some((f) => f.mimeType === "text/html") && (
+                          <AiDesignResult content={m.content} />
+                        )}
                     </>
+                  ) : m.statusText ? (
+                    <p className="ai-output-status" role="status">
+                      <LoaderCircle className="animate-spin" />
+                      <span>{m.statusText}</span>
+                    </p>
                   ) : (
                     <span className="almoghani-ai-dots" aria-label="جاري الكتابة">
                       <span />
@@ -596,7 +821,16 @@ export function AlmoghaniAiPage() {
         </div>
       )}
 
-      <div hidden={studioMode === "video"} className="almoghani-ai-composer">
+      <div
+        hidden={studioMode === "video"}
+        className={dropping ? "almoghani-ai-composer is-dropping" : "almoghani-ai-composer"}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!dropping) setDropping(true);
+        }}
+        onDragLeave={() => setDropping(false)}
+        onDrop={handleDrop}
+      >
         <AiAttachmentPreview
           attachments={attachments}
           {...(!streaming && !readingAttachments
@@ -615,6 +849,7 @@ export function AlmoghaniAiPage() {
             ref={textareaRef}
             rows={1}
             value={input}
+            onPaste={handlePaste}
             onChange={(e) => {
               setInput(e.target.value);
               resizeInput(e.target);

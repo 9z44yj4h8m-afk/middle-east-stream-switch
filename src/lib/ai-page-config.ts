@@ -17,6 +17,11 @@ export type AiThemePresetId =
   | "emerald-dark"
   | "burgundy-gold"
   | "clean-light"
+  | "midnight-violet"
+  | "desert-sand"
+  | "obsidian-crimson"
+  | "ocean-teal"
+  | "arctic-slate"
   | "custom";
 
 export type AiPageConfig = {
@@ -117,6 +122,56 @@ export const AI_THEME_PRESETS: {
     textColor: "#171511",
     mutedTextColor: "#635c4d",
     headingColor: "#966909",
+  },
+  {
+    id: "midnight-violet",
+    label: "ليلي وبنفسجي",
+    accentColor: "#a78bfa",
+    bgColor: "#0e0b1a",
+    surfaceColor: "#1a1530",
+    textColor: "#f4f1ff",
+    mutedTextColor: "#aba1cc",
+    headingColor: "#c4b5fd",
+  },
+  {
+    id: "desert-sand",
+    label: "رملي ودافئ",
+    accentColor: "#c26a27",
+    bgColor: "#f5efe6",
+    surfaceColor: "#fffdf9",
+    textColor: "#231a12",
+    mutedTextColor: "#6e5c4c",
+    headingColor: "#9a4e16",
+  },
+  {
+    id: "obsidian-crimson",
+    label: "بركاني وأحمر",
+    accentColor: "#ef4444",
+    bgColor: "#12090a",
+    surfaceColor: "#211113",
+    textColor: "#fbf2f2",
+    mutedTextColor: "#c4a3a5",
+    headingColor: "#f87171",
+  },
+  {
+    id: "ocean-teal",
+    label: "محيطي وتركواز",
+    accentColor: "#14b8a6",
+    bgColor: "#071619",
+    surfaceColor: "#0f282e",
+    textColor: "#eefbfa",
+    mutedTextColor: "#92bfc4",
+    headingColor: "#2dd4bf",
+  },
+  {
+    id: "arctic-slate",
+    label: "جليدي وأزرق",
+    accentColor: "#2563eb",
+    bgColor: "#eef3f8",
+    surfaceColor: "#ffffff",
+    textColor: "#0f172a",
+    mutedTextColor: "#52627a",
+    headingColor: "#1d4ed8",
   },
 ];
 

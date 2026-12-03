@@ -17,6 +17,12 @@ import {
   StudioHistorySchema,
   studioInstructions,
 } from "@/lib/ai-studio";
+import { AI_CHAT_TOOLS, AI_TOOL_INSTRUCTIONS } from "@/lib/ai-media-outputs";
+import {
+  executeAiToolCall,
+  type AiStreamEvent,
+  type AiToolCallItem,
+} from "@/lib/ai-tools.server";
 
 const CATALOG = channels
   .map((c) => `- ${c.name} | ${c.category} | /live?channel=${c.id}`)
@@ -42,6 +48,8 @@ const RequestSchema = z.object({
   mode: StudioModeSchema.optional().default("chat"),
   attachments: AiAttachmentsSchema.optional().default([]),
   messages: StudioHistorySchema,
+  enableTools: z.boolean().optional().default(false),
+  hasActiveVideoJob: z.boolean().optional().default(false),
 });
 
 function errorMessageFor(err: unknown): string {
@@ -52,9 +60,7 @@ function errorMessageFor(err: unknown): string {
   return "حدث خطأ غير متوقع، حاول مرة أخرى.";
 }
 
-function sse(
-  payload: { type: "delta"; text: string } | { type: "done" } | { type: "error"; message: string },
-): Uint8Array {
+function sse(payload: AiStreamEvent): Uint8Array {
   return new TextEncoder().encode(`data: ${JSON.stringify(payload)}\n\n`);
 }
 
@@ -99,29 +105,32 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
         }
 
         const turns = parsed.data.messages;
+        const instructions = `${INSTRUCTIONS}\n\n${professionalInstructions}\n\n${studioInstructions[parsed.data.mode]}${parsed.data.enableTools ? `\n\n${AI_TOOL_INSTRUCTIONS}` : ""}`;
+        const baseInput = turns.map((m, index) =>
+          m.role === "assistant"
+            ? {
+                role: "assistant" as const,
+                content: [{ type: "output_text" as const, text: m.content }],
+              }
+            : {
+                role: "user" as const,
+                content: [
+                  { type: "input_text" as const, text: m.content },
+                  ...(index === turns.length - 1
+                    ? parsed.data.attachments.map(attachmentInput)
+                    : []),
+                ],
+              },
+        );
 
         let gatewayStream: Awaited<ReturnType<typeof streamResponse<"openai/gpt-6-astra">>>;
         try {
           gatewayStream = await streamResponse(
             {
               model: "openai/gpt-6-astra",
-              instructions: `${INSTRUCTIONS}\n\n${professionalInstructions}\n\n${studioInstructions[parsed.data.mode]}`,
-              input: turns.map((m, index) =>
-                m.role === "assistant"
-                  ? {
-                      role: "assistant" as const,
-                      content: [{ type: "output_text" as const, text: m.content }],
-                    }
-                  : {
-                      role: "user" as const,
-                      content: [
-                        { type: "input_text" as const, text: m.content },
-                        ...(index === turns.length - 1
-                          ? parsed.data.attachments.map(attachmentInput)
-                          : []),
-                      ],
-                    },
-              ),
+              instructions,
+              input: baseInput,
+              ...(parsed.data.enableTools ? { tools: AI_CHAT_TOOLS, tool_choice: "auto" as const } : {}),
               reasoning: { effort: "medium" },
             },
             { signal: request.signal },
@@ -135,9 +144,70 @@ export const Route = createFileRoute("/api/public/almoghani-ai")({
         const body = new ReadableStream<Uint8Array>({
           async start(controller) {
             try {
+              const toolCalls: AiToolCallItem[] = [];
               for await (const event of gatewayStream) {
                 if (event.type === "response.output_text.delta" && event.delta) {
                   controller.enqueue(sse({ type: "delta", text: event.delta }));
+                } else if (
+                  event.type === "response.output_item.done" &&
+                  event.item.type === "function_call"
+                ) {
+                  toolCalls.push({
+                    call_id: event.item.call_id,
+                    name: event.item.name,
+                    arguments: event.item.arguments,
+                  });
+                }
+              }
+              if (parsed.data.enableTools && toolCalls.length > 0 && !request.signal.aborted) {
+                const boundedCalls = toolCalls.slice(0, 3);
+                let activeVideo = parsed.data.hasActiveVideoJob;
+                const toolItems: (
+                  | { type: "function_call"; call_id: string; name: string; arguments: string }
+                  | { type: "function_call_output"; call_id: string; output: string }
+                )[] = [];
+                for (const call of boundedCalls) {
+                  if (request.signal.aborted) break;
+                  const output = await executeAiToolCall(call, {
+                    userId: auth.userId,
+                    attachments: parsed.data.attachments,
+                    hasActiveVideoJob: activeVideo,
+                    signal: request.signal,
+                    emit: (ev) => {
+                      if (ev.type === "video") activeVideo = true;
+                      controller.enqueue(sse(ev));
+                    },
+                  });
+                  toolItems.push(
+                    {
+                      type: "function_call",
+                      call_id: call.call_id,
+                      name: call.name,
+                      arguments: call.arguments,
+                    },
+                    {
+                      type: "function_call_output",
+                      call_id: call.call_id,
+                      output,
+                    },
+                  );
+                }
+                controller.enqueue(sse({ type: "status", message: "" }));
+                if (!request.signal.aborted) {
+                  const followUp = await streamResponse(
+                    {
+                      model: "openai/gpt-6-astra",
+                      instructions,
+                      input: [...baseInput, ...toolItems],
+                      reasoning: { effort: "low" },
+                    },
+                    { signal: request.signal },
+                  );
+                  for await (const event of followUp) {
+                    if (event.type === "response.output_text.delta" && event.delta) {
+                      controller.enqueue(sse({ type: "delta", text: event.delta }));
+                    }
+                  }
                 }
               }
               controller.enqueue(sse({ type: "done" }));

@@ -60,4 +60,12 @@ describe("AI attachments", () => {
       text: "ملف مرفق: notes.txt\ntest document",
     });
   });
+
+  it("accepts HTML and SVG code files as text attachments", async () => {
+    const htmlFile = await readAiAttachment(
+      new File(["<h1>مرحبا</h1>"], "landing.html", { type: "text/html" }),
+    );
+    expect(htmlFile.mediaType).toBe("text/plain");
+    expect(htmlFile.name).toBe("landing.html");
+  });
 });

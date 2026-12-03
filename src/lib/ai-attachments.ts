@@ -1,7 +1,23 @@
 import { z } from "zod";
 
 export const AI_ATTACHMENT_ACCEPT =
-  "image/jpeg,image/png,image/webp,application/pdf,.txt,.md,.csv,.json";
+  "image/jpeg,image/png,image/webp,application/pdf,.txt,.md,.csv,.json,.html,.htm,.css,.js,.ts,.xml,.svg,.yaml,.yml,.sql";
+const TEXT_EXTENSIONS = new Set([
+  "txt",
+  "md",
+  "csv",
+  "json",
+  "html",
+  "htm",
+  "css",
+  "js",
+  "ts",
+  "xml",
+  "svg",
+  "yaml",
+  "yml",
+  "sql",
+]);
 export const AI_ATTACHMENT_MAX_BYTES = 4 * 1024 * 1024;
 export const AI_ATTACHMENT_MAX_COUNT = 3;
 const supportedTypes = [
@@ -68,11 +84,11 @@ export async function readAiAttachment(file: File): Promise<AiAttachment> {
   if (!file.size || file.size > AI_ATTACHMENT_MAX_BYTES)
     throw new Error("اختر ملفًا لا يتجاوز 4 ميجابايت.");
   const extension = file.name.split(".").pop()?.toLowerCase();
-  const mediaType = ["txt", "md", "csv", "json"].includes(extension ?? "")
+  const mediaType = TEXT_EXTENSIONS.has(extension ?? "")
     ? "text/plain"
     : file.type;
   if (!supportedTypes.some((type) => type === mediaType))
-    throw new Error("المتاح: صور JPG وPNG وWebP، وPDF، وملفات TXT وMD وCSV وJSON.");
+    throw new Error("المتاح: صور JPG وPNG وWebP، وPDF، وملفات نصية وبرمجية (TXT، MD، CSV، JSON، HTML، CSS، JS، SVG).");
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>

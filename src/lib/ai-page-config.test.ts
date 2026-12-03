@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  AI_THEME_PRESETS,
   contrastOnHex,
   defaultAiPageConfig,
   normalizeAiPageConfig,
@@ -88,5 +89,25 @@ describe("ai-page-config normalization", () => {
     expect(cfg.contactEmail).toBe("ahmed@almoghani.net");
     expect(cfg.contactWhatsapp).toBe("966557073007");
     expect(normalizeAiPageConfig({ contactWhatsapp: "javascript:alert(1)" }).contactWhatsapp).toBe("1");
+  });
+
+  it("provides 10 distinct color design presets and accepts every one in normalization", () => {
+    expect(AI_THEME_PRESETS).toHaveLength(10);
+    const ids = new Set(AI_THEME_PRESETS.map((preset) => preset.id));
+    expect(ids.size).toBe(10);
+    for (const preset of AI_THEME_PRESETS) {
+      const normalized = normalizeAiPageConfig({
+        themePreset: preset.id,
+        bgColor: preset.bgColor,
+        surfaceColor: preset.surfaceColor,
+        accentColor: preset.accentColor,
+        textColor: preset.textColor,
+        mutedTextColor: preset.mutedTextColor,
+        headingColor: preset.headingColor,
+      });
+      expect(normalized.themePreset).toBe(preset.id);
+      expect(normalized.bgColor).toBe(preset.bgColor);
+      expect(normalized.accentColor).toBe(preset.accentColor);
+    }
   });
 });
