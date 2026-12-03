@@ -3,12 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { Hand, Loader2, Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BotAvatar } from "@/components/bot-avatar";
+import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeVoiceChat } from "@/lib/voice-config";
 
 
 const TURN_MS = 20000;
-type Turn = { name: string; url: string; ms: number } | { disabled: true };
+type Turn = { name: string; url: string; ms: number } | { disabled: true } | { authRequired: true };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // The opening turn is requested as soon as the voice page opens, so sound starts the moment the visitor enters.
@@ -17,7 +18,12 @@ let early: Promise<Turn | null>[] = [];
 let clipCursor = "";
 let sayCursor = "";
 let chain: Promise<unknown> = Promise.resolve();
-export function prefetchVoiceTurn() { if (!early.length) early = [fetchTurn("", "", true), fetchTurn("")]; }
+export function prefetchVoiceTurn() {
+  if (early.length) return;
+  void supabase.auth.getSession().then(({ data }) => {
+    if (data.session?.access_token && !early.length) early = [fetchTurn("", "", true), fetchTurn("")];
+  });
+}
 
 // Phones only allow sound from an element first played during a tap, so one shared element is unlocked on the enter button and reused for every turn.
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
@@ -35,10 +41,18 @@ function fetchTurn(previous: string, heard = "", fast = false): Promise<Turn | n
 }
 async function fetchTurnNow(previous: string, heard: string, fast: boolean): Promise<Turn | null> {
   try {
-    const res = await fetch("/api/public/bot-voice-turn", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ previous, heard, fast, lastClip: clipCursor, lastSay: sayCursor }) });
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return { authRequired: true };
+    const res = await fetch("/api/public/bot-voice-turn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ previous, heard, fast, lastClip: clipCursor, lastSay: sayCursor }),
+    });
     const clip = res.headers.get("X-Clip-Id"); if (clip) clipCursor = decodeURIComponent(clip);
     const said = res.headers.get("X-Say-Id"); if (said) sayCursor = said;
     if (res.headers.get("X-Voice-Disabled")) return { disabled: true };
+    if (res.status === 401 || res.status === 403) return { authRequired: true };
     if (!res.ok) return null;
     const name = decodeURIComponent(res.headers.get("X-Bot-Name") ?? "");
     return { name, ms: Number(res.headers.get("X-Turn-Ms")) || TURN_MS, url: URL.createObjectURL(await res.blob()) };
@@ -51,12 +65,14 @@ export function VoiceRoom(props: { avatars: Record<string, string>; guestName: s
   return <VoiceRoomInner {...props} />;
 }
 function VoiceRoomInner({ avatars, guestName, compact = false, onClose, micsOpen = true }: { avatars: Record<string, string>; guestName: string; compact?: boolean; onClose?: () => void; micsOpen?: boolean }) {
+  const { user } = useMember();
   const me = guestName || "أنت";
   const [speaker, setSpeaker] = useState("");
   const [speakers, setSpeakers] = useState<string[]>([]);
   const [muted, setMuted] = useState(false);
   const [waiting, setWaiting] = useState(true);
   const [disabled, setDisabled] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
   const [handUp, setHandUp] = useState(false);
   const [left, setLeft] = useState(0);
   const [micError, setMicError] = useState("");
@@ -115,10 +131,11 @@ function VoiceRoomInner({ avatars, guestName, compact = false, onClose, micsOpen
   }
 
   useEffect(() => {
+    if (!user) { setAuthRequired(true); return; }
+    setAuthRequired(false);
     let alive = true;
     let failures = 0;
     const show = (name: string) => { setSpeaker(name); setSpeakers((s) => [name, ...s.filter((x) => x !== name)].slice(0, 10)); };
-    prefetchVoiceTurn();
     let queue = early; early = [];
     const drop = () => { for (const p of queue) void p.then((t) => t && "url" in t && URL.revokeObjectURL(t.url)); queue = []; };
     (async () => {
@@ -130,6 +147,7 @@ function VoiceRoomInner({ avatars, guestName, compact = false, onClose, micsOpen
         const turn = await queue.shift()!;
         if (!alive) break;
         if (turn && "disabled" in turn) { setDisabled(true); break; }
+        if (turn && "authRequired" in turn) { setAuthRequired(true); break; }
         if (!turn) {
           failures++;
           await sleep(Math.min(30000, 3000 * 2 ** failures));
@@ -166,7 +184,7 @@ function VoiceRoomInner({ avatars, guestName, compact = false, onClose, micsOpen
       }
     })();
     return () => { alive = false; drop(); handRef.current = false; audioRef.current?.pause(); streamRef.current?.getTracks().forEach((t) => t.stop()); };
-  }, [me]);
+  }, [me, user?.id]);
 
   useEffect(() => { if (audioRef.current) audioRef.current.muted = muted; }, [muted]);
   useEffect(() => { if (!micsOpen) { handRef.current = false; setHandUp(false); } }, [micsOpen]);
@@ -174,6 +192,18 @@ function VoiceRoomInner({ avatars, guestName, compact = false, onClose, micsOpen
   useEffect(() => { if (audioRef.current) audioRef.current.muted = muted; }, [muted]);
 
   if (disabled) return compact ? <p className="p-2 text-center text-xs font-bold">الشات الصوتي متوقف حاليًا.</p> : <div className="classic-chat-workspace"><p className="p-8 text-center font-bold">الشات الصوتي متوقف حاليًا.</p></div>;
+  if (authRequired) return compact ? (
+    <div className="classic-chat-voice-strip">
+      <p className="flex-1 text-xs font-bold">سجّل الدخول أولًا للاستماع للشات الصوتي.</p>
+      <Button asChild size="sm" variant="secondary"><Link to="/auth">تسجيل الدخول</Link></Button>
+      {onClose && <Button size="sm" variant="secondary" onClick={onClose}>إغلاق</Button>}
+    </div>
+  ) : (
+    <div className="classic-chat-workspace flex flex-col items-center justify-center gap-3 p-8 text-center">
+      <p className="font-bold">سجّل الدخول أولًا للاستماع للشات الصوتي.</p>
+      <Button asChild variant="secondary"><Link to="/auth">تسجيل الدخول</Link></Button>
+    </div>
+  );
   if (compact) return (
     <div className="classic-chat-voice-strip" aria-live="polite" aria-label="الشات الصوتي">
       {speaker ? <BotAvatar name={speaker} path={avatars[speaker]} fallback={speaker.trim().charAt(0) || "؟"} /> : <Loader2 className="size-4 animate-spin" />}
