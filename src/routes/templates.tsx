@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DesignTemplateGallery } from "@/components/design-template-gallery";
 
 export const Route = createFileRoute("/templates")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "قوالب التصميم الجديد — المغني لايف" },

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RawHtmlPage } from "@/components/raw-html-page";
 
 export const Route = createFileRoute("/ai1")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "مساعد المغني الذكي — برمجة وتصميم" },

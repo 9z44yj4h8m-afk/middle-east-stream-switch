@@ -8,6 +8,7 @@ type Surah = { number: number; name: string; numberOfAyahs: number; revelationTy
 type Ayah = { numberInSurah: number; text: string };
 
 export const Route = createFileRoute("/quran")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "القرآن الكريم — المغني لايف" },

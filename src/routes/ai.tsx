@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlmoghaniAiPage } from "@/components/almoghani-ai-page";
 
 export const Route = createFileRoute("/ai")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "ALMOGHANI AI — استوديو التصميم والفيديو" },

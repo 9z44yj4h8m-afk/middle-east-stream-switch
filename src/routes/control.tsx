@@ -6,6 +6,7 @@ import { EasyChannelPanel } from "@/components/admin/easy-channel-panel";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/control")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "لوحة القنوات السهلة — ALMOGHANI LIVE" },

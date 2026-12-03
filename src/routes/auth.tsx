@@ -11,6 +11,7 @@ import { AiChatPanel } from "@/components/ai-chat-panel";
 import { MemberPlatforms } from "@/components/member-platforms";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "دخول الأعضاء — المغني لايف" }, { name: "description", content: "حسابك الشخصي للدخول إلى مكتبة المغني الخاصة." }, { property: "og:title", content: "دخول الأعضاء — المغني لايف" }, { property: "og:description", content: "دخول الأعضاء وإنشاء حساب شخصي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: AuthPage,
 });

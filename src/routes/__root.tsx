@@ -128,6 +128,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   beforeLoad: async ({ location }) => {
     const p = location.pathname;
     if (p !== "/22") return;

@@ -41,6 +41,7 @@ async function allowedAvatarPaths(): Promise<Set<string>> {
 }
 
 export const Route = createFileRoute("/api/public/bot-avatar")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),

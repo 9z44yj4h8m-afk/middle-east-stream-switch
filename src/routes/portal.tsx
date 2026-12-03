@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PortalPage } from "@/components/portal-page";
 
 export const Route = createFileRoute("/portal")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "أقسام المغني لايف — المكتبة والدردشة" },
     { name: "description", content: "أقسام القنوات والأفلام ودخول الأعضاء والدردشة في المغني لايف." },

@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
 };
 
 export const Route = createFileRoute("/api/public/ai-logo")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),

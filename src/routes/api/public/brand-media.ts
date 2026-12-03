@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { isApprovedBrandMedia, normalizeRoyalConfig, ROYAL_SETTING_KEY } from "@/lib/royal-config";
 
 export const Route = createFileRoute("/api/public/brand-media")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

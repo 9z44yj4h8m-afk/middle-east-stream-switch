@@ -34,6 +34,7 @@ function validBody(raw: unknown): boolean {
 }
 
 export const Route = createFileRoute("/api/public/ai-chat")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),

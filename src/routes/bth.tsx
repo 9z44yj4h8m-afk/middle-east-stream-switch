@@ -70,6 +70,7 @@ import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthViewer } from "@/li
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/bth")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [

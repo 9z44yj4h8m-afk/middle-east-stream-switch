@@ -59,6 +59,7 @@ function sse(
 }
 
 export const Route = createFileRoute("/api/public/almoghani-ai")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

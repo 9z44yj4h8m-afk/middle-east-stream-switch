@@ -17,6 +17,7 @@ function proxied(url: string) {
 }
 
 export const Route = createFileRoute("/api/public/hls")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       OPTIONS: async () => new Response(null, { status: 204, headers: CORS }),

@@ -9,6 +9,7 @@ export function safeStartPath(request: Request): string {
 }
 
 export const Route = createFileRoute("/api/public/app-manifest")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

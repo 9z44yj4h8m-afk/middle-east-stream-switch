@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { bedouinSeries, type BedouinEpisode } from "@/lib/bedouin-series";
 
 export const Route = createFileRoute("/bedouin-drama")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "البدوية دراما — المسلسلات البدوية | المغني لايف" },
     { name: "description", content: "شاهد النذير وذياب هباب الريح وأخو سعدى وغدر الزمان والقصير ودواس الليل وعودة أبو تايه، مع صور الحلقات المرتبة ومشغّل يوتيوب داخل الموقع." },

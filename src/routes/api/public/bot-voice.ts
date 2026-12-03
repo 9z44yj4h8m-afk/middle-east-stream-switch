@@ -11,6 +11,7 @@ function voiceFor(name: string) {
 }
 
 export const Route = createFileRoute("/api/public/bot-voice")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

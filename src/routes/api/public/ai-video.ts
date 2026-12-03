@@ -23,6 +23,7 @@ const JobSchema = z.object({
 });
 
 export const Route = createFileRoute("/api/public/ai-video")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

@@ -12,6 +12,7 @@ import { resolveRouteBrand } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/100")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "لوحة خصائص الأصوات — المغني لايف" },

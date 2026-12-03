@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RawHtmlPage } from "@/components/raw-html-page";
 
 export const Route = createFileRoute("/ahmed")({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "ALMOGHANI — Ahmed" },

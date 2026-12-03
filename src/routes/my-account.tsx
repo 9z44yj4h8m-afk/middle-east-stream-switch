@@ -7,6 +7,7 @@ import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/my-account")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "إدارة حسابي — المغني لايف" },

@@ -4,6 +4,7 @@ import { LiveChat } from "@/components/live-chat";
 import { useSiteConfig, defaultChat } from "@/lib/site-config";
 
 export const Route = createFileRoute("/live-chat")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "الدردشة العامة — المغني لايف" },

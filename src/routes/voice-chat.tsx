@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AiChatPanel } from "@/components/ai-chat-panel";
 
 export const Route = createFileRoute("/voice-chat")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "الشات الصوتي — ALMOGHANI LIVE" },

@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PortalPage, liveSections } from "@/components/portal-page";
 
 export const Route = createFileRoute("/channels/$section")({
+  staticData: { sitemap: true },
   loader: ({ params }) => {
     const s = liveSections.find((x) => x.slug === params.section);
     if (!s) throw notFound();

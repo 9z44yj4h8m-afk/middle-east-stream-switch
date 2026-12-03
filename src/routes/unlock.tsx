@@ -4,6 +4,7 @@ import { useState } from "react";
 import { unlockSiteGate } from "@/lib/site-gate.functions";
 
 export const Route = createFileRoute("/unlock")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>) => { const t = s["to"]; return { to: typeof t === "string" && t.startsWith("/") && !t.startsWith("//") ? t : "/" }; },
   head: () => ({
     meta: [

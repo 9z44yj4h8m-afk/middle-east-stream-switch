@@ -30,6 +30,7 @@ import { formatBthViewerCount, getBthEmbedCode, getBthEmbedUrl, getBthOperationa
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 
 export const Route = createFileRoute("/bth-dashboard")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({
     meta: [

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChannelDashboard } from "@/components/admin/channel-dashboard";
 
 export const Route = createFileRoute("/manage-channels")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "إدارة قنوات الموقع — ALMOGHANI LIVE" },

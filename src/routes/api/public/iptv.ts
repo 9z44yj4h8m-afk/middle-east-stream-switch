@@ -4,6 +4,7 @@ const responseHeaders = { "cache-control": "no-store", "referrer-policy": "no-re
 const failure = (message: string, status: number) => new Response(message, { status, headers: responseHeaders });
 
 export const Route = createFileRoute("/api/public/iptv")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       GET: async ({ request }) => {

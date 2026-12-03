@@ -6,6 +6,7 @@ import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/links")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "اختصار الروابط — ALMOGHANI" },

@@ -3,6 +3,7 @@ import { IptvApp } from "@/components/iptv-app";
 import type { IptvView } from "@/lib/iptv-app";
 
 export const Route = createFileRoute("/iptv")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): { view: IptvView } => ({ view: search["view"] === "movies" || search["view"] === "series" || search["view"] === "favorites" ? search["view"] : "live" }),
   head: () => ({ meta: [
     { title: "ALMOGHANI IPTV — القنوات والأفلام والمسلسلات" },

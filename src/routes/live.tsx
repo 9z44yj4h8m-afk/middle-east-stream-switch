@@ -5,6 +5,7 @@ import { royalThemeStyle } from "@/components/royal-home";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/live")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [

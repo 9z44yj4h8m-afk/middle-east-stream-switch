@@ -8,6 +8,7 @@ import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/mic")({
+  staticData: { sitemap: false },
   ssr: false,
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({ meta: [

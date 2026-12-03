@@ -3,6 +3,7 @@ import { VoicePinGate } from "@/components/admin/voice-pin-gate";
 import { SayNowForm } from "@/components/admin/voice-chat-manager";
 
 export const Route = createFileRoute("/22")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "لوحة الأصوات — المغني لايف" },

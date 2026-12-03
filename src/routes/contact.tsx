@@ -17,6 +17,7 @@ function buildContacts(c: typeof defaultContacts) {
 }
 
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "للتواصل — المغني لايف" },
     { name: "description", content: "تواصل مع المغني عبر واتساب والبريد وحسابات التواصل الاجتماعي." },

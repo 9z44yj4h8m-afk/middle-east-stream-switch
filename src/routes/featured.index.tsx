@@ -5,6 +5,7 @@ import { getFeaturedChannels } from "@/lib/featured-channel.functions";
 import satelliteWorld from "@/assets/satellite-world.jpg";
 
 export const Route = createFileRoute("/featured/")({
+  staticData: { sitemap: true },
   loader: () => getFeaturedChannels(),
   head: () => ({
     meta: [

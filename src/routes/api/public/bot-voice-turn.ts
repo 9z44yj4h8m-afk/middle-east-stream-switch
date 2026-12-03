@@ -10,6 +10,7 @@ function pickVoice(name: string, list: string[]) {
 
 // Generates one spoken bot turn. Text is server-chosen, so this cannot be used as a free TTS service.
 export const Route = createFileRoute("/api/public/bot-voice-turn")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

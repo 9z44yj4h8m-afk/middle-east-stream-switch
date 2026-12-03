@@ -19,6 +19,7 @@ import {
 import { BTH_NOTIFY_CHANNEL, startBthViewer } from "@/lib/bth-webrtc";
 
 export const Route = createFileRoute("/bth-embed")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [

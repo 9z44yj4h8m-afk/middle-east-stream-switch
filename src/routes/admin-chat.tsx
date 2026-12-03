@@ -8,6 +8,7 @@ import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { CHAT_ADMIN_SECTIONS } from "@/components/admin/chat-tab";
 
 export const Route = createFileRoute("/admin-chat")({
+  staticData: { sitemap: false },
   ssr: false,
   head: () => ({ meta: [
     { title: "لوحة الشات — المغني" },

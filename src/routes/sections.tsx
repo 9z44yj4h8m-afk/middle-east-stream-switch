@@ -5,6 +5,7 @@ import { getSectionCard, orderedSectionIds } from "@/lib/section-content";
 import { SectionCardStyle } from "@/components/section-card-style";
 
 export const Route = createFileRoute("/sections")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "الأقسام — المغني لايف" },

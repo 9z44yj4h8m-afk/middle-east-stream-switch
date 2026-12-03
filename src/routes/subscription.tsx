@@ -8,6 +8,7 @@ import subHeader from "@/assets/subscription-request-header.jpg.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/subscription")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "طلب الاشتراك — المغني لايف" },

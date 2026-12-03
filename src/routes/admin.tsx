@@ -65,6 +65,7 @@ const ADMIN_SECTIONS = [
 ];
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: false },
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { tab?: string | undefined } => ({ tab: typeof s["tab"] === "string" ? s["tab"] : undefined }),
   head: () => ({ meta: [

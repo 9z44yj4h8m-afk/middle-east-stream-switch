@@ -20,6 +20,7 @@ import { SmartersPlayer } from "@/components/smarters-player";
 import { IptvApp } from "@/components/iptv-app";
 
 export const Route = createFileRoute("/vip")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): { kind?: string | undefined; group?: string | undefined; q?: string | undefined } => ({ kind: typeof search["kind"] === "string" ? search["kind"] : undefined, group: typeof search["group"] === "string" ? search["group"] : undefined, q: typeof search["q"] === "string" ? search["q"] : undefined }),
   head: () => ({
     meta: [

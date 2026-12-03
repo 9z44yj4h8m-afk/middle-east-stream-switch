@@ -3,6 +3,7 @@ import { DesignShowcase } from "@/components/site-templates/design-showcase";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/designs")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { template?: string } =>
     typeof search["template"] === "string" ? { template: search["template"] } : {},
   loader: async ({ context }) => {

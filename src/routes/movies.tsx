@@ -7,6 +7,7 @@ import { getFeaturedMovies } from "@/lib/featured-movies.functions";
 import { useSiteConfig, applyMovieConfig } from "@/lib/site-config";
 
 export const Route = createFileRoute("/movies")({
+  staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): { lang?: "عربي" | "عالمي" } => {
     const lang = search['lang'];
     return lang === "عربي" || lang === "عالمي" ? { lang } : {};

@@ -5,6 +5,7 @@ import { RoyalHome, royalThemeStyle } from "@/components/royal-home";
 import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   loader: async ({ context }) => {
     const shell = await context.queryClient.ensureQueryData(siteShellModeQuery);
     await context.queryClient.ensureQueryData(royalConfigQuery);

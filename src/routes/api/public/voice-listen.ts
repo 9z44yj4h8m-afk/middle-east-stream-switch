@@ -3,6 +3,7 @@ import { requireApiUser } from "@/lib/auth-request.server";
 
 // Transcribes a signed-in user's 20-second mic turn so the next bot can answer it.
 export const Route = createFileRoute("/api/public/voice-listen")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RoyalDashboard } from "@/components/admin/royal-dashboard";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 export const Route = createFileRoute("/platform-admin")({
+  staticData: { sitemap: false },
   ssr: false,
   validateSearch: (search: Record<string, unknown>): { applyTemplate?: string } =>
     typeof search["applyTemplate"] === "string" ? { applyTemplate: search["applyTemplate"] } : {},
