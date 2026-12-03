@@ -10,6 +10,7 @@ import {
   Radio,
   Film,
   BookOpen,
+  Link2,
   Mic,
   Users,
   MessageCircle,
@@ -166,9 +167,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
             </Button>
           )}
           {config.header.showLogin && (
-            <Button asChild variant="ghost" size="icon" title="دخول الأعضاء">
-              <Link to="/auth" aria-label="دخول الأعضاء">
-                <Users className="h-4 w-4" />
+            <Button asChild variant="ghost" size="icon" title="الروابط">
+              <Link to="/links" aria-label="الروابط">
+                <Link2 className="h-4 w-4" />
               </Link>
             </Button>
           )}
@@ -298,7 +299,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
         <RoyalLogo config={config} />
         <div>
           <Link to="/contact">التواصل</Link>
-          <Link to="/auth">دخول الأعضاء</Link>
+          <Link to="/links">الروابط</Link>
           <Link to="/chat">الدردشة</Link>
           <Link to="/bth-dashboard">لوحة البث</Link>
           <Link to="/portal">الأقسام</Link>

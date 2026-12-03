@@ -97,7 +97,7 @@ export function StudioLayoutBuilderPanel({
             <Switch dir="ltr" checked={draft.header.showSocial} onCheckedChange={(v) => setDraft((c) => ({ ...c, header: { ...c.header, showSocial: v } }))} />
           </label>
           <label className="flex items-center justify-between rounded-xl border border-border bg-background/50 p-3 text-sm">
-            <span>إظهار زر الدخول</span>
+            <span>إظهار زر الروابط</span>
             <Switch dir="ltr" checked={draft.header.showLogin} onCheckedChange={(v) => setDraft((c) => ({ ...c, header: { ...c.header, showLogin: v } }))} />
           </label>
           <label className="flex items-center justify-between rounded-xl border border-border bg-background/50 p-3 text-sm">

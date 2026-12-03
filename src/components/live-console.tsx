@@ -24,7 +24,7 @@ const destinations = [
   { to: "/iptv", label: "تطبيق IPTV" },
   { to: "/sections", label: "الأقسام" }, { to: "/movies", label: "الأفلام" },
   { to: "/bedouin-drama", label: "البدوية دراما" }, { to: "/vip", label: "سمارتر" },
-  { to: "/auth", label: "دخول الأعضاء" }, { to: "/chat", label: "الدردشة" },
+  { to: "/links", label: "الروابط" }, { to: "/chat", label: "الدردشة" },
   { to: "/voice-chat", label: "الشات الصوتي" }, { to: "/quran", label: "القرآن الكريم" },
   { to: "/contact", label: "التواصل" }, { to: "/admin", label: "لوحة التحكم" },
   { to: "/portal", label: "واجهة الأقسام السابقة" },
