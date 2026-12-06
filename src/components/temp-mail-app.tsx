@@ -30,18 +30,30 @@ import {
 } from "@/lib/temp-mail";
 
 async function callTempMailApi<T>(payload: Record<string, unknown>): Promise<T> {
-  const res = await fetch("/api/public/temp-mail", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) {
-    const err = new Error(data.error || "تعذّر الاتصال بخدمة البريد المؤقت.") as Error & { status?: number };
-    err.status = res.status;
-    throw err;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 15_000);
+  try {
+    const res = await fetch("/api/public/temp-mail", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+    if (!res.ok) {
+      const err = new Error(data.error || "تعذّر الاتصال بخدمة البريد المؤقت.") as Error & { status?: number };
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new Error("استغرق إنشاء البريد وقتًا أطول من المعتاد، أعد المحاولة.");
+    }
+    throw e;
+  } finally {
+    window.clearTimeout(timer);
   }
-  return data;
 }
 
 export function TempMailApp() {
@@ -62,6 +74,7 @@ export function TempMailApp() {
   const [statusError, setStatusError] = useState<string | null>(null);
   const knownIdsRef = useRef<Set<string>>(new Set());
   const didInitialPollRef = useRef(false);
+  const bootstrappedRef = useRef(false);
 
   const fetchDomains = useCallback(async () => {
     try {
@@ -152,6 +165,8 @@ export function TempMailApp() {
 
   // Hydrate stored session or auto-create a fresh mailbox on first visit
   useEffect(() => {
+    if (bootstrappedRef.current) return;
+    bootstrappedRef.current = true;
     const stored = readStoredTempMailSession();
     if (stored) {
       setSession(stored);

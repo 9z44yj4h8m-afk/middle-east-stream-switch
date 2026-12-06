@@ -7,7 +7,10 @@ import {
   generateRandomUsername,
   isValidTempMailUsername,
   normalizeTempMailUsername,
+  parseFromHeader,
+  stripHtmlToText,
 } from "./temp-mail";
+import { parseProviderToken } from "./temp-mail-providers.server";
 
 describe("temp-mail helpers", () => {
   it("normalizes and validates custom usernames safely", () => {
@@ -57,5 +60,27 @@ describe("temp-mail helpers", () => {
     expect(formatCountdown(45 * 60 * 1000)).toBe("45:00");
     expect(formatCountdown(75_000)).toBe("01:15");
     expect(formatCountdown(0)).toBe("00:00");
+  });
+
+  it("parses sender headers and strips HTML cleanly", () => {
+    expect(parseFromHeader('"PUMA" <info@email.eu.puma.com>')).toEqual({
+      name: "PUMA",
+      address: "info@email.eu.puma.com",
+    });
+    expect(parseFromHeader("plain@example.com")).toEqual({ name: "", address: "plain@example.com" });
+    expect(stripHtmlToText("<p>رمز التحقق <b>491820</b></p><script>x()</script>")).toBe("رمز التحقق 491820");
+  });
+
+  it("validates provider tokens and rejects disallowed domains", () => {
+    expect(parseProviderToken("tmplus:fast99@mailto.plus")).toEqual({
+      provider: "tmplus",
+      address: "fast99@mailto.plus",
+    });
+    expect(parseProviderToken("maildrop:fast99")).toEqual({
+      provider: "maildrop",
+      mailbox: "fast99",
+    });
+    expect(() => parseProviderToken("tmplus:fast99@evil.example")).toThrow();
+    expect(() => parseProviderToken("maildrop:../etc")).toThrow();
   });
 });

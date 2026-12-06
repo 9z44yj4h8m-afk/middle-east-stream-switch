@@ -7,8 +7,14 @@ export const TEMP_MAIL_MAX_TTL_MS = 180 * 60 * 1000;
 export const TEMP_MAIL_POLL_INTERVAL_MS = 8000;
 
 export const TEMP_MAIL_USERNAME_RE = /^[a-z0-9][a-z0-9._-]{1,22}[a-z0-9]$/i;
-export const TEMP_MAIL_ID_RE = /^[A-Za-z0-9_-]{6,80}$/;
+export const TEMP_MAIL_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 export const TEMP_MAIL_DOMAIN_RE = /^[a-z0-9.-]{3,120}\.[a-z]{2,24}$/i;
+export const TEMP_MAIL_PLUS_DOMAINS = ["mailto.plus", "fexpost.com", "fexbox.org"] as const;
+export const TEMP_MAIL_DEFAULT_DOMAINS = [
+  ...TEMP_MAIL_PLUS_DOMAINS,
+  "maildrop.cc",
+  "guerrillamailblock.com",
+] as const;
 
 const TokenSchema = z
   .string()
@@ -182,6 +188,35 @@ export function formatArabicMessageTime(iso: string, now = Date.now()): string {
   if (diffSec < 3600) return `منذ ${Math.max(1, Math.floor(diffSec / 60))} د`;
   if (diffSec < 86400) return `منذ ${Math.floor(diffSec / 3600)} س`;
   return new Date(ts).toLocaleDateString("ar-SA", { month: "short", day: "numeric" });
+}
+
+export function parseFromHeader(raw: string): TempMailAddress {
+  const trimmed = raw.trim();
+  if (!trimmed) return { address: "", name: "" };
+  const angleMatch = trimmed.match(/^(.*?)<\s*([^<>\s]+@[^<>\s]+)\s*>$/);
+  if (angleMatch) {
+    const name = (angleMatch[1] ?? "").trim().replace(/^["']+|["']+$/g, "");
+    const address = (angleMatch[2] ?? "").trim();
+    return { address, name };
+  }
+  return { address: trimmed, name: "" };
+}
+
+export function stripHtmlToText(html: string): string {
+  return html
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
 }
 
 export function readStoredTempMailSession(now = Date.now()): TempMailSession | null {
