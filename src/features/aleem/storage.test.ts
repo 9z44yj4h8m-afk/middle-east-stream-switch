@@ -1,18 +1,39 @@
 import { describe, expect, it } from "vitest";
 import documentHtml from "./document.html?raw";
 import { getAleemDashboardHtml, matchesAleemPin } from "./panel.server";
-import { encodeAleemState, isAleemLock, readAleemSave, readAleemUnlock } from "./storage";
+import { encodeAleemState, isAleemLock, parseAleemState, readAleemSave, readAleemSaveRequest, readAleemUnlock } from "./storage";
 
 describe("isolated Aleem state bridge", () => {
   it("accepts only the page-specific state message", () => {
     const value = JSON.stringify({ plots: [], texts: { companyName: "عليم" } });
     expect(readAleemSave({ type: "aleem:save", value })).toBe(value);
     expect(readAleemSave({ type: "other", value })).toBeNull();
+    expect(readAleemSaveRequest({ type: "aleem:save", value, requestId: "save-1" })).toEqual({
+      value,
+      requestId: "save-1",
+    });
   });
-  it("rejects invalid and oversized state", () => {
+  it("rejects invalid, unsafe, and oversized state", () => {
     expect(readAleemSave({ type: "aleem:save", value: "broken" })).toBeNull();
     expect(readAleemSave({ type: "aleem:save", value: "a".repeat(4_000_001) })).toBeNull();
     expect(readAleemSave({ type: "aleem:save", value: "{}" })).toBeNull();
+    expect(
+      parseAleemState(
+        JSON.stringify({
+          plots: [{ id: "1", images: ["javascript:alert(1)"] }],
+          texts: { companyName: "عليم" },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      parseAleemState(
+        JSON.stringify({
+          plots: [{ id: "1", images: ["https://example.com/a.jpg", "data:image/jpeg;base64,abc"] }],
+          texts: { companyName: "عليم" },
+          layout: "grid",
+        }),
+      ),
+    ).not.toBeNull();
   });
   it("prevents stored text from breaking out of the bootstrap script", () => {
     const text = '</script><script>alert(1)</script>';
@@ -46,5 +67,7 @@ describe("Aleem dashboard PIN gate", () => {
     expect(documentHtml).not.toMatch(/pin\s*===/i);
     expect(getAleemDashboardHtml()).toContain('id="adminDashboardModal"');
     expect(getAleemDashboardHtml()).toContain("lockAdminPanel()");
+    expect(getAleemDashboardHtml()).not.toContain("على هذا الجهاز");
+    expect(documentHtml).not.toContain("على هذا الجهاز");
   });
 });

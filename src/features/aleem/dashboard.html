@@ -7,7 +7,7 @@
                     </div>
                     <div>
                         <h2 class="font-black text-base sm:text-lg text-txtMain leading-none">لوحة تحكم شركة عليم العقارية</h2>
-                        <span class="text-[11px] text-txtMuted font-bold">إدارة النصوص والإعلانات والخدمات — التعديلات محفوظة على هذا الجهاز فقط</span>
+                        <span class="text-[11px] text-txtMuted font-bold">إدارة النصوص والإعلانات والخدمات — التعديلات تُحفظ مباشرة للموقع ولجميع الزوار</span>
                     </div>
                 </div>
 
@@ -151,7 +151,7 @@
                         <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 pt-2">
                             <button type="submit" id="adSubmitBtn" class="px-6 py-3 rounded-xl bg-primary hover:bg-primaryDark text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
                                 <i class="fa-solid fa-check"></i>
-                                <span>حفظ الإعلان على هذا الجهاز</span>
+                                <span>حفظ الإعلان ونشره</span>
                             </button>
                         </div>
                     </form>
@@ -287,24 +287,24 @@
                 <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow space-y-6">
                     <div>
                         <h3 class="text-lg font-black text-txtMain">أنظمة الألوان المعتمدة</h3>
-                        <p class="text-xs text-txtMuted mt-0.5">اختر نظام الألوان المناسب (الافتراضي: أخضر عليم الرسمي)</p>
+                        <p class="text-xs text-txtMuted mt-0.5">اختر نظام الألوان المناسب — التغيير من هنا يُحفظ مباشرة للموقع ولجميع الزوار</p>
                         <div id="adminThemesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
                     </div>
 
                     <div class="pt-5 border-t border-borderCol">
                         <h3 class="text-lg font-black text-txtMain">قوالب ونماذج عرض العقارات</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                            <button onclick="setLayoutMode('accordion')" id="adminLayout-accordion" class="p-4 rounded-2xl border-2 text-right transition">
+                            <button onclick="setLayoutMode('accordion', true)" id="adminLayout-accordion" class="p-4 rounded-2xl border-2 text-right transition">
                                 <i class="fa-solid fa-layer-group text-xl text-primary mb-2 block"></i>
                                 <p class="font-extrabold text-sm text-txtMain">نموذج التطوير العقاري</p>
                                 <p class="text-xs text-txtMuted mt-1">قوائم بلوكات قابلة للطي وبطاقات رأسية</p>
                             </button>
-                            <button onclick="setLayoutMode('grid')" id="adminLayout-grid" class="p-4 rounded-2xl border-2 text-right transition">
+                            <button onclick="setLayoutMode('grid', true)" id="adminLayout-grid" class="p-4 rounded-2xl border-2 text-right transition">
                                 <i class="fa-solid fa-grip text-xl text-primary mb-2 block"></i>
                                 <p class="font-extrabold text-sm text-txtMain">نموذج الشبكة العصرية</p>
                                 <p class="text-xs text-txtMuted mt-1">عرض بطاقات بصور كبيرة في شبكة متجاوبة</p>
                             </button>
-                            <button onclick="setLayoutMode('list')" id="adminLayout-list" class="p-4 rounded-2xl border-2 text-right transition">
+                            <button onclick="setLayoutMode('list', true)" id="adminLayout-list" class="p-4 rounded-2xl border-2 text-right transition">
                                 <i class="fa-solid fa-list text-xl text-primary mb-2 block"></i>
                                 <p class="font-extrabold text-sm text-txtMain">نموذج القائمة التفصيلية</p>
                                 <p class="text-xs text-txtMuted mt-1">جدول بطاقات أفقي للمقارنة السريعة</p>

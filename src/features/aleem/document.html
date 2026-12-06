@@ -651,7 +651,7 @@
         const STORAGE_KEY = 'aleem_real_estate_v1';
         const aleemStorage = {
             getItem: () => window.aleemInitialState || null,
-            setItem: (_key, value) => parent.postMessage({type: 'aleem:save', value}, '*')
+            setItem: (_key, value, requestId) => parent.postMessage({type: 'aleem:save', value, requestId}, '*')
         };
 
         // 1. أنظمة الألوان الخمسة (الافتراضي: أخضر عليم الرسمي المطابق للشعار)
@@ -861,22 +861,46 @@
         let currentSlideIndex = 0;
         let openBlocksState = {};
         let tempAdImages = [];
+        let pendingSaveMessages = {};
+        let saveRequestSeq = 0;
 
         function loadAppState() {
             try {
                 const saved = aleemStorage.getItem(STORAGE_KEY);
-                if (saved) return JSON.parse(saved);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                            ...parsed,
+                            texts: { ...DEFAULT_DATA.texts, ...(parsed.texts || {}) }
+                        };
+                    }
+                }
             } catch (e) {
-                console.warn('تعذر القراءة من localStorage', e);
+                console.warn('تعذر قراءة بيانات الموقع المحفوظة', e);
             }
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
 
-        function persistState() {
+        function isAdminDashboardMounted() {
+            return Boolean(document.getElementById('adminDashboardModal'));
+        }
+
+        function persistState(successMessage) {
             try {
-                aleemStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const serialized = JSON.stringify(appState);
+                if (serialized.length > 4000000) {
+                    showToast('تعذر حفظ التعديلات: حجم الصور كبير جداً، يرجى تقليل عدد الصور');
+                    return;
+                }
+                const requestId = 'save-' + (++saveRequestSeq);
+                if (successMessage) {
+                    pendingSaveMessages[requestId] = successMessage;
+                }
+                aleemStorage.setItem(STORAGE_KEY, serialized, requestId);
             } catch (e) {
-                showToast('تنبيه: حجم الصور كبير جداً للتخزين المحلي، يفضل تقليل عدد الصور');
+                showToast('تعذر تجهيز البيانات للحفظ، حاول مرة أخرى');
             }
         }
 
@@ -892,22 +916,30 @@
         }
 
         // ==================== تطبيق الثيم ونموذج التصميم ====================
-        function applyTheme(themeKey) {
+        function applyThemeVisual(themeKey) {
             const themeObj = COLOR_THEMES[themeKey] || COLOR_THEMES.aleemGreen;
-            appState.theme = themeKey;
+            appState.theme = COLOR_THEMES[themeKey] ? themeKey : 'aleemGreen';
             const root = document.documentElement;
             Object.entries(themeObj.vars).forEach(([cssVar, val]) => {
                 root.style.setProperty(cssVar, val);
             });
-            persistState();
             renderThemeSelectors();
         }
 
-        function setLayoutMode(mode) {
+        function applyTheme(themeKey, saveGlobal = false) {
+            applyThemeVisual(themeKey);
+            if (saveGlobal && isAdminDashboardMounted()) {
+                persistState('تم حفظ نظام الألوان للموقع ولجميع الزوار');
+            }
+        }
+
+        function setLayoutMode(mode, saveGlobal = false) {
             appState.layout = mode;
-            persistState();
             updateLayoutButtonsUI();
             applyFilters();
+            if (saveGlobal && isAdminDashboardMounted()) {
+                persistState('تم حفظ نموذج العرض للموقع ولجميع الزوار');
+            }
         }
 
         function updateLayoutButtonsUI() {
@@ -945,7 +977,7 @@
                     const isSelected = appState.theme === key;
                     const card = document.createElement('button');
                     card.type = 'button';
-                    card.onclick = () => applyTheme(key);
+                    card.onclick = () => applyTheme(key, gridId === 'adminThemesGrid');
                     card.className = `p-3 rounded-2xl border-2 text-right transition flex items-center justify-between gap-2 ${isSelected ? 'border-primary bg-primaryLight/50' : 'border-borderCol bg-surfaceAlt/50 hover:border-primary/40'}`;
                     card.innerHTML = `
                         <div>
@@ -1422,6 +1454,21 @@
                 unmountAdminDashboard();
                 refreshEntireUI();
                 showToast('تم قفل لوحة التحكم');
+            } else if (event.data.type === 'aleem:save-result') {
+                const reqId = typeof event.data.requestId === 'string' ? event.data.requestId : '';
+                const successMsg = reqId ? pendingSaveMessages[reqId] : null;
+                if (reqId) delete pendingSaveMessages[reqId];
+                if (event.data.ok) {
+                    if (successMsg) showToast(successMsg);
+                } else if (event.data.error === 'unauthorized') {
+                    unmountAdminDashboard();
+                    showToast('انتهت جلسة لوحة التحكم — أعد إدخال الرقم السري للحفظ');
+                    openAdminLoginModal();
+                } else if (event.data.error === 'too_large') {
+                    showToast('تعذر حفظ التعديلات: حجم الصور كبير جداً، يرجى تقليل عدد الصور');
+                } else {
+                    showToast('تعذر حفظ التعديلات على الموقع، حاول مرة أخرى');
+                }
             }
         });
 
@@ -1472,9 +1519,8 @@
                 shortDesc: document.getElementById('cfgShortDesc').value,
                 longDesc: document.getElementById('cfgLongDesc').value
             };
-            persistState();
             syncTextsAndStats();
-            showToast('تم حفظ وتحديث جميع نصوص الموقع بنجاح');
+            persistState('تم حفظ وتحديث جميع نصوص الموقع للجميع');
         }
 
         // رفع صور الإعلان
@@ -1561,14 +1607,12 @@
             if (editId) {
                 const idx = appState.plots.findIndex(p => p.id === editId);
                 if (idx !== -1) appState.plots[idx] = plotData;
-                showToast('تم تحديث بيانات الإعلان بنجاح');
             } else {
                 appState.plots.unshift(plotData);
                 openBlocksState[plotData.block] = true;
-                showToast('تم حفظ الإعلان على هذا الجهاز');
             }
 
-            persistState();
+            persistState(editId ? 'تم تحديث بيانات الإعلان وحفظها للجميع' : 'تم حفظ الإعلان ونشره لجميع الزوار');
             resetAdForm();
             renderAdminPlotsList();
             refreshEntireUI();
@@ -1605,7 +1649,7 @@
             tempAdImages = [];
             renderAdImagesPreview();
             document.getElementById('adFormHeading').innerHTML = `<i class="fa-solid fa-circle-plus text-primary"></i> <span>إضافة إعلان أرض / وحدة جديدة بالصور</span>`;
-            document.getElementById('adSubmitBtn').innerHTML = `<i class="fa-solid fa-check"></i> <span>حفظ الإعلان على هذا الجهاز</span>`;
+            document.getElementById('adSubmitBtn').innerHTML = `<i class="fa-solid fa-check"></i> <span>حفظ الإعلان ونشره</span>`;
             document.getElementById('cancelEditAdBtn').classList.add('hidden');
         }
 
@@ -1613,18 +1657,16 @@
             const plot = appState.plots.find(p => p.id === id);
             if (plot) {
                 plot.status = newStatus;
-                persistState();
                 refreshEntireUI();
-                showToast('تم تحديث حالة القطعة');
+                persistState('تم تحديث حالة القطعة للجميع');
             }
         }
 
         function deletePlotAd(id) {
             appState.plots = appState.plots.filter(p => p.id !== id);
-            persistState();
             renderAdminPlotsList();
             refreshEntireUI();
-            showToast('تم حذف الإعلان بنجاح');
+            persistState('تم حذف الإعلان وتحديث الموقع للجميع');
         }
 
         function renderAdminPlotsList() {
@@ -1676,13 +1718,11 @@
 
             if (idx >= 0) {
                 appState.services[idx] = item;
-                showToast('تم تعديل الخدمة بنجاح');
             } else {
                 appState.services.push(item);
-                showToast('تمت إضافة الخدمة الجديدة');
             }
 
-            persistState();
+            persistState(idx >= 0 ? 'تم تعديل الخدمة وحفظها للجميع' : 'تمت إضافة الخدمة ونشرها للجميع');
             resetServiceForm();
             renderAdminServicesList();
             renderServices();
@@ -1708,10 +1748,9 @@
 
         function deleteServiceItem(idx) {
             appState.services.splice(idx, 1);
-            persistState();
             renderAdminServicesList();
             renderServices();
-            showToast('تم حذف الخدمة');
+            persistState('تم حذف الخدمة وتحديث الموقع للجميع');
         }
 
         function renderAdminServicesList() {
@@ -1741,13 +1780,12 @@
 
         function resetAllToDefault() {
             appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            persistState();
-            applyTheme(appState.theme);
+            applyThemeVisual(appState.theme);
             populateTextsForm();
             renderAdminPlotsList();
             renderAdminServicesList();
             refreshEntireUI();
-            showToast('تمت استعادة كافة بيانات شركة عليم العقارية الافتراضية');
+            persistState('تمت استعادة البيانات الافتراضية وحفظها للجميع');
         }
 
         // ==================== النوافذ المنبثقة العامة ====================
@@ -1848,7 +1886,7 @@
         }
 
         function refreshEntireUI() {
-            applyTheme(appState.theme);
+            applyThemeVisual(appState.theme);
             updateLayoutButtonsUI();
             syncTextsAndStats();
             renderGallery();

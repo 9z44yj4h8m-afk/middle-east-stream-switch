@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import documentHtml from "./document.html?raw";
-import { lockAleemPanel, unlockAleemPanel } from "./gate.functions";
-import { ALEEM_STORAGE_KEY, encodeAleemState, isAleemLock, readAleemSave, readAleemUnlock } from "./storage";
+import { lockAleemPanel, saveAleemSiteState, unlockAleemPanel } from "./gate.functions";
+import { ALEEM_MAX_STATE_LENGTH, encodeAleemState, isAleemLock, readAleemSaveRequest, readAleemUnlock } from "./storage";
 
-export function AleemPage({ initialPanelHtml }: { initialPanelHtml: string | null }) {
+export function AleemPage({
+  initialPanelHtml,
+  initialState,
+}: {
+  initialPanelHtml: string | null;
+  initialState: string | null;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [document, setDocument] = useState<string | null>(null);
   const unlockPanel = useServerFn(unlockAleemPanel);
   const lockPanel = useServerFn(lockAleemPanel);
+  const saveSiteState = useServerFn(saveAleemSiteState);
   const initialPanelRef = useRef(initialPanelHtml);
+  const initialStateRef = useRef(initialState);
 
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(ALEEM_STORAGE_KEY);
-      if (saved && !readAleemSave({ type: "aleem:save", value: saved })) saved = null;
-    } catch { /* Storage can be unavailable in private browsing. */ }
-    const bootstrap = `<script>window.aleemInitialState=${encodeAleemState(saved)};window.aleemInitialPanel=${encodeAleemState(initialPanelRef.current)};</script>`;
+    const bootstrap = `<script>window.aleemInitialState=${encodeAleemState(initialStateRef.current)};window.aleemInitialPanel=${encodeAleemState(initialPanelRef.current)};</script>`;
     const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; frame-src https://www.openstreetmap.org; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
     setDocument(documentHtml.replace("<head>", `<head>${policy}${bootstrap}`));
     const receive = (event: MessageEvent<unknown>) => {
@@ -40,13 +43,33 @@ export function AleemPage({ initialPanelHtml }: { initialPanelHtml: string | nul
           });
         return;
       }
-      const value = readAleemSave(event.data);
-      if (!value) return;
-      try { window.localStorage.setItem(ALEEM_STORAGE_KEY, value); } catch { /* Leave the current session usable. */ }
+      if (event.data && typeof event.data === "object" && "type" in event.data && event.data.type === "aleem:save") {
+        const raw = event.data as { value?: unknown; requestId?: unknown };
+        const requestId = typeof raw.requestId === "string" && raw.requestId.length <= 64 ? raw.requestId : null;
+        const saveReq = readAleemSaveRequest(event.data);
+        if (!saveReq) {
+          const error = typeof raw.value === "string" && raw.value.length > ALEEM_MAX_STATE_LENGTH ? "too_large" : "invalid";
+          frame.current?.contentWindow?.postMessage({ type: "aleem:save-result", requestId, ok: false, error }, "*");
+          return;
+        }
+        void saveSiteState({ data: { value: saveReq.value } })
+          .then((result) => {
+            frame.current?.contentWindow?.postMessage(
+              { type: "aleem:save-result", requestId: saveReq.requestId, ok: result.ok, error: result.ok ? null : result.error },
+              "*",
+            );
+          })
+          .catch(() => {
+            frame.current?.contentWindow?.postMessage(
+              { type: "aleem:save-result", requestId: saveReq.requestId, ok: false, error: "save_failed" },
+              "*",
+            );
+          });
+      }
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [lockPanel, unlockPanel]);
+  }, [lockPanel, saveSiteState, unlockPanel]);
 
   if (!document) return <div className="fixed inset-0 flex items-center justify-center bg-background text-foreground" dir="rtl">جارٍ فتح عليم…</div>;
   return <iframe ref={frame} title="شركة عليم العقارية" srcDoc={document} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" className="fixed inset-0 z-40 h-dvh w-full border-0 bg-background" />;

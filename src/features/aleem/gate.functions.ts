@@ -17,11 +17,12 @@ function sessionConfig() {
 export const getAleemPanelState = createServerFn({ method: "GET" }).handler(async () => {
   setResponseHeader("cache-control", "private, no-store");
   const session = await useSession<AleemPanelSession>(sessionConfig());
+  const { getAleemDashboardHtml, readAleemSiteState } = await import("./panel.server");
+  const savedState = await readAleemSiteState();
   if (!session.data.unlocked) {
-    return { unlocked: false as const, dashboardHtml: null as string | null };
+    return { unlocked: false as const, dashboardHtml: null as string | null, savedState };
   }
-  const { getAleemDashboardHtml } = await import("./panel.server");
-  return { unlocked: true as const, dashboardHtml: getAleemDashboardHtml() };
+  return { unlocked: true as const, dashboardHtml: getAleemDashboardHtml(), savedState };
 });
 
 export const unlockAleemPanel = createServerFn({ method: "POST" })
@@ -45,3 +46,15 @@ export const lockAleemPanel = createServerFn({ method: "POST" }).handler(async (
   await session.clear();
   return { ok: true as const };
 });
+
+export const saveAleemSiteState = createServerFn({ method: "POST" })
+  .inputValidator((data: { value: string }) => ({ value: typeof data?.value === "string" ? data.value : "" }))
+  .handler(async ({ data }) => {
+    setResponseHeader("cache-control", "private, no-store");
+    const session = await useSession<AleemPanelSession>(sessionConfig());
+    if (!session.data.unlocked) {
+      return { ok: false as const, error: "unauthorized" as const };
+    }
+    const { writeAleemSiteState } = await import("./panel.server");
+    return writeAleemSiteState(data.value);
+  });

@@ -1,3 +1,3 @@
 - Render the supplied real-estate document in an opaque-origin sandbox with compiled styles so it cannot access the main site's session or change its appearance.
-- Persist only validated Aleem state messages from the mounted frame under its dedicated device-local key; never pass site credentials into the frame.
-- Gate the Aleem dashboard markup behind a server-verified PIN session (`ALEEM_PANEL_PIN` + `ALEEM_SESSION_SECRET`) returned only when unlocked, with edits kept device-local; booking opens a prepared WhatsApp request and must not claim receipt before sending.
+- Store validated Aleem site state in `public.aleem_site_state` (public reads via publishable server client; writes gated server-side by the verified PIN session cookie `aleem-panel` and `supabaseAdmin`); never pass site credentials into the frame.
+- Gate the Aleem dashboard markup and global saves behind `ALEEM_PANEL_PIN` + `ALEEM_SESSION_SECRET`; public customizer switches stay view-only for visitors, and booking opens a prepared WhatsApp request without claiming receipt before sending.

@@ -98,6 +98,25 @@ export type Database = {
         }
         Relationships: []
       }
+      aleem_site_state: {
+        Row: {
+          id: string
+          state: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          state: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          state?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       channel_overrides: {
         Row: {
           category: string | null
