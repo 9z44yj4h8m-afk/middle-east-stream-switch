@@ -19,6 +19,7 @@ import { Route as Admin_aiRouteImport } from './routes/admin_ai'
 import { Route as AhmedRouteImport } from './routes/ahmed'
 import { Route as AiRouteImport } from './routes/ai'
 import { Route as Ai1RouteImport } from './routes/ai1'
+import { Route as AleemRouteImport } from './routes/aleem'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BedouinDramaRouteImport } from './routes/bedouin-drama'
@@ -120,6 +121,11 @@ const AiRoute = AiRouteImport.update({
 const Ai1Route = Ai1RouteImport.update({
   id: '/ai1',
   path: '/ai1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AleemRoute = AleemRouteImport.update({
+  id: '/aleem',
+  path: '/aleem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -395,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/ahmed': typeof AhmedRoute
   '/ai': typeof AiRoute
   '/ai1': typeof Ai1Route
+  '/aleem': typeof AleemRoute
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
@@ -459,6 +466,7 @@ export interface FileRoutesByTo {
   '/ahmed': typeof AhmedRoute
   '/ai': typeof AiRoute
   '/ai1': typeof Ai1Route
+  '/aleem': typeof AleemRoute
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
@@ -524,6 +532,7 @@ export interface FileRoutesById {
   '/ahmed': typeof AhmedRoute
   '/ai': typeof AiRoute
   '/ai1': typeof Ai1Route
+  '/aleem': typeof AleemRoute
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
@@ -590,6 +599,7 @@ export interface FileRouteTypes {
     | '/ahmed'
     | '/ai'
     | '/ai1'
+    | '/aleem'
     | '/app'
     | '/auth'
     | '/bedouin-drama'
@@ -654,6 +664,7 @@ export interface FileRouteTypes {
     | '/ahmed'
     | '/ai'
     | '/ai1'
+    | '/aleem'
     | '/app'
     | '/auth'
     | '/bedouin-drama'
@@ -718,6 +729,7 @@ export interface FileRouteTypes {
     | '/ahmed'
     | '/ai'
     | '/ai1'
+    | '/aleem'
     | '/app'
     | '/auth'
     | '/bedouin-drama'
@@ -783,6 +795,7 @@ export interface RootRouteChildren {
   AhmedRoute: typeof AhmedRoute
   AiRoute: typeof AiRoute
   Ai1Route: typeof Ai1Route
+  AleemRoute: typeof AleemRoute
   AppRoute: typeof AppRoute
   AuthRoute: typeof AuthRoute
   BedouinDramaRoute: typeof BedouinDramaRoute
@@ -907,6 +920,13 @@ declare module '@tanstack/react-router' {
       path: '/ai1'
       fullPath: '/ai1'
       preLoaderRoute: typeof Ai1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aleem': {
+      id: '/aleem'
+      path: '/aleem'
+      fullPath: '/aleem'
+      preLoaderRoute: typeof AleemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -1287,6 +1307,7 @@ const rootRouteChildren: RootRouteChildren = {
   AhmedRoute: AhmedRoute,
   AiRoute: AiRoute,
   Ai1Route: Ai1Route,
+  AleemRoute: AleemRoute,
   AppRoute: AppRoute,
   AuthRoute: AuthRoute,
   BedouinDramaRoute: BedouinDramaRoute,
