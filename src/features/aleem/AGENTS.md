@@ -1,3 +1,3 @@
 - Render the supplied real-estate document in an opaque-origin sandbox with compiled styles so it cannot access the main site's session or change its appearance.
 - Persist only validated Aleem state messages from the mounted frame under its dedicated device-local key; never pass site credentials into the frame.
-- The imported editor is a device-local preview, not shared owner administration; booking opens a prepared WhatsApp request and must not claim receipt before sending.
+- Gate the Aleem dashboard markup behind a server-verified PIN session (`ALEEM_PANEL_PIN` + `ALEEM_SESSION_SECRET`) returned only when unlocked, with edits kept device-local; booking opens a prepared WhatsApp request and must not claim receipt before sending.

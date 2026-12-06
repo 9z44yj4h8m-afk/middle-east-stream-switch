@@ -503,7 +503,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- ==================== بوابة الدخول السريع للوحة التحكم ================= -->
+    <!-- ==================== بوابة الدخول للوحة التحكم ======================= -->
     <!-- ===================================================================== -->
     <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
         <div onclick="closeModal('adminLoginModal')" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
@@ -513,341 +513,22 @@
             </div>
             <div>
                 <h3 class="text-xl font-black text-txtMain">لوحة تحكم شركة عليم العقارية</h3>
-                <p class="text-xs text-txtMuted mt-1">رمز الدخول الافتراضي للمعاينة هو: <strong class="text-primary font-mono text-sm">1234</strong></p>
+                <p class="text-xs text-txtMuted mt-1">أدخل الرقم السري لفتح لوحة التحكم</p>
             </div>
 
-            <div class="space-y-3">
-                <input type="password" id="adminPinInput" placeholder="أدخل الرمز (1234)" maxlength="6" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-4 py-3 text-center font-mono text-lg tracking-widest text-txtMain focus:outline-none focus:border-primary">
-                <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">الرمز غير صحيح، جرب 1234</p>
+            <form id="adminLoginForm" onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input type="password" inputmode="numeric" id="adminPinInput" placeholder="أدخل الرقم السري" maxlength="12" autocomplete="current-password" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-4 py-3 text-center font-mono text-lg tracking-widest text-txtMain focus:outline-none focus:border-primary">
+                <p id="pinErrorMsg" class="text-xs text-red-600 font-bold hidden">الرقم السري غير صحيح</p>
                 
-                <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-primary hover:bg-primaryDark text-white font-bold text-sm shadow-md transition">
+                <button id="adminLoginSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-primary hover:bg-primaryDark text-white font-bold text-sm shadow-md transition">
                     تسجيل الدخول
                 </button>
-
-                <button onclick="quickAdminLogin()" class="w-full py-2.5 rounded-xl bg-surfaceAlt hover:bg-primaryLight text-txtMain hover:text-primary border border-borderCol font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                    <i class="fa-solid fa-bolt text-accent"></i>
-                    <span>دخول سريع بضغطة واحدة (للمعاينة)</span>
-                </button>
-            </div>
+            </form>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ==================== لوحة التحكم الإدارية المتكاملة ================== -->
-    <!-- ===================================================================== -->
-    <div id="adminDashboardModal" class="fixed inset-0 z-50 hidden bg-pageBg overflow-y-auto">
-        <div class="sticky top-0 z-30 bg-surface border-b border-borderCol px-4 py-3 shadow-xs">
-            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
-                        <i class="fa-solid fa-sliders"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-black text-base sm:text-lg text-txtMain leading-none">لوحة تحكم شركة عليم العقارية</h2>
-                        <span class="text-[11px] text-txtMuted font-bold">إدارة النصوص والإعلانات والخدمات — التعديلات محفوظة على هذا الجهاز فقط</span>
-                    </div>
-                </div>
+    <div id="aleemDashboardMount"></div>
 
-                <div class="flex items-center gap-2">
-                    <button onclick="resetAllToDefault()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span class="hidden sm:inline">استعادة الافتراضي</span>
-                    </button>
-                    <button onclick="closeAdminDashboard()" class="px-4 py-2 rounded-xl bg-primary hover:bg-primaryDark text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
-                        <i class="fa-solid fa-eye"></i>
-                        <span>معاينة الموقع</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- تبويبات لوحة التحكم -->
-            <div class="max-w-5xl mx-auto mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
-                <button onclick="switchAdminTab('ads')" id="tabBtn-ads" class="admin-tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-plus-circle"></i>
-                    <span>إضافة وإدارة الأراضي</span>
-                </button>
-                <button onclick="switchAdminTab('texts')" id="tabBtn-texts" class="admin-tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                    <span>تعديل الكتابات والعناوين</span>
-                </button>
-                <button onclick="switchAdminTab('services')" id="tabBtn-services" class="admin-tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-briefcase"></i>
-                    <span>إدارة الخدمات العقارية</span>
-                </button>
-                <button onclick="switchAdminTab('appearance')" id="tabBtn-appearance" class="admin-tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-palette"></i>
-                    <span>نماذج التصاميم والألوان</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="max-w-5xl mx-auto p-4 pb-20 space-y-6">
-
-            <!-- ========== التبويب 1: إدارة الأراضي والإعلانات ========== -->
-            <div id="adminTab-ads" class="admin-tab-content space-y-6">
-                <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow">
-                    <div class="flex items-center justify-between pb-4 border-b border-borderCol">
-                        <h3 id="adFormHeading" class="text-lg font-black text-txtMain flex items-center gap-2">
-                            <i class="fa-solid fa-circle-plus text-primary"></i>
-                            <span>إضافة إعلان أرض / وحدة جديدة بالصور</span>
-                        </h3>
-                        <button type="button" id="cancelEditAdBtn" onclick="resetAdForm()" class="hidden text-xs font-bold text-red-600 hover:underline">
-                            إلغاء التعديل والعودة للإضافة
-                        </button>
-                    </div>
-
-                    <form id="adManagementForm" onsubmit="savePlotAd(event)" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <input type="hidden" id="editPlotId">
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">اسم / رقم القطعة <span class="text-red-500">*</span></label>
-                            <input type="text" id="adName" required placeholder="مثال: قطعة أرض رقم A-110" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">البلوك / الجهة <span class="text-red-500">*</span></label>
-                            <input type="text" id="adBlock" required placeholder="مثال: البلوك الشمالي - أراضي سكنية" list="blockSuggestions" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                            <datalist id="blockSuggestions">
-                                <option value="البلوك الشمالي - أراضي سكنية">
-                                <option value="البلوك الجنوبي - أراضي تجارية وسكنية">
-                                <option value="البلوك الغربي - قطع مميزة">
-                            </datalist>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">نوع الاستخدام</label>
-                            <select id="adType" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                                <option value="سكني">سكني</option>
-                                <option value="تجاري">تجاري</option>
-                                <option value="استثماري">استثماري</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">المساحة (م²) <span class="text-red-500">*</span></label>
-                            <input type="number" id="adArea" required min="50" placeholder="420" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">السعر الإجمالي (ر.س) <span class="text-red-500">*</span></label>
-                            <input type="number" id="adPrice" required min="10000" placeholder="1250000" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">حالة الإعلان</label>
-                            <select id="adStatus" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                                <option value="available">متاح للبيع</option>
-                                <option value="reserved">محجوز</option>
-                                <option value="sold">مباع</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الواجهة</label>
-                            <input type="text" id="adFacing" required placeholder="مثال: واجهة شمالية" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">عرض الشارع</label>
-                            <input type="text" id="adStreet" required placeholder="مثال: شارع 20م" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الأبعاد (واجهة × عمق)</label>
-                            <input type="text" id="adDimensions" placeholder="مثال: 16م × 26.25م" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain focus:outline-none focus:border-primary">
-                        </div>
-
-                        <!-- قسم رفع وإضافة الصور للإعلان -->
-                        <div class="sm:col-span-2 lg:col-span-3 bg-surfaceAlt rounded-2xl p-4 border border-dashed border-primary/40 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <label class="text-xs sm:text-sm font-extrabold text-txtMain flex items-center gap-1.5">
-                                    <i class="fa-solid fa-images text-primary"></i>
-                                    <span>صور الإعلان والمخطط (تظهر في البطاقة ومعرض الصور الرئيسي)</span>
-                                </label>
-                                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-primary text-white font-bold text-xs hover:bg-primaryDark transition flex items-center gap-1.5 shadow-xs">
-                                    <i class="fa-solid fa-upload"></i>
-                                    <span>رفع صور من الجهاز</span>
-                                    <input type="file" id="adImageFileInput" accept="image/*" multiple onchange="handleAdImageUpload(event)" class="hidden">
-                                </label>
-                            </div>
-
-                            <div class="flex gap-2">
-                                <input type="url" id="adImageUrlInput" placeholder="أو الصق رابط صورة مباشر (https://...)" class="flex-1 rounded-xl border border-borderCol bg-surface px-3 py-2 text-xs text-txtMain focus:outline-none focus:border-primary">
-                                <button type="button" onclick="addAdImageUrl()" class="px-4 py-2 rounded-xl bg-surface border border-borderCol hover:bg-primaryLight text-txtMain font-bold text-xs transition">
-                                    إضافة الرابط
-                                </button>
-                            </div>
-
-                            <div id="adImagesPreviewList" class="flex flex-wrap gap-2.5 pt-1"></div>
-                        </div>
-
-                        <div class="sm:col-span-2 lg:col-span-3 flex items-center justify-end gap-2 pt-2">
-                            <button type="submit" id="adSubmitBtn" class="px-6 py-3 rounded-xl bg-primary hover:bg-primaryDark text-white font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                                <i class="fa-solid fa-check"></i>
-                                <span>حفظ الإعلان على هذا الجهاز</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- قائمة جميع الأراضي الحالية للإدارة -->
-                <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-black text-txtMain">الأراضي والإعلانات المنشورة (<span id="adminPlotsCount">0</span>)</h3>
-                        <span class="text-xs text-txtMuted">يمكنك تعديل الحالة فوراً أو حذف أي إعلان</span>
-                    </div>
-                    <div id="adminPlotsList" class="space-y-3"></div>
-                </div>
-            </div>
-
-            <!-- ========== التبويب 2: تعديل النصوص والعناوين ========== -->
-            <div id="adminTab-texts" class="admin-tab-content hidden">
-                <form onsubmit="saveSiteTexts(event)" class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow space-y-5">
-                    <div class="flex items-center justify-between pb-3 border-b border-borderCol">
-                        <h3 class="text-lg font-black text-txtMain">تخصيص نصوص وعناوين الموقع</h3>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primaryDark text-white font-bold text-xs sm:text-sm shadow-sm transition">
-                            حفظ كافة التعديلات
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">اسم الشركة العقارية</label>
-                            <input type="text" id="cfgCompanyName" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الاسم بالإنجليزية</label>
-                            <input type="text" id="cfgCompanySub" dir="ltr" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain text-right">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">عنوان المشروع / المخطط الرئيسي</label>
-                            <input type="text" id="cfgProjectTitle" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">شارة الميزة (مثال: إفراغ فوري)</label>
-                            <input type="text" id="cfgProjectTag" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الموقع الجغرافي (المدينة والحي)</label>
-                            <input type="text" id="cfgProjectLocation" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">أوقات المعاينة والزيارة</label>
-                            <input type="text" id="cfgVisitingHours" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">اسم المطور العقاري</label>
-                            <input type="text" id="cfgDeveloperName" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">رقم رخصة الإعلان (فال)</label>
-                            <input type="text" id="cfgLicenseNumber" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">رقم الجوال للاتصال المباشر</label>
-                            <input type="text" id="cfgPhone" dir="ltr" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain text-right">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">رقم الواتساب (مع رمز الدولة 966)</label>
-                            <input type="text" id="cfgWhatsapp" dir="ltr" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain text-right">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">عنوان قسم الأراضي</label>
-                            <input type="text" id="cfgPlotsTitle" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">عنوان قسم الخدمات</label>
-                            <input type="text" id="cfgServicesTitle" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الوصف المختصر تحت العنوان</label>
-                            <textarea id="cfgShortDesc" rows="2" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2 text-sm text-txtMain"></textarea>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-txtMuted mb-1">النبذة التفصيلية عن المخطط والبنية التحتية</label>
-                            <textarea id="cfgLongDesc" rows="3" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2 text-sm text-txtMain"></textarea>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-end pt-2">
-                        <button type="submit" class="px-6 py-3 rounded-xl bg-primary hover:bg-primaryDark text-white font-extrabold text-sm shadow-md transition">
-                            حفظ وتطبيق النصوص
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- ========== التبويب 3: إدارة الخدمات العقارية ========== -->
-            <div id="adminTab-services" class="admin-tab-content hidden space-y-6">
-                <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow">
-                    <h3 id="serviceFormHeading" class="text-lg font-black text-txtMain mb-4">إضافة خدمة عقارية جديدة</h3>
-                    <form onsubmit="saveServiceItem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <input type="hidden" id="editServiceIndex" value="-1">
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">اسم الخدمة <span class="text-red-500">*</span></label>
-                            <input type="text" id="srvTitleInput" required placeholder="مثال: التمويل العقاري" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-txtMuted mb-1">الأيقونة</label>
-                            <select id="srvIconInput" class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm font-bold text-txtMain">
-                                <option value="fa-bullhorn">مكبر صوت (تسويق)</option>
-                                <option value="fa-building-user">مبنى (إدارة أملاك)</option>
-                                <option value="fa-scale-balanced">ميزان (تقييم عقاري)</option>
-                                <option value="fa-compass-drafting">مخطط هندسي (تطوير)</option>
-                                <option value="fa-chart-line">رسم بياني (استشارات)</option>
-                                <option value="fa-hand-holding-dollar">تمويل واستثمار</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-3">
-                            <label class="block text-xs font-bold text-txtMuted mb-1">وصف الخدمة <span class="text-red-500">*</span></label>
-                            <input type="text" id="srvDescInput" required placeholder="وصف مختصر لما تقدمه هذه الخدمة للعملاء..." class="w-full rounded-xl border border-borderCol bg-surfaceAlt px-3.5 py-2.5 text-sm text-txtMain">
-                        </div>
-                        <div class="sm:col-span-3 flex justify-end gap-2">
-                            <button type="button" id="cancelEditSrvBtn" onclick="resetServiceForm()" class="hidden px-4 py-2.5 rounded-xl bg-surfaceAlt text-txtMain font-bold text-xs">إلغاء</button>
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm shadow-sm">حفظ الخدمة</button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow space-y-3">
-                    <h3 class="text-lg font-black text-txtMain">الخدمات الحالية</h3>
-                    <div id="adminServicesList" class="space-y-2.5"></div>
-                </div>
-            </div>
-
-            <!-- ========== التبويب 4: التصاميم والألوان داخل لوحة التحكم ========== -->
-            <div id="adminTab-appearance" class="admin-tab-content hidden">
-                <div class="bg-surface rounded-3xl p-5 sm:p-6 border border-borderCol card-shadow space-y-6">
-                    <div>
-                        <h3 class="text-lg font-black text-txtMain">أنظمة الألوان المعتمدة</h3>
-                        <p class="text-xs text-txtMuted mt-0.5">اختر نظام الألوان المناسب (الافتراضي: أخضر عليم الرسمي)</p>
-                        <div id="adminThemesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
-                    </div>
-
-                    <div class="pt-5 border-t border-borderCol">
-                        <h3 class="text-lg font-black text-txtMain">قوالب ونماذج عرض العقارات</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                            <button onclick="setLayoutMode('accordion')" id="adminLayout-accordion" class="p-4 rounded-2xl border-2 text-right transition">
-                                <i class="fa-solid fa-layer-group text-xl text-primary mb-2 block"></i>
-                                <p class="font-extrabold text-sm text-txtMain">نموذج التطوير العقاري</p>
-                                <p class="text-xs text-txtMuted mt-1">قوائم بلوكات قابلة للطي وبطاقات رأسية</p>
-                            </button>
-                            <button onclick="setLayoutMode('grid')" id="adminLayout-grid" class="p-4 rounded-2xl border-2 text-right transition">
-                                <i class="fa-solid fa-grip text-xl text-primary mb-2 block"></i>
-                                <p class="font-extrabold text-sm text-txtMain">نموذج الشبكة العصرية</p>
-                                <p class="text-xs text-txtMuted mt-1">عرض بطاقات بصور كبيرة في شبكة متجاوبة</p>
-                            </button>
-                            <button onclick="setLayoutMode('list')" id="adminLayout-list" class="p-4 rounded-2xl border-2 text-right transition">
-                                <i class="fa-solid fa-list text-xl text-primary mb-2 block"></i>
-                                <p class="font-extrabold text-sm text-txtMain">نموذج القائمة التفصيلية</p>
-                                <p class="text-xs text-txtMuted mt-1">جدول بطاقات أفقي للمقارنة السريعة</p>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- ==================== نافذة الحجز + نافذة الكروكي + نافذة الخريطة ==================== -->
     <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
@@ -1642,52 +1323,107 @@
         // ==================== منطق لوحة التحكم (Admin Logic) ==================
         // =====================================================================
         let isAdminAuthenticated = false;
+        let isCheckingAdminPin = false;
+
+        function mountAdminDashboard(html) {
+            const mount = document.getElementById('aleemDashboardMount');
+            if (!mount || typeof html !== 'string' || !html) return;
+            mount.innerHTML = html;
+            isAdminAuthenticated = true;
+        }
+
+        function unmountAdminDashboard() {
+            isAdminAuthenticated = false;
+            document.body.style.overflow = '';
+            const mount = document.getElementById('aleemDashboardMount');
+            if (mount) mount.innerHTML = '';
+        }
 
         function openAdminAccess() {
-            if (isAdminAuthenticated) {
+            if (isAdminAuthenticated && document.getElementById('adminDashboardModal')) {
                 openAdminDashboard();
             } else {
-                document.getElementById('adminPinInput').value = '';
-                document.getElementById('pinErrorMsg').classList.add('hidden');
+                const input = document.getElementById('adminPinInput');
+                const err = document.getElementById('pinErrorMsg');
+                input.value = '';
+                err.classList.add('hidden');
                 const modal = document.getElementById('adminLoginModal');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                setTimeout(() => input.focus(), 50);
             }
         }
 
-        function verifyAdminPin() {
+        function verifyAdminPin(e) {
+            if (e) e.preventDefault();
+            if (isCheckingAdminPin) return;
             const pin = document.getElementById('adminPinInput').value.trim();
-            if (pin === '1234') {
-                isAdminAuthenticated = true;
-                closeModal('adminLoginModal');
-                openAdminDashboard();
-            } else {
-                document.getElementById('pinErrorMsg').classList.remove('hidden');
+            const err = document.getElementById('pinErrorMsg');
+            if (!pin) {
+                err.textContent = 'الرجاء إدخال الرقم السري';
+                err.classList.remove('hidden');
+                return;
             }
+            err.classList.add('hidden');
+            isCheckingAdminPin = true;
+            const btn = document.getElementById('adminLoginSubmitBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'جارٍ التحقق...';
+            }
+            parent.postMessage({ type: 'aleem:unlock', pin }, '*');
         }
 
-        function quickAdminLogin() {
-            isAdminAuthenticated = true;
-            closeModal('adminLoginModal');
-            openAdminDashboard();
+        function lockAdminPanel() {
+            parent.postMessage({ type: 'aleem:lock' }, '*');
         }
 
         function openAdminDashboard() {
+            const modal = document.getElementById('adminDashboardModal');
+            if (!modal) return;
             populateTextsForm();
             renderAdminPlotsList();
             renderAdminServicesList();
             renderThemeSelectors();
             updateLayoutButtonsUI();
             switchAdminTab('ads');
-            document.getElementById('adminDashboardModal').classList.remove('hidden');
+            modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
 
         function closeAdminDashboard() {
-            document.getElementById('adminDashboardModal').classList.add('hidden');
+            const modal = document.getElementById('adminDashboardModal');
+            if (modal) modal.classList.add('hidden');
             document.body.style.overflow = '';
             refreshEntireUI();
         }
+
+        window.addEventListener('message', (event) => {
+            if (event.source !== parent || !event.data || typeof event.data !== 'object') return;
+            if (event.data.type === 'aleem:unlock-result') {
+                isCheckingAdminPin = false;
+                const btn = document.getElementById('adminLoginSubmitBtn');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'تسجيل الدخول';
+                }
+                if (event.data.ok && typeof event.data.dashboardHtml === 'string') {
+                    mountAdminDashboard(event.data.dashboardHtml);
+                    closeModal('adminLoginModal');
+                    openAdminDashboard();
+                } else {
+                    const err = document.getElementById('pinErrorMsg');
+                    err.textContent = 'الرقم السري غير صحيح';
+                    err.classList.remove('hidden');
+                    const input = document.getElementById('adminPinInput');
+                    if (input) input.select();
+                }
+            } else if (event.data.type === 'aleem:locked') {
+                unmountAdminDashboard();
+                refreshEntireUI();
+                showToast('تم قفل لوحة التحكم');
+            }
+        });
 
         function switchAdminTab(tabName) {
             document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
@@ -2121,6 +1857,9 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.aleemInitialPanel === 'string' && window.aleemInitialPanel) {
+                mountAdminDashboard(window.aleemInitialPanel);
+            }
             refreshEntireUI();
         });
     </script>

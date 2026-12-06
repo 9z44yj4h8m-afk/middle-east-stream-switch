@@ -15,3 +15,15 @@ export function readAleemSave(data: unknown): string | null {
 export function encodeAleemState(value: string | null): string {
   return JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 }
+
+export function readAleemUnlock(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("type" in data) || data.type !== "aleem:unlock" || !("pin" in data)) return null;
+  if (typeof data.pin !== "string") return null;
+  const pin = data.pin.trim();
+  if (!pin || pin.length > 64) return null;
+  return pin;
+}
+
+export function isAleemLock(data: unknown): boolean {
+  return Boolean(data && typeof data === "object" && "type" in data && data.type === "aleem:lock");
+}

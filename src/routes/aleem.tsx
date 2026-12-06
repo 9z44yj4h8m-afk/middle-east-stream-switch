@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getAleemPanelState } from "@/features/aleem/gate.functions";
 import { AleemPage } from "@/features/aleem/page";
 
 export const Route = createFileRoute("/aleem")({
   staticData: { sitemap: true },
+  loader: () => getAleemPanelState(),
   head: () => ({
     meta: [
       { title: "شركة عليم العقارية | المغني" },
@@ -14,5 +16,8 @@ export const Route = createFileRoute("/aleem")({
     ],
     links: [{ rel: "canonical", href: "https://almoghani.net/aleem" }],
   }),
-  component: AleemPage,
+  component: function AleemRoute() {
+    const { dashboardHtml } = Route.useLoaderData();
+    return <AleemPage initialPanelHtml={dashboardHtml} />;
+  },
 });
