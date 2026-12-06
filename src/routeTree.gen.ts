@@ -45,6 +45,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScheduleAdminRouteImport } from './routes/schedule-admin'
 import { Route as SectionsRouteImport } from './routes/sections'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SmsRouteImport } from './routes/sms'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as UnlockRouteImport } from './routes/unlock'
@@ -250,6 +251,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SmsRoute = SmsRouteImport.update({
+  id: '/sms',
+  path: '/sms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
   id: '/subscription',
   path: '/subscription',
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sms': typeof SmsRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sms': typeof SmsRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/schedule-admin': typeof ScheduleAdminRoute
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sms': typeof SmsRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -598,6 +607,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/sitemap.xml'
+    | '/sms'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -660,6 +670,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/sitemap.xml'
+    | '/sms'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -722,6 +733,7 @@ export interface FileRouteTypes {
     | '/schedule-admin'
     | '/sections'
     | '/sitemap.xml'
+    | '/sms'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -785,6 +797,7 @@ export interface RootRouteChildren {
   ScheduleAdminRoute: typeof ScheduleAdminRoute
   SectionsRoute: typeof SectionsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SmsRoute: typeof SmsRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TemplatesRoute: typeof TemplatesRoute
   UnlockRoute: typeof UnlockRoute
@@ -1065,6 +1078,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sms': {
+      id: '/sms'
+      path: '/sms'
+      fullPath: '/sms'
+      preLoaderRoute: typeof SmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subscription': {
       id: '/subscription'
       path: '/subscription'
@@ -1273,6 +1293,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScheduleAdminRoute: ScheduleAdminRoute,
   SectionsRoute: SectionsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SmsRoute: SmsRoute,
   SubscriptionRoute: SubscriptionRoute,
   TemplatesRoute: TemplatesRoute,
   UnlockRoute: UnlockRoute,
