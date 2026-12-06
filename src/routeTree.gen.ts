@@ -67,6 +67,7 @@ import { Route as ApiPublicBotVoiceTurnRouteImport } from './routes/api/public/b
 import { Route as ApiPublicBrandMediaRouteImport } from './routes/api/public/brand-media'
 import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
+import { Route as ApiPublicSmsReceiverRouteImport } from './routes/api/public/sms-receiver'
 import { Route as ApiPublicTempMailRouteImport } from './routes/api/public/temp-mail'
 import { Route as ApiPublicVoiceListenRouteImport } from './routes/api/public/voice-listen'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -361,6 +362,11 @@ const ApiPublicIptvRoute = ApiPublicIptvRouteImport.update({
   path: '/api/public/iptv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSmsReceiverRoute = ApiPublicSmsReceiverRouteImport.update({
+  id: '/api/public/sms-receiver',
+  path: '/api/public/sms-receiver',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTempMailRoute = ApiPublicTempMailRouteImport.update({
   id: '/api/public/temp-mail',
   path: '/api/public/temp-mail',
@@ -437,6 +443,7 @@ export interface FileRoutesByFullPath {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -500,6 +507,7 @@ export interface FileRoutesByTo {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -564,6 +572,7 @@ export interface FileRoutesById {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -629,6 +638,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/sms-receiver'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -692,6 +702,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/sms-receiver'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -755,6 +766,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/sms-receiver'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -819,6 +831,7 @@ export interface RootRouteChildren {
   ApiPublicBrandMediaRoute: typeof ApiPublicBrandMediaRoute
   ApiPublicHlsRoute: typeof ApiPublicHlsRoute
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
+  ApiPublicSmsReceiverRoute: typeof ApiPublicSmsReceiverRoute
   ApiPublicTempMailRoute: typeof ApiPublicTempMailRoute
   ApiPublicVoiceListenRoute: typeof ApiPublicVoiceListenRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1232,6 +1245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIptvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sms-receiver': {
+      id: '/api/public/sms-receiver'
+      path: '/api/public/sms-receiver'
+      fullPath: '/api/public/sms-receiver'
+      preLoaderRoute: typeof ApiPublicSmsReceiverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/temp-mail': {
       id: '/api/public/temp-mail'
       path: '/api/public/temp-mail'
@@ -1315,6 +1335,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBrandMediaRoute: ApiPublicBrandMediaRoute,
   ApiPublicHlsRoute: ApiPublicHlsRoute,
   ApiPublicIptvRoute: ApiPublicIptvRoute,
+  ApiPublicSmsReceiverRoute: ApiPublicSmsReceiverRoute,
   ApiPublicTempMailRoute: ApiPublicTempMailRoute,
   ApiPublicVoiceListenRoute: ApiPublicVoiceListenRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
