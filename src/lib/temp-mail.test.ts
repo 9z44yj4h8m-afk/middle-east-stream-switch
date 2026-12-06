@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   TempMailRequestSchema,
   buildSafeEmailSrcDoc,
@@ -10,7 +10,27 @@ import {
   parseFromHeader,
   stripHtmlToText,
 } from "./temp-mail";
-import { parseProviderToken } from "./temp-mail-providers.server";
+import { createResilientMailbox, parseProviderToken } from "./temp-mail-providers.server";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("mail provider failover", () => {
+  it("creates a real provider session without waiting for a stalled first provider", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url.includes("tempmail.plus")) return new Promise<Response>(() => {});
+      if (url.includes("maildrop.cc")) return Response.json({ data: { status: "operational" } });
+      return new Response(null, { status: 503 });
+    }));
+    const result = await createResilientMailbox({ username: "ahmed2026" });
+    expect(result.session.address).toBe("ahmed2026@maildrop.cc");
+    expect(result.session.token).toBe("maildrop:ahmed2026");
+  });
+
+  it("fails honestly if every real provider is unavailable", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    await expect(createResilientMailbox({})).rejects.toMatchObject({ status: 503 });
+  });
+});
 
 describe("temp-mail helpers", () => {
   it("normalizes and validates custom usernames safely", () => {

@@ -30,29 +30,40 @@ import {
 } from "@/lib/temp-mail";
 
 async function callTempMailApi<T>(payload: Record<string, unknown>): Promise<T> {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 15_000);
-  try {
-    const res = await fetch("/api/public/temp-mail", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    const data = (await res.json().catch(() => ({}))) as T & { error?: string };
-    if (!res.ok) {
-      const err = new Error(data.error || "تعذّر الاتصال بخدمة البريد المؤقت.") as Error & { status?: number };
-      err.status = res.status;
-      throw err;
+  const canRetry = ["create", "domains", "messages", "message"].includes(String(payload["action"]));
+  for (let attempt = 0; ; attempt += 1) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), payload["action"] === "create" ? 45_000 : 15_000);
+    try {
+      const res = await fetch("/api/public/temp-mail", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+      if (!res.ok) {
+        const err = new Error(data.error || "تعذّر الاتصال بخدمة البريد المؤقت.") as Error & { status?: number };
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    } catch (e) {
+      const status = e instanceof Error ? (e as Error & { status?: number }).status : undefined;
+      const transient = status === 502 || status === 503 || status === 504 || e instanceof TypeError
+        || (e instanceof DOMException && e.name === "AbortError");
+      if (canRetry && attempt === 0 && transient) {
+        window.clearTimeout(timer);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 750));
+        continue;
+      }
+      if (e instanceof DOMException && e.name === "AbortError") {
+        throw new Error("تعذّر الاتصال بخدمة البريد في الوقت المحدد، أعد المحاولة.");
+      }
+      throw e;
+    } finally {
+      window.clearTimeout(timer);
     }
-    return data;
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "AbortError") {
-      throw new Error("استغرق إنشاء البريد وقتًا أطول من المعتاد، أعد المحاولة.");
-    }
-    throw e;
-  } finally {
-    window.clearTimeout(timer);
   }
 }
 
@@ -75,6 +86,7 @@ export function TempMailApp() {
   const knownIdsRef = useRef<Set<string>>(new Set());
   const didInitialPollRef = useRef(false);
   const bootstrappedRef = useRef(false);
+  const pollingTokenRef = useRef<string | null>(null);
 
   const fetchDomains = useCallback(async () => {
     try {
@@ -91,6 +103,10 @@ export function TempMailApp() {
       setCreating(true);
       setStatusError(null);
       try {
+        const payload: Record<string, unknown> = { action: "create" };
+        if (opts?.username) payload["username"] = opts.username;
+        if (opts?.domain) payload["domain"] = opts.domain;
+        const res = await callTempMailApi<{ session: TempMailSession; domains: string[] }>(payload);
         if (opts?.replaceOld) {
           void callTempMailApi({
             action: "delete_account",
@@ -98,10 +114,6 @@ export function TempMailApp() {
             accountId: opts.replaceOld.accountId,
           }).catch(() => {});
         }
-        const payload: Record<string, unknown> = { action: "create" };
-        if (opts?.username) payload["username"] = opts.username;
-        if (opts?.domain) payload["domain"] = opts.domain;
-        const res = await callTempMailApi<{ session: TempMailSession; domains: string[] }>(payload);
         saveStoredTempMailSession(res.session);
         setSession(res.session);
         setRemainingMs(Math.max(0, res.session.expiresAt - Date.now()));
@@ -128,6 +140,8 @@ export function TempMailApp() {
 
   const refreshInbox = useCallback(
     async (activeSession: TempMailSession, manual = false) => {
+      if (pollingTokenRef.current === activeSession.token) return;
+      pollingTokenRef.current = activeSession.token;
       setRefreshing(true);
       try {
         const res = await callTempMailApi<{ messages: TempMailMessageSummary[] }>({
@@ -153,10 +167,13 @@ export function TempMailApp() {
           setSelectedId(null);
           setSelectedDetail(null);
           setStatusError("انتهت صلاحية البريد السابق، أنشئ بريدًا جديدًا للمتابعة.");
-        } else if (manual) {
-          toast.error(e instanceof Error ? e.message : "تعذّر التحديث الآن.");
+        } else {
+          const message = e instanceof Error ? e.message : "تعذّر التحديث الآن.";
+          setStatusError(message);
+          if (manual) toast.error(message);
         }
       } finally {
+        if (pollingTokenRef.current === activeSession.token) pollingTokenRef.current = null;
         setRefreshing(false);
       }
     },

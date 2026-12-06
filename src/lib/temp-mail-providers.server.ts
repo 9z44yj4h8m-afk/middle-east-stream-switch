@@ -36,6 +36,8 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Re
   if (!headers.has("User-Agent")) headers.set("User-Agent", UA_HEADER);
   try {
     return await fetch(url, { ...init, headers, signal: controller.signal });
+  } catch {
+    throw new TempMailProviderError("تعذّر الاتصال بخدمة البريد مؤقتًا، أعد المحاولة.", 502);
   } finally {
     clearTimeout(timer);
   }
@@ -401,9 +403,13 @@ export async function createResilientMailbox(opts: {
     }
   } else {
     attempts.push(
-      () => createTempMailPlus(username),
-      () => createMaildrop(username),
-      () => createGuerrilla(customUsername),
+      // Independent providers must not queue behind a stalled service.
+      // Only mail.tm creates a password-protected account, so keep it last.
+      () => Promise.any([
+        createTempMailPlus(username),
+        createMaildrop(username),
+        createGuerrilla(customUsername),
+      ]),
       () => createMailTm(username),
     );
   }
