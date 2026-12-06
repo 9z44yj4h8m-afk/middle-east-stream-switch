@@ -33,6 +33,7 @@ import { Route as IptvRouteImport } from './routes/iptv'
 import { Route as LinksRouteImport } from './routes/links'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as LiveChatRouteImport } from './routes/live-chat'
+import { Route as MailRouteImport } from './routes/mail'
 import { Route as ManageChannelsRouteImport } from './routes/manage-channels'
 import { Route as MicRouteImport } from './routes/mic'
 import { Route as MoviesRouteImport } from './routes/movies'
@@ -65,6 +66,7 @@ import { Route as ApiPublicBotVoiceTurnRouteImport } from './routes/api/public/b
 import { Route as ApiPublicBrandMediaRouteImport } from './routes/api/public/brand-media'
 import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
+import { Route as ApiPublicTempMailRouteImport } from './routes/api/public/temp-mail'
 import { Route as ApiPublicVoiceListenRouteImport } from './routes/api/public/voice-listen'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -186,6 +188,11 @@ const LiveRoute = LiveRouteImport.update({
 const LiveChatRoute = LiveChatRouteImport.update({
   id: '/live-chat',
   path: '/live-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MailRoute = MailRouteImport.update({
+  id: '/mail',
+  path: '/mail',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManageChannelsRoute = ManageChannelsRouteImport.update({
@@ -348,6 +355,11 @@ const ApiPublicIptvRoute = ApiPublicIptvRouteImport.update({
   path: '/api/public/iptv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTempMailRoute = ApiPublicTempMailRouteImport.update({
+  id: '/api/public/temp-mail',
+  path: '/api/public/temp-mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVoiceListenRoute = ApiPublicVoiceListenRouteImport.update({
   id: '/api/public/voice-listen',
   path: '/api/public/voice-listen',
@@ -385,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
+  '/mail': typeof MailRoute
   '/manage-channels': typeof ManageChannelsRoute
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
@@ -417,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -445,6 +459,7 @@ export interface FileRoutesByTo {
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
+  '/mail': typeof MailRoute
   '/manage-channels': typeof ManageChannelsRoute
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
@@ -477,6 +492,7 @@ export interface FileRoutesByTo {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -506,6 +522,7 @@ export interface FileRoutesById {
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
   '/live-chat': typeof LiveChatRoute
+  '/mail': typeof MailRoute
   '/manage-channels': typeof ManageChannelsRoute
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
@@ -538,6 +555,7 @@ export interface FileRoutesById {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -568,6 +586,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/live'
     | '/live-chat'
+    | '/mail'
     | '/manage-channels'
     | '/mic'
     | '/movies'
@@ -600,6 +619,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -628,6 +648,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/live'
     | '/live-chat'
+    | '/mail'
     | '/manage-channels'
     | '/mic'
     | '/movies'
@@ -660,6 +681,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
   id:
@@ -688,6 +710,7 @@ export interface FileRouteTypes {
     | '/links'
     | '/live'
     | '/live-chat'
+    | '/mail'
     | '/manage-channels'
     | '/mic'
     | '/movies'
@@ -720,6 +743,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -749,6 +773,7 @@ export interface RootRouteChildren {
   LinksRoute: typeof LinksRoute
   LiveRoute: typeof LiveRoute
   LiveChatRoute: typeof LiveChatRoute
+  MailRoute: typeof MailRoute
   ManageChannelsRoute: typeof ManageChannelsRoute
   MicRoute: typeof MicRoute
   MoviesRoute: typeof MoviesRoute
@@ -781,6 +806,7 @@ export interface RootRouteChildren {
   ApiPublicBrandMediaRoute: typeof ApiPublicBrandMediaRoute
   ApiPublicHlsRoute: typeof ApiPublicHlsRoute
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
+  ApiPublicTempMailRoute: typeof ApiPublicTempMailRoute
   ApiPublicVoiceListenRoute: typeof ApiPublicVoiceListenRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -953,6 +979,13 @@ declare module '@tanstack/react-router' {
       path: '/live-chat'
       fullPath: '/live-chat'
       preLoaderRoute: typeof LiveChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mail': {
+      id: '/mail'
+      path: '/mail'
+      fullPath: '/mail'
+      preLoaderRoute: typeof MailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manage-channels': {
@@ -1179,6 +1212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIptvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/temp-mail': {
+      id: '/api/public/temp-mail'
+      path: '/api/public/temp-mail'
+      fullPath: '/api/public/temp-mail'
+      preLoaderRoute: typeof ApiPublicTempMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/voice-listen': {
       id: '/api/public/voice-listen'
       path: '/api/public/voice-listen'
@@ -1221,6 +1261,7 @@ const rootRouteChildren: RootRouteChildren = {
   LinksRoute: LinksRoute,
   LiveRoute: LiveRoute,
   LiveChatRoute: LiveChatRoute,
+  MailRoute: MailRoute,
   ManageChannelsRoute: ManageChannelsRoute,
   MicRoute: MicRoute,
   MoviesRoute: MoviesRoute,
@@ -1253,6 +1294,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBrandMediaRoute: ApiPublicBrandMediaRoute,
   ApiPublicHlsRoute: ApiPublicHlsRoute,
   ApiPublicIptvRoute: ApiPublicIptvRoute,
+  ApiPublicTempMailRoute: ApiPublicTempMailRoute,
   ApiPublicVoiceListenRoute: ApiPublicVoiceListenRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
