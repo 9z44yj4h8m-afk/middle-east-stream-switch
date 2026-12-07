@@ -49,5 +49,5 @@
 - /100 edits site_settings("voice_panel") (panel texts, colors, hidden/custom voices); custom voices store only a built-in provider ID plus delivery prompt.
 - Keep /ai backed by /api/public/almoghani-ai using the existing Gateway model; /admin_ai is a public owner sign-in shell with server-role-verified management endpoints, sharing site_settings("ai_page") and the validated logo relay. This preserves existing owner authentication while separating administration.
 - AI conversations and library files are owner-scoped under member-active RLS; guest history stays device-local and account caches are namespaced. Contact messages use a bounded server submission and admin-only inbox to protect private data.
-- Royal room “play here” embeds allow-listed existing content routes in its stage; keep separate page-opening links and existing route guards so inline viewing never bypasses access controls.
+- Royal room card/title actions open the uploaded design's small quick-view dialog without scrolling, retaining the selection in the stage after close; embed only allow-listed existing routes and preserve separate page links and route guards.
 

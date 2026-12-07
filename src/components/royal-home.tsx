@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ArrowUpLeft,
   BookOpen,
@@ -24,6 +25,7 @@ import {
   Star,
   Tv,
   Users,
+  X,
 } from "lucide-react";
 import { LivePlayer } from "@/components/live-player";
 import { Button } from "@/components/ui/button";
@@ -133,6 +135,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const { data: site } = useSiteConfig();
   const [playing, setPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<{ href: string; title: string } | null>(null);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [playerKey, setPlayerKey] = useState(0);
   const [stageMinimized, setStageMinimized] = useState(false);
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "error">("idle");
@@ -231,7 +234,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
     setPlayerKey((key) => key + 1);
     setStageMinimized(false);
     setPlaying(true);
-    stageRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    setQuickViewOpen(true);
   };
 
   return (
@@ -274,7 +277,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
         <section className="royal-room-card royal-room-stage-card" aria-label="شاشة العرض">
           <div
             ref={stageRef}
-            style={playing && (activeSection || !channel) ? undefined : stageStyle}
+            style={stageStyle}
             className={`royal-room-stage ${stageMinimized ? "royal-room-stage-minimized" : ""}`}
           >
             {playing && (activeSection || !channel) ? (
@@ -328,10 +331,10 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
               const Icon = icons[s.icon] ?? icons[s.id] ?? Crown;
               return (
                 <div className="royal-room-section" key={s.id} style={s.accentColor ? { borderColor: s.accentColor } : undefined}>
-                  <div className="royal-room-section-main">
+                  <Button variant="ghost" className="royal-room-section-main" aria-label={`عرض ${s.title}`} onClick={() => openInStage(href, s.title)}>
                     <span className="royal-room-section-icon">{image ? <img src={image} alt="" loading="lazy" /> : <Icon />}</span>
                     <span className="royal-room-section-copy"><strong>{s.title}</strong><small>{s.description || href}</small></span>
-                  </div>
+                  </Button>
                   <div className="royal-room-section-actions">
                     <Button variant="ghost" className="royal-room-section-play" aria-label={`تشغيل ${s.title} هنا`} onClick={() => openInStage(href, s.title)}><Play fill="currentColor" /> تشغيل هنا</Button>
                     <Button variant="ghost" size="icon-sm" asChild><a href={href} aria-label={`فتح ${s.title} في صفحته`}><ArrowUpLeft /></a></Button>
@@ -355,6 +358,23 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           <small>© {new Date().getFullYear()} {config.brand}</small>
         </footer>
       </main>
+      <DialogPrimitive.Root open={quickViewOpen} onOpenChange={setQuickViewOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="royal-room-quick-backdrop" />
+          <DialogPrimitive.Content className="royal-app royal-room-quick-card" style={royalThemeStyle(config)} dir="rtl" aria-describedby={undefined}>
+            <div className="royal-room-quick-header">
+              <DialogPrimitive.Title>{activeSection?.title}</DialogPrimitive.Title>
+              <DialogPrimitive.Close asChild><Button variant="ghost" size="icon-sm" aria-label="إغلاق المعاينة"><X /></Button></DialogPrimitive.Close>
+            </div>
+            <div className="royal-room-quick-frame">
+              {activeSection && <iframe src={activeSection.href} title={`معاينة ${activeSection.title}`} allow="autoplay; fullscreen; picture-in-picture; camera; microphone; clipboard-write; display-capture" allowFullScreen />}
+            </div>
+            <div className="royal-room-quick-footer">
+              <Button variant="link" asChild><a href={activeSection?.href} target="_blank" rel="noreferrer"><ArrowUpLeft /> فتح في صفحة كاملة</a></Button>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }
