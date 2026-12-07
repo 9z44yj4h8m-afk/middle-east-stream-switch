@@ -1495,6 +1495,8 @@
             document.getElementById('cfgLicenseNumber').value = t.licenseNumber;
             document.getElementById('cfgPhone').value = t.phone;
             document.getElementById('cfgWhatsapp').value = t.whatsapp;
+            document.getElementById('cfgBookingWhatsapp').value = t.bookingWhatsapp || '';
+            document.getElementById('cfgBookingIntro').value = t.bookingIntro || '';
             document.getElementById('cfgPlotsTitle').value = t.plotsTitle;
             document.getElementById('cfgServicesTitle').value = t.servicesTitle;
             document.getElementById('cfgShortDesc').value = t.shortDesc;
@@ -1514,6 +1516,8 @@
                 licenseNumber: document.getElementById('cfgLicenseNumber').value,
                 phone: document.getElementById('cfgPhone').value,
                 whatsapp: document.getElementById('cfgWhatsapp').value,
+                bookingWhatsapp: document.getElementById('cfgBookingWhatsapp').value,
+                bookingIntro: document.getElementById('cfgBookingIntro').value,
                 plotsTitle: document.getElementById('cfgPlotsTitle').value,
                 servicesTitle: document.getElementById('cfgServicesTitle').value,
                 shortDesc: document.getElementById('cfgShortDesc').value,
@@ -1827,11 +1831,21 @@
             e.preventDefault();
             const form = document.getElementById('bookingForm');
             const fields = form.querySelectorAll('input, textarea');
-            const message = [document.getElementById('bookingTargetLabel').textContent,
+            const t = appState.texts;
+            const number = String(t.bookingWhatsapp || t.whatsapp || '').replace(/[^0-9]/g, '');
+            const intro = (t.bookingIntro || '').trim() || ('السلام عليكم ' + t.companyName + '، أرغب بتقديم طلب حجز');
+            const message = [intro, document.getElementById('bookingTargetLabel').textContent,
                 'الاسم: ' + fields[0].value, 'الجوال: ' + fields[1].value,
-                'ملاحظات: ' + fields[2].value].join('\n');
-            window.open('https://wa.me/' + appState.texts.whatsapp.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
-            showToast('أرسل الطلب من واتساب لإكماله');
+                'ملاحظات: ' + (fields[2].value || '-')].join('\n');
+            const link = 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
+            const win = window.open(link, '_blank', 'noopener,noreferrer');
+            form.classList.add('hidden');
+            const done = document.getElementById('bookingSuccess');
+            done.classList.remove('hidden');
+            let a = document.getElementById('bookingWaDirect');
+            if (!a) { a = document.createElement('a'); a.id = 'bookingWaDirect'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'block w-full py-3 rounded-xl bg-whatsapp text-white font-bold text-sm'; a.textContent = 'فتح واتساب وإرسال الطلب'; done.insertBefore(a, done.lastElementChild); }
+            a.href = link;
+            showToast(win ? 'تم فتح واتساب — اضغط إرسال لإكمال الطلب' : 'اضغط زر واتساب لإرسال الطلب');
         }
 
         function openBlueprintModal(plotId) {
