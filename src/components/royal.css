@@ -1050,6 +1050,31 @@
   height: 170px;
   min-height: 170px;
 }
+.royal-room-stage:has(.royal-room-content-frame) {
+  width: 100%;
+  height: 620px;
+  aspect-ratio: auto;
+  max-height: 78dvh;
+  min-height: 290px;
+  scroll-margin-top: 90px;
+}
+.royal-room-stage-minimized:has(.royal-room-content-frame) {
+  height: 170px;
+  min-height: 170px;
+}
+.royal-room-stage:fullscreen:has(.royal-room-content-frame) {
+  height: 100dvh;
+  max-height: none;
+}
+.royal-room-content-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--royal-bg);
+}
 .royal-room-stage-idle {
   position: relative;
   display: flex;
@@ -1289,7 +1314,7 @@
   align-items: center;
   gap: 8px;
 }
-.royal-room-section-actions > span {
+.royal-room-section-actions > .royal-room-section-play {
   display: flex;
   min-height: 34px;
   flex: 1;
@@ -1303,7 +1328,7 @@
   font-size: 10px;
   font-weight: 800;
 }
-.royal-room-section-actions > span svg {
+.royal-room-section-actions > .royal-room-section-play svg {
   width: 12px;
   height: 12px;
 }

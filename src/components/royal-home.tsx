@@ -26,6 +26,7 @@ import {
   Users,
 } from "lucide-react";
 import { LivePlayer } from "@/components/live-player";
+import { Button } from "@/components/ui/button";
 import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
 import { useCatalog, useSiteConfig } from "@/lib/site-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
@@ -131,6 +132,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const catalog = useCatalog();
   const { data: site } = useSiteConfig();
   const [playing, setPlaying] = useState(false);
+  const [activeSection, setActiveSection] = useState<{ href: string; title: string } | null>(null);
   const [playerKey, setPlayerKey] = useState(0);
   const [stageMinimized, setStageMinimized] = useState(false);
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "error">("idle");
@@ -220,7 +222,16 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
 
   const refreshPlayer = () => {
     setPlayerKey((key) => key + 1);
-    if (channel) setPlaying(true);
+    setPlaying(true);
+  };
+
+  const openInStage = (href: string, title: string) => {
+    if (!royalDestinations.some((path) => path === href) || href === "/") return;
+    setActiveSection({ href, title });
+    setPlayerKey((key) => key + 1);
+    setStageMinimized(false);
+    setPlaying(true);
+    stageRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   };
 
   return (
@@ -263,16 +274,25 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
         <section className="royal-room-card royal-room-stage-card" aria-label="شاشة العرض">
           <div
             ref={stageRef}
-            style={stageStyle}
+            style={playing && (activeSection || !channel) ? undefined : stageStyle}
             className={`royal-room-stage ${stageMinimized ? "royal-room-stage-minimized" : ""}`}
           >
-            {playing && channel ? (
+            {playing && (activeSection || !channel) ? (
+              <iframe
+                key={playerKey}
+                className="royal-room-content-frame"
+                src={activeSection?.href ?? "/live"}
+                title={activeSection?.title ?? "البث المباشر"}
+                allow="autoplay; fullscreen; picture-in-picture; camera; microphone; clipboard-write; display-capture"
+                allowFullScreen
+              />
+            ) : playing && channel ? (
               <LivePlayer key={playerKey} channel={channel} compact />
             ) : (
               <div className="royal-room-stage-idle">
-                <button type="button" className="royal-room-play-orb" onClick={() => channel ? setPlaying(true) : window.location.assign("/live")} aria-label={channel ? `تشغيل ${channel.name}` : "فتح القنوات"}>
+                <Button variant="ghost" type="button" className="royal-room-play-orb" onClick={() => setPlaying(true)} aria-label={`تشغيل ${activeSection?.title ?? channel?.name ?? "البث المباشر"}`}>
                   <Play fill="currentColor" />
-                </button>
+                </Button>
                 <strong dir="ltr">{brandName} LIVE</strong>
                 <h2>{channel?.name ?? config.fallback.title}</h2>
                 <p>{channel ? "اضغط زر التشغيل لمشاهدة القناة داخل الشاشة." : config.fallback.message}</p>
@@ -282,13 +302,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           </div>
 
           <div className="royal-room-stage-actions">
-            {channel ? (
-              <button type="button" className="royal-room-button royal-room-button-accent" onClick={() => setPlaying((value) => !value)}>
-                <Play /> {playing ? "إيقاف المعاينة" : "تشغيل القناة"}
-              </button>
-            ) : (
-              <a className="royal-room-button royal-room-button-accent" href="/live"><Play /> مشاهدة القنوات</a>
-            )}
+            <Button variant="ghost" type="button" className="royal-room-button royal-room-button-accent" onClick={() => setPlaying((value) => !value)}>
+              <Play /> {playing ? "إيقاف المعاينة" : "تشغيل هنا"}
+            </Button>
             <button type="button" className="royal-room-button" onClick={() => setStageMinimized((value) => !value)}>
               {stageMinimized ? <Maximize2 /> : <Minimize2 />} {stageMinimized ? "توسيع الشاشة" : "تصغير الشاشة"}
             </button>
@@ -311,13 +327,16 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
             {sectionCards.map(({ section: s, image, href }) => {
               const Icon = icons[s.icon] ?? icons[s.id] ?? Crown;
               return (
-                <a className="royal-room-section" key={s.id} href={href} style={s.accentColor ? { borderColor: s.accentColor } : undefined}>
+                <div className="royal-room-section" key={s.id} style={s.accentColor ? { borderColor: s.accentColor } : undefined}>
                   <div className="royal-room-section-main">
                     <span className="royal-room-section-icon">{image ? <img src={image} alt="" loading="lazy" /> : <Icon />}</span>
                     <span className="royal-room-section-copy"><strong>{s.title}</strong><small>{s.description || href}</small></span>
                   </div>
-                  <div className="royal-room-section-actions"><span><Play fill="currentColor" /> تشغيل هنا</span><ArrowUpLeft /></div>
-                </a>
+                  <div className="royal-room-section-actions">
+                    <Button variant="ghost" className="royal-room-section-play" aria-label={`تشغيل ${s.title} هنا`} onClick={() => openInStage(href, s.title)}><Play fill="currentColor" /> تشغيل هنا</Button>
+                    <Button variant="ghost" size="icon-sm" asChild><a href={href} aria-label={`فتح ${s.title} في صفحته`}><ArrowUpLeft /></a></Button>
+                  </div>
+                </div>
               );
             })}
           </div>
