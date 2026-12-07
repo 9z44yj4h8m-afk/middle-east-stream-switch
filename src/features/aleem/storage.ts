@@ -13,45 +13,89 @@ function isSafeAssetUrl(value: unknown): boolean {
   );
 }
 
+const PALETTES = ["emerald-gold", "royal-dark", "sand-classic"];
+const VIEW_MODES = ["cards", "table", "map"];
+const DENSITIES = ["comfortable", "compact"];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isRecordList(value: unknown, max: number): value is Record<string, unknown>[] {
+  return Array.isArray(value) && value.length <= max && value.every(isRecord);
+}
+
+function isColor(value: unknown): boolean {
+  return value === undefined || value === "" || (typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value));
+}
+
+function oneOf(value: unknown, allowed: string[]): boolean {
+  return value === undefined || (typeof value === "string" && allowed.includes(value));
+}
+
+/** Validates the public site state. Booking requests are private and never part of it. */
 export function parseAleemState(value: string): Record<string, unknown> | null {
   if (typeof value !== "string" || value.length === 0 || value.length > ALEEM_MAX_STATE_LENGTH) return null;
   try {
     const state: unknown = JSON.parse(value);
-    if (!state || typeof state !== "object" || Array.isArray(state)) return null;
-    const record = state as Record<string, unknown>;
-    if (!Array.isArray(record["plots"])) return null;
-    if (!record["texts"] || typeof record["texts"] !== "object" || Array.isArray(record["texts"])) return null;
-    for (const val of Object.values(record["texts"] as Record<string, unknown>)) {
-      if (typeof val !== "string") return null;
+    if (!isRecord(state)) return null;
+    const brand = state["brand"];
+    if (!isRecord(brand)) return null;
+    for (const text of Object.values(brand)) {
+      if (typeof text !== "string" || text.length > 500) return null;
     }
-    for (const plot of record["plots"]) {
-      if (!plot || typeof plot !== "object" || Array.isArray(plot)) return null;
-      const images = (plot as Record<string, unknown>)["images"];
-      if (images !== undefined) {
-        if (!Array.isArray(images) || !images.every(isSafeAssetUrl)) return null;
-      }
+    const plots = state["plots"];
+    if (!isRecordList(plots, 500)) return null;
+    for (const plot of plots) {
+      if (plot["image"] !== undefined && !isSafeAssetUrl(plot["image"])) return null;
+      if (plot["blueprint"] !== undefined && !isSafeAssetUrl(plot["blueprint"])) return null;
     }
-    if (record["services"] !== undefined && !Array.isArray(record["services"])) return null;
-    if (record["baseGallery"] !== undefined) {
-      if (!Array.isArray(record["baseGallery"])) return null;
-      for (const item of record["baseGallery"]) {
-        if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-        if (!isSafeAssetUrl((item as Record<string, unknown>)["url"])) return null;
-      }
+    const ads = state["ads"] ?? [];
+    if (!isRecordList(ads, 100) || !ads.every((ad) => isSafeAssetUrl(ad["image"]))) return null;
+    const slides = state["slides"];
+    if (!isRecordList(slides, 30) || slides.length === 0 || !slides.every((slide) => isSafeAssetUrl(slide["url"]))) return null;
+    const services = state["services"] ?? [];
+    if (!isRecordList(services, 60)) return null;
+    for (const service of services) {
+      if (typeof service["title"] !== "string") return null;
+      if (typeof service["icon"] !== "string" || !/^fa-[a-z0-9-]{1,40}$/.test(service["icon"])) return null;
     }
-    if (record["theme"] !== undefined && typeof record["theme"] !== "string") return null;
-    if (
-      record["layout"] !== undefined &&
-      record["layout"] !== "accordion" &&
-      record["layout"] !== "grid" &&
-      record["layout"] !== "list"
-    ) {
-      return null;
-    }
-    return record;
+    if (!oneOf(state["palette"], PALETTES) || !oneOf(state["viewMode"], VIEW_MODES) || !oneOf(state["cardDensity"], DENSITIES)) return null;
+    if (!isColor(state["customPrimary"]) || !isColor(state["customAccent"])) return null;
+    const publicState = { ...state };
+    delete publicState["bookings"];
+    return publicState;
   } catch {
     return null;
   }
+}
+
+export type AleemBookingInput = { name: string; phone: string; plotTitle: string; price: string };
+
+function cleanText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/[<>\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+  return text.length <= max ? text : null;
+}
+
+export function parseAleemBooking(value: unknown): AleemBookingInput | null {
+  if (!isRecord(value)) return null;
+  const name = cleanText(value["name"], 80);
+  const phone = cleanText(value["phone"], 20);
+  const plotTitle = cleanText(value["plotTitle"] ?? "", 120);
+  const price = cleanText(value["price"] ?? "", 40);
+  if (!name || !phone || plotTitle === null || price === null) return null;
+  if (!/^[0-9+ -]{5,20}$/.test(phone)) return null;
+  return { name, phone, plotTitle, price };
+}
+
+export function readAleemBooking(data: unknown): AleemBookingInput | null {
+  if (!isRecord(data) || data["type"] !== "aleem:booking") return null;
+  return parseAleemBooking(data["booking"]);
+}
+
+export function isAleemClearBookings(data: unknown): boolean {
+  return isRecord(data) && data["type"] === "aleem:clear-bookings";
 }
 
 export function readAleemSave(data: unknown): string | null {

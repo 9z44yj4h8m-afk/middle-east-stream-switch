@@ -17,7 +17,7 @@ export const Route = createFileRoute("/aleem")({
     links: [{ rel: "canonical", href: "https://almoghani.net/aleem" }],
   }),
   component: function AleemRoute() {
-    const { dashboardHtml, savedState } = Route.useLoaderData();
-    return <AleemPage initialPanelHtml={dashboardHtml} initialState={savedState} />;
+    const { dashboardHtml, savedState, bookings } = Route.useLoaderData();
+    return <AleemPage initialPanelHtml={dashboardHtml} initialState={savedState} initialBookings={bookings} />;
   },
 });

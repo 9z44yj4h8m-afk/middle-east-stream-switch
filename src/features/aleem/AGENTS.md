@@ -1,3 +1,4 @@
 - Render the supplied real-estate document in an opaque-origin sandbox with compiled styles so it cannot access the main site's session or change its appearance.
 - Store validated Aleem site state in `public.aleem_site_state` (public reads via publishable server client; writes gated server-side by the verified PIN session cookie `aleem-panel` and `supabaseAdmin`); never pass site credentials into the frame.
-- Gate the Aleem dashboard markup and global saves behind `ALEEM_PANEL_PIN` + `ALEEM_SESSION_SECRET`; public customizer switches stay view-only for visitors, and booking opens a prepared WhatsApp request without claiming receipt before sending.
+- Gate the Aleem dashboard markup and global saves behind `ALEEM_PANEL_PIN` + `ALEEM_SESSION_SECRET`; visitor view switches stay in memory only, and booking opens a prepared WhatsApp request without claiming it was sent.
+- Keep booking requests in the private `public.aleem_bookings` table (public validated insert, PIN-gated read/clear) and strip them from site state, because site state is sent to every visitor; escape booking fields when rendering them in the panel.

@@ -98,6 +98,34 @@ export type Database = {
         }
         Relationships: []
       }
+      aleem_bookings: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phone: string
+          plot_title: string
+          price: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          phone: string
+          plot_title?: string
+          price?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string
+          plot_title?: string
+          price?: string
+        }
+        Relationships: []
+      }
       aleem_site_state: {
         Row: {
           id: string

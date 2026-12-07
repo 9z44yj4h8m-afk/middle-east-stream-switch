@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import documentHtml from "./document.html?raw";
-import { lockAleemPanel, saveAleemSiteState, unlockAleemPanel } from "./gate.functions";
-import { ALEEM_MAX_STATE_LENGTH, encodeAleemState, isAleemLock, readAleemSaveRequest, readAleemUnlock } from "./storage";
+import { clearAleemBookingLog, lockAleemPanel, saveAleemSiteState, submitAleemBooking, unlockAleemPanel } from "./gate.functions";
+import { ALEEM_MAX_STATE_LENGTH, encodeAleemState, isAleemClearBookings, isAleemLock, readAleemBooking, readAleemSaveRequest, readAleemUnlock } from "./storage";
 
 export function AleemPage({
   initialPanelHtml,
   initialState,
+  initialBookings,
 }: {
   initialPanelHtml: string | null;
   initialState: string | null;
+  initialBookings: unknown[];
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [document, setDocument] = useState<string | null>(null);
@@ -18,9 +20,12 @@ export function AleemPage({
   const saveSiteState = useServerFn(saveAleemSiteState);
   const initialPanelRef = useRef(initialPanelHtml);
   const initialStateRef = useRef(initialState);
+  const initialBookingsRef = useRef(initialBookings);
+  const sendBooking = useServerFn(submitAleemBooking);
+  const clearBookings = useServerFn(clearAleemBookingLog);
 
   useEffect(() => {
-    const bootstrap = `<script>window.aleemInitialState=${encodeAleemState(initialStateRef.current)};window.aleemInitialPanel=${encodeAleemState(initialPanelRef.current)};</script>`;
+    const bootstrap = `<script>window.aleemInitialState=${encodeAleemState(initialStateRef.current)};window.aleemInitialPanel=${encodeAleemState(initialPanelRef.current)};window.aleemInitialBookings=${encodeAleemState(JSON.stringify(initialBookingsRef.current))};</script>`;
     const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; frame-src https://www.openstreetmap.org; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
     setDocument(documentHtml.replace("<head>", `<head>${policy}${bootstrap}`));
     const receive = (event: MessageEvent<unknown>) => {
@@ -29,7 +34,7 @@ export function AleemPage({
       if (pin) {
         void unlockPanel({ data: { pin } })
           .then((result) => {
-            frame.current?.contentWindow?.postMessage({ type: "aleem:unlock-result", ok: result.ok, dashboardHtml: result.dashboardHtml }, "*");
+            frame.current?.contentWindow?.postMessage({ type: "aleem:unlock-result", ok: result.ok, dashboardHtml: result.dashboardHtml, bookings: result.bookings }, "*");
           })
           .catch(() => {
             frame.current?.contentWindow?.postMessage({ type: "aleem:unlock-result", ok: false, dashboardHtml: null }, "*");
@@ -41,6 +46,21 @@ export function AleemPage({
           .finally(() => {
             frame.current?.contentWindow?.postMessage({ type: "aleem:locked" }, "*");
           });
+        return;
+      }
+      const booking = readAleemBooking(event.data);
+      if (booking) {
+        void sendBooking({ data: booking })
+          .then((result) => frame.current?.contentWindow?.postMessage({ type: "aleem:booking-result", ok: result.ok }, "*"))
+          .catch(() => frame.current?.contentWindow?.postMessage({ type: "aleem:booking-result", ok: false }, "*"));
+        return;
+      }
+      if (isAleemClearBookings(event.data)) {
+        void clearBookings()
+          .then((result) =>
+            frame.current?.contentWindow?.postMessage({ type: "aleem:bookings", cleared: true, ok: result.ok, bookings: result.bookings }, "*"),
+          )
+          .catch(() => undefined);
         return;
       }
       if (event.data && typeof event.data === "object" && "type" in event.data && event.data.type === "aleem:save") {
@@ -69,8 +89,8 @@ export function AleemPage({
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [lockPanel, saveSiteState, unlockPanel]);
+  }, [clearBookings, lockPanel, saveSiteState, sendBooking, unlockPanel]);
 
   if (!document) return <div className="fixed inset-0 flex items-center justify-center bg-background text-foreground" dir="rtl">جارٍ فتح عليم…</div>;
-  return <iframe ref={frame} title="شركة عليم العقارية" srcDoc={document} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" className="fixed inset-0 z-40 h-dvh w-full border-0 bg-background" />;
+  return <iframe ref={frame} title="شركة عليم العقارية" srcDoc={document} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" className="fixed inset-0 z-40 h-dvh w-full border-0 bg-background" />;
 }

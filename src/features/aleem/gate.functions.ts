@@ -1,5 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader, useSession } from "@tanstack/react-start/server";
+import { parseAleemBooking } from "./storage";
+
+type AleemBookingRow = { id: string; name: string; phone: string; plotTitle: string; price: string; date: string };
+const NO_BOOKINGS: AleemBookingRow[] = [];
 
 type AleemPanelSession = { unlocked?: boolean };
 
@@ -17,12 +21,12 @@ function sessionConfig() {
 export const getAleemPanelState = createServerFn({ method: "GET" }).handler(async () => {
   setResponseHeader("cache-control", "private, no-store");
   const session = await useSession<AleemPanelSession>(sessionConfig());
-  const { getAleemDashboardHtml, readAleemSiteState } = await import("./panel.server");
+  const { getAleemDashboardHtml, listAleemBookings, readAleemSiteState } = await import("./panel.server");
   const savedState = await readAleemSiteState();
   if (!session.data.unlocked) {
-    return { unlocked: false as const, dashboardHtml: null as string | null, savedState };
+    return { unlocked: false as const, dashboardHtml: null as string | null, savedState, bookings: NO_BOOKINGS };
   }
-  return { unlocked: true as const, dashboardHtml: getAleemDashboardHtml(), savedState };
+  return { unlocked: true as const, dashboardHtml: getAleemDashboardHtml(), savedState, bookings: await listAleemBookings() };
 });
 
 export const unlockAleemPanel = createServerFn({ method: "POST" })
@@ -31,13 +35,13 @@ export const unlockAleemPanel = createServerFn({ method: "POST" })
     setResponseHeader("cache-control", "private, no-store");
     const expected = process.env["ALEEM_PANEL_PIN"];
     if (!expected) throw new Error("ALEEM_PANEL_PIN is not set");
-    const { getAleemDashboardHtml, matchesAleemPin } = await import("./panel.server");
+    const { getAleemDashboardHtml, listAleemBookings, matchesAleemPin } = await import("./panel.server");
     if (!matchesAleemPin(data.pin, expected)) {
-      return { ok: false as const, dashboardHtml: null as string | null };
+      return { ok: false as const, dashboardHtml: null as string | null, bookings: NO_BOOKINGS };
     }
     const session = await useSession<AleemPanelSession>(sessionConfig());
     await session.update({ unlocked: true });
-    return { ok: true as const, dashboardHtml: getAleemDashboardHtml() };
+    return { ok: true as const, dashboardHtml: getAleemDashboardHtml(), bookings: await listAleemBookings() };
   });
 
 export const lockAleemPanel = createServerFn({ method: "POST" }).handler(async () => {
@@ -58,3 +62,25 @@ export const saveAleemSiteState = createServerFn({ method: "POST" })
     const { writeAleemSiteState } = await import("./panel.server");
     return writeAleemSiteState(data.value);
   });
+
+/** Public: a visitor's booking request. It is stored privately and never returned to visitors. */
+export const submitAleemBooking = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => {
+    const booking = parseAleemBooking(data);
+    if (!booking) throw new Error("Invalid booking request");
+    return booking;
+  })
+  .handler(async ({ data }) => {
+    setResponseHeader("cache-control", "private, no-store");
+    const { addAleemBooking } = await import("./panel.server");
+    return { ok: await addAleemBooking(data) };
+  });
+
+export const clearAleemBookingLog = createServerFn({ method: "POST" }).handler(async () => {
+  setResponseHeader("cache-control", "private, no-store");
+  const session = await useSession<AleemPanelSession>(sessionConfig());
+  if (!session.data.unlocked) return { ok: false as const, bookings: NO_BOOKINGS };
+  const { clearAleemBookings, listAleemBookings } = await import("./panel.server");
+  const ok = await clearAleemBookings();
+  return { ok, bookings: await listAleemBookings() };
+});

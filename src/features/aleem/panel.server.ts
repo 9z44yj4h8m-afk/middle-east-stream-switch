@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import dashboardHtml from "./dashboard.html?raw";
-import { ALEEM_STATE_ROW_ID, parseAleemState } from "./storage";
+import { ALEEM_STATE_ROW_ID, parseAleemState, type AleemBookingInput } from "./storage";
 
 export function matchesAleemPin(input: string, expected: string): boolean {
   const cleanInput = input.trim();
@@ -85,4 +85,54 @@ export async function writeAleemSiteState(
     return { ok: false, error: "save_failed" };
   }
   return { ok: true };
+}
+
+export type AleemBooking = { id: string; name: string; phone: string; plotTitle: string; price: string; date: string };
+
+export async function addAleemBooking(booking: AleemBookingInput): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.from("aleem_bookings").insert({
+    name: booking.name,
+    phone: booking.phone,
+    plot_title: booking.plotTitle,
+    price: booking.price,
+  });
+  if (error) {
+    console.error("[Aleem] Failed to record booking:", error.message);
+    return false;
+  }
+  return true;
+}
+
+/** Private: call only after the PIN session is verified. */
+export async function listAleemBookings(): Promise<AleemBooking[]> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("aleem_bookings")
+    .select("id, name, phone, plot_title, price, created_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    console.error("[Aleem] Failed to read bookings:", error.message);
+    return [];
+  }
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    plotTitle: row.plot_title,
+    price: row.price,
+    date: row.created_at,
+  }));
+}
+
+/** Private: call only after the PIN session is verified. */
+export async function clearAleemBookings(): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.from("aleem_bookings").delete().lte("created_at", new Date().toISOString());
+  if (error) {
+    console.error("[Aleem] Failed to clear bookings:", error.message);
+    return false;
+  }
+  return true;
 }
