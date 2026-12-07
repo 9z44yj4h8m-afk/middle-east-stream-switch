@@ -1,24 +1,30 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowUpLeft,
-  Crown,
-  Settings,
-  Play,
-  Sparkles,
-  Radio,
-  Film,
   BookOpen,
+  Check,
+  Copy,
+  Crown,
+  Film,
   Link2,
-  Mic,
-  Users,
+  Maximize2,
   MessageCircle,
+  Mic,
+  Minimize2,
+  PanelRight,
   Phone,
-  Tv,
+  Play,
+  Radio,
+  RefreshCw,
+  Settings2,
+  Share2,
+  Sparkles,
   Star,
+  Tv,
+  Users,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { LivePlayer } from "@/components/live-player";
 import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
 import { useCatalog, useSiteConfig } from "@/lib/site-config";
@@ -66,17 +72,8 @@ export function RoyalLogo({ config, large = false }: { config: RoyalConfig; larg
           />
           <path d="M50 14 L58 34 L50 43 L42 34Z" className="royal-jewel" />
           <path d="M17 45 Q50 62 83 45" fill="none" stroke={`url(#${id})`} strokeWidth="2" />
-          <circle
-            cx="50"
-            cy="59"
-            r="21"
-            className="royal-crown"
-            stroke={`url(#${id})`}
-            strokeWidth="2"
-          />
-          <text x="50" y="67" textAnchor="middle" fontSize="22" className="royal-letter">
-            A
-          </text>
+          <circle cx="50" cy="59" r="21" className="royal-crown" stroke={`url(#${id})`} strokeWidth="2" />
+          <text x="50" y="67" textAnchor="middle" fontSize="22" className="royal-letter">A</text>
         </svg>
       )}
       <span>
@@ -86,6 +83,7 @@ export function RoyalLogo({ config, large = false }: { config: RoyalConfig; larg
     </span>
   );
 }
+
 export function royalThemeStyle(config: RoyalConfig): CSSProperties {
   const t = config.theme;
   return {
@@ -103,6 +101,7 @@ export function royalThemeStyle(config: RoyalConfig): CSSProperties {
     fontSize: `${royalFontScalePercent(t.fontScale)}%`,
   } as CSSProperties;
 }
+
 const icons: Record<string, typeof Crown> = {
   crown: Crown,
   ai: Sparkles,
@@ -125,189 +124,218 @@ const icons: Record<string, typeof Crown> = {
   tv: Tv,
   star: Star,
 };
+
 export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const { data } = useSuspenseQuery(royalConfigQuery);
   const config = preview ?? data;
   const catalog = useCatalog();
   const { data: site } = useSiteConfig();
   const [playing, setPlaying] = useState(false);
+  const [playerKey, setPlayerKey] = useState(0);
+  const [stageMinimized, setStageMinimized] = useState(false);
+  const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "error">("idle");
+  const stageRef = useRef<HTMLDivElement>(null);
   const channel = catalog.find((c) => c.id === config.fallback.channelId);
+
   if (isShowcaseTemplateId(config.templateId)) {
     return <SiteTemplateRenderer templateId={config.templateId} config={config} catalog={catalog} />;
   }
+
   const headerClass = [
     "royal-header",
+    "royal-room-header",
     config.header.sticky ? "royal-header-sticky" : "",
     config.header.transparent ? "royal-header-transparent" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const stageStyle = royalBroadcastStageStyle(config.broadcastScreen);
+  ].filter(Boolean).join(" ");
+  const stageStyle = royalBroadcastStageStyle(config.broadcastScreen, { minimized: stageMinimized });
+  const brandName = config.header.text || config.brand;
+  const brandInitial = config.brand.trim().charAt(0).toUpperCase() || "A";
+  const sectionCards = config.sections.filter((s) => s.enabled).flatMap((s) => {
+    const override = site?.sectionContent.cards[`category-${s.id}`];
+    if (override?.hidden && !preview) return [];
+    const usePrevious = !preview && s.image === defaultRoyalConfig.sections.find((item) => item.id === s.id)?.image;
+    const image = usePrevious ? override?.image || s.image : s.image;
+    const previousLink = override?.link;
+    const href = usePrevious && previousLink && royalDestinations.some((path) => path === previousLink) ? previousLink : s.href;
+    return [{ section: s, image, href }];
+  });
+
+  const showShareState = (state: typeof shareState) => {
+    setShareState(state);
+    window.setTimeout(() => setShareState("idle"), 2400);
+  };
+
+  const copyRoomLink = async () => {
+    const url = `${window.location.origin}/`;
+    try {
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch {
+          // Use the selection fallback below when clipboard permission is unavailable.
+        }
+      }
+      if (!copied) {
+        const field = document.createElement("textarea");
+        field.value = url;
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        copied = document.execCommand("copy");
+        field.remove();
+        if (!copied) throw new Error("copy-unavailable");
+      }
+      showShareState("copied");
+    } catch {
+      showShareState("error");
+    }
+  };
+
+  const shareRoom = async () => {
+    if (!navigator.share) {
+      await copyRoomLink();
+      return;
+    }
+    try {
+      await navigator.share({ title: config.brand, text: config.description, url: `${window.location.origin}/` });
+      showShareState("shared");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      showShareState("error");
+    }
+  };
+
+  const expandStage = async () => {
+    if (!stageRef.current) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stageRef.current.requestFullscreen();
+    } catch {
+      showShareState("error");
+    }
+  };
+
+  const refreshPlayer = () => {
+    setPlayerKey((key) => key + 1);
+    if (channel) setPlaying(true);
+  };
+
   return (
-    <div className="royal-app" style={royalThemeStyle(config)} dir="rtl">
+    <div className="royal-app royal-home-room" style={royalThemeStyle(config)} dir="rtl">
+      <div className="royal-room-orb" aria-hidden="true" />
+      <div className="royal-room-stars" aria-hidden="true" />
+      <div className="royal-room-ticker" aria-label="ALMOGHANI LIVE">
+        <span dir="ltr">{brandName} LIVE</span><i>•</i><span>{config.heading}</span><i>•</i><a href="https://almoghani.net">almoghani.net</a>
+      </div>
       <SiteLiveTicker config={config} position="above-header" />
       <SitePromoBanners config={config} placement="top" />
-      <header className={headerClass}>
-        <Link to="/" aria-label="الرئيسية">
-          <RoyalLogo config={config} />
-        </Link>
-        <nav aria-label="التنقل الرئيسي">
-          <Link to="/">الرئيسية</Link>
-          <Link to="/live">القنوات</Link>
-          <Link to="/bth">البث</Link>
-          <Link to="/movies">الأفلام</Link>
-          <Link to="/quran">القرآن</Link>
-        </nav>
-        <div className="flex items-center gap-1.5">
-          {config.header.showSocial && (
-            <Button asChild variant="ghost" size="icon" title="التواصل">
-              <Link to="/contact" aria-label="التواصل">
-                <Phone className="h-4 w-4" />
-              </Link>
-            </Button>
-          )}
-          {config.header.showLogin && (
-            <Button asChild variant="ghost" size="icon" title="الروابط">
-              <Link to="/links" aria-label="الروابط">
-                <Link2 className="h-4 w-4" />
-              </Link>
-            </Button>
-          )}
-          <Button asChild variant="ghost" size="icon" title="لوحة التحكم">
-            <Link to="/admin" aria-label="لوحة التحكم">
-              <Settings />
-            </Link>
-          </Button>
-        </div>
-      </header>
-      <SiteLiveTicker config={config} position="below-header" />
-      <main>
-        {config.hero.enabled && (
-        <section className="royal-hero">
-          {config.heroImage && <img className="royal-hero-image" src={config.heroImage} alt="" />}
-          <RoyalLogo config={config} large />
-          <h1>{config.heading}</h1>
-          <p>{config.description}</p>
-          <div className="royal-hero-actions">
-            {config.hero.primaryButtonText && (
-              <Button asChild>
-                <a href={config.hero.primaryButtonHref}>
-                  {config.hero.primaryButtonText}
-                  <ArrowUpLeft />
-                </a>
-              </Button>
-            )}
-            {config.buttons
-              .filter((b) => b.enabled)
-              .map((b) => (
-                <Button key={b.id} asChild variant="outline">
-                  <a href={b.href}>
-                    {b.title}
-                    <ArrowUpLeft />
-                  </a>
-                </Button>
-              ))}
+
+      <main className="royal-room-shell">
+        <header className={headerClass}>
+          <div className="royal-room-brand">
+            <Link to="/" aria-label="الرئيسية"><RoyalLogo config={config} /></Link>
+            <p>{config.subtitle}</p>
           </div>
-        </section>
+          <div className="royal-room-header-actions">
+            <span className={`royal-room-status ${playing ? "royal-room-status-live" : ""}`}><i />{playing ? "مباشر" : "جاهز"}</span>
+            {config.header.showLogin && <Link to="/auth" className="royal-room-avatar" aria-label="دخول الأعضاء">{brandInitial}</Link>}
+          </div>
+        </header>
+        <SiteLiveTicker config={config} position="below-header" />
+
+        <Link to="/admin" className="royal-room-admin-open"><Settings2 /> لوحة الإدارة <PanelRight /></Link>
+
+        {config.hero.enabled && (
+          <section className="royal-room-hero">
+            {config.heroImage && <img src={config.heroImage} alt="" />}
+            <div>
+              <span dir="ltr">{brandName} LIVE</span>
+              <h1>{config.heading}</h1>
+              <p>{config.description}</p>
+            </div>
+          </section>
         )}
         <SitePromoBanners config={config} placement="below-hero" />
-        <section className="royal-viewing" aria-label="شاشة العرض">
-          <div style={stageStyle} className="overflow-hidden">
-          {channel ? (
-            <>
-              {playing ? (
-                <LivePlayer channel={channel} />
-              ) : (
-                <div className="royal-idle">
-                  <Radio />
-                  <h2>{channel.name}</h2>
-                </div>
-              )}
-              <Button onClick={() => setPlaying((v) => !v)}>
-                <Play />
-                {playing ? "إيقاف المعاينة" : "تشغيل القناة"}
-              </Button>
-            </>
-          ) : (
-            <div className="royal-idle">
-              <Radio />
-              <h2>{config.fallback.title}</h2>
-              <p>{config.fallback.message}</p>
-              <Button asChild>
-                <Link to="/live">
-                  <Play />
-                  مشاهدة القنوات
-                </Link>
-              </Button>
-            </div>
-          )}
+
+        <section className="royal-room-card royal-room-stage-card" aria-label="شاشة العرض">
+          <div
+            ref={stageRef}
+            style={stageStyle}
+            className={`royal-room-stage ${stageMinimized ? "royal-room-stage-minimized" : ""}`}
+          >
+            {playing && channel ? (
+              <LivePlayer key={playerKey} channel={channel} compact />
+            ) : (
+              <div className="royal-room-stage-idle">
+                <button type="button" className="royal-room-play-orb" onClick={() => channel ? setPlaying(true) : window.location.assign("/live")} aria-label={channel ? `تشغيل ${channel.name}` : "فتح القنوات"}>
+                  <Play fill="currentColor" />
+                </button>
+                <strong dir="ltr">{brandName} LIVE</strong>
+                <h2>{channel?.name ?? config.fallback.title}</h2>
+                <p>{channel ? "اضغط زر التشغيل لمشاهدة القناة داخل الشاشة." : config.fallback.message}</p>
+                <div className="royal-room-stage-bottom"><b>LIVE</b><span>{channel ? "قناة مباشرة" : "شاشة العرض"}</span><button type="button" onClick={() => void expandStage()}>ملء الشاشة</button></div>
+              </div>
+            )}
           </div>
+
+          <div className="royal-room-stage-actions">
+            {channel ? (
+              <button type="button" className="royal-room-button royal-room-button-accent" onClick={() => setPlaying((value) => !value)}>
+                <Play /> {playing ? "إيقاف المعاينة" : "تشغيل القناة"}
+              </button>
+            ) : (
+              <a className="royal-room-button royal-room-button-accent" href="/live"><Play /> مشاهدة القنوات</a>
+            )}
+            <button type="button" className="royal-room-button" onClick={() => setStageMinimized((value) => !value)}>
+              {stageMinimized ? <Maximize2 /> : <Minimize2 />} {stageMinimized ? "توسيع الشاشة" : "تصغير الشاشة"}
+            </button>
+            <button type="button" className="royal-room-button" onClick={() => void expandStage()}><Maximize2 /> ملء الشاشة</button>
+            {config.hero.primaryButtonText && <a className="royal-room-button" href={config.hero.primaryButtonHref}>{config.hero.primaryButtonText}<ArrowUpLeft /></a>}
+            {config.buttons.filter((button) => button.enabled).map((button) => (
+              <a className="royal-room-button" href={button.href} key={button.id}>{button.title}<ArrowUpLeft /></a>
+            ))}
+          </div>
+          <button type="button" className="royal-room-refresh" onClick={refreshPlayer}><RefreshCw /> تحديث</button>
         </section>
         <SitePromoBanners config={config} placement="below-player" />
-        <section className="royal-sections">
-          <div className="royal-section-heading">
-            <small dir="ltr">ALMOGHANI</small>
-            <h2>أقسام المنصة</h2>
+
+        <section className="royal-room-card royal-room-sections" aria-labelledby="royal-room-sections-title">
+          <div className="royal-room-section-heading">
+            <div><h2 id="royal-room-sections-title">الأقسام والروابط المباشرة</h2><p>اختر القسم الذي تريد فتحه.</p></div>
+            <span>{sectionCards.length} أقسام</span>
           </div>
-          <div className="royal-grid">
-            {config.sections
-              .filter((s) => s.enabled)
-              .map((s) => {
-                const override = site?.sectionContent.cards[`category-${s.id}`];
-                if (override?.hidden && !preview) return null;
-                const usePrevious =
-                  !preview &&
-                  s.image === defaultRoyalConfig.sections.find((item) => item.id === s.id)?.image;
-                const image = usePrevious ? override?.image || s.image : s.image;
-                const previousLink = override?.link;
-                const href =
-                  usePrevious &&
-                  previousLink &&
-                  royalDestinations.some((path) => path === previousLink)
-                    ? previousLink
-                    : s.href;
-                const Icon = icons[s.icon] ?? icons[s.id] ?? Crown;
-                return (
-                  <a
-                    className={`royal-section ${image ? "royal-section-photo" : ""}`}
-                    key={s.id}
-                    href={href}
-                    style={s.accentColor ? { borderColor: s.accentColor } : undefined}
-                  >
-                    {image ? (
-                      <img src={image} alt={s.title} loading="lazy" />
-                    ) : (
-                      <>
-                        <div className="royal-section-top" style={s.accentColor ? { color: s.accentColor } : undefined}>
-                          <Icon />
-                          <ArrowUpLeft />
-                        </div>
-                        <h3>{s.title}</h3>
-                        <p>{s.description}</p>
-                        <span>
-                          الدخول <ArrowUpLeft />
-                        </span>
-                      </>
-                    )}
-                  </a>
-                );
-              })}
+          <div className="royal-room-grid">
+            {sectionCards.map(({ section: s, image, href }) => {
+              const Icon = icons[s.icon] ?? icons[s.id] ?? Crown;
+              return (
+                <a className="royal-room-section" key={s.id} href={href} style={s.accentColor ? { borderColor: s.accentColor } : undefined}>
+                  <div className="royal-room-section-main">
+                    <span className="royal-room-section-icon">{image ? <img src={image} alt="" loading="lazy" /> : <Icon />}</span>
+                    <span className="royal-room-section-copy"><strong>{s.title}</strong><small>{s.description || href}</small></span>
+                  </div>
+                  <div className="royal-room-section-actions"><span><Play fill="currentColor" /> تشغيل هنا</span><ArrowUpLeft /></div>
+                </a>
+              );
+            })}
           </div>
         </section>
-      </main>
-      <footer className="royal-footer">
-        <RoyalLogo config={config} />
-        <div>
-          <Link to="/contact">التواصل</Link>
-          <Link to="/links">الروابط</Link>
-          <Link to="/chat">الدردشة</Link>
-          <Link to="/bth-dashboard">لوحة البث</Link>
-          <Link to="/portal">الأقسام</Link>
+
+        <div className="royal-room-share">
+          <div><Link2 /><span>رابط الصفحة للأصدقاء</span></div>
+          <button type="button" onClick={() => void copyRoomLink()}>{shareState === "copied" ? <Check /> : <Copy />} {shareState === "copied" ? "تم النسخ" : "نسخ الرابط"}</button>
+          <button type="button" onClick={() => void shareRoom()}><Share2 /> {shareState === "shared" ? "تمت المشاركة" : "مشاركة"}</button>
+          {shareState === "error" && <small>تعذّر تنفيذ العملية، حاول مرة أخرى.</small>}
         </div>
-        <small>
-          © {new Date().getFullYear()} {config.brand}
-        </small>
-      </footer>
+
+        <footer className="royal-room-footer">
+          <div><strong dir="ltr">{brandName} LIVE</strong><i>•</i><a href="https://almoghani.net">almoghani.net</a></div>
+          <nav aria-label="روابط التذييل"><Link to="/contact">التواصل</Link><Link to="/links">الروابط</Link><Link to="/chat">الدردشة</Link><Link to="/bth-dashboard">لوحة البث</Link><Link to="/portal">الأقسام</Link></nav>
+          <small>© {new Date().getFullYear()} {config.brand}</small>
+        </footer>
+      </main>
     </div>
   );
 }
