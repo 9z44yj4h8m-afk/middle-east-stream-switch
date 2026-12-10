@@ -1,6 +1,9 @@
-import { fireEvent, render, screen, cleanup, within } from "@testing-library/react";
+import { fireEvent, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultRoyalConfig } from "@/lib/royal-config";
+
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => vi.fn() }));
+vi.mock("@/lib/ai-workspace.functions", () => ({ submitAiContact: vi.fn() }));
 
 vi.mock("@tanstack/react-query", () => ({ useSuspenseQuery: () => ({ data: defaultRoyalConfig }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ to, children, ...props }: { to: string; children: React.ReactNode }) => <a href={to} {...props}>{children}</a> }));
@@ -23,23 +26,19 @@ describe("royal room inline playback", () => {
     expect(screen.queryByTitle("البث المباشر")).toBeNull();
   });
 
-  it("opens the uploaded design's quick view, then keeps the selected content in the stage when closed", () => {
+  it("plays the selected section in the main stage without navigating or opening a second player", () => {
     render(<RoyalHome />);
     fireEvent.click(screen.getByRole("button", { name: "تشغيل الذكاء الاصطناعي هنا" }));
-    const dialog = screen.getByRole("dialog", { name: "الذكاء الاصطناعي" });
-    expect(within(dialog).getByTitle("معاينة الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
-    fireEvent.click(within(dialog).getByRole("button", { name: "إغلاق المعاينة" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByTitle("الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("link", { name: "فتح الذكاء الاصطناعي في صفحته" })).toHaveAttribute("href", "/ai");
     fireEvent.click(screen.getByRole("button", { name: "تشغيل البث الشخصي هنا" }));
-    expect(screen.getByRole("dialog", { name: "البث الشخصي" })).toBeInTheDocument();
     expect(screen.queryByTitle("الذكاء الاصطناعي")).toBeNull();
     expect(screen.getByTitle("البث الشخصي")).toHaveAttribute("src", "/bth");
   });
-  it("opens the same quick view when the card title is pressed", () => {
+  it("plays the selected section when its title is pressed", () => {
     render(<RoyalHome />);
     fireEvent.click(screen.getByRole("button", { name: "عرض الذكاء الاصطناعي" }));
-    expect(screen.getByRole("dialog", { name: "الذكاء الاصطناعي" })).toBeInTheDocument();
+    expect(screen.getByTitle("الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
   });
 });

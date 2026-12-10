@@ -1,7 +1,9 @@
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useServerFn } from "@tanstack/react-start";
+import { submitAiContact } from "@/lib/ai-workspace.functions";
+import roomCover from "@/assets/room-cover.avif.asset.json";
 import {
   ArrowUpLeft,
   BookOpen,
@@ -14,7 +16,9 @@ import {
   MessageCircle,
   Mic,
   Minimize2,
-  PanelRight,
+  Mail,
+  Monitor,
+  Send,
   Phone,
   Play,
   Radio,
@@ -25,7 +29,6 @@ import {
   Star,
   Tv,
   Users,
-  X,
 } from "lucide-react";
 import { LivePlayer } from "@/components/live-player";
 import { Button } from "@/components/ui/button";
@@ -135,7 +138,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
   const { data: site } = useSiteConfig();
   const [playing, setPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<{ href: string; title: string } | null>(null);
-  const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const submitContact = useServerFn(submitAiContact);
+  const [contactBusy, setContactBusy] = useState(false);
+  const [contactStatus, setContactStatus] = useState("");
   const [playerKey, setPlayerKey] = useState(0);
   const [stageMinimized, setStageMinimized] = useState(false);
   const [shareState, setShareState] = useState<"idle" | "copied" | "shared" | "error">("idle");
@@ -234,16 +239,14 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
     setPlayerKey((key) => key + 1);
     setStageMinimized(false);
     setPlaying(true);
-    setQuickViewOpen(true);
+
   };
 
   return (
     <div className="royal-app royal-home-room" style={royalThemeStyle(config)} dir="rtl">
-      <div className="royal-room-orb" aria-hidden="true" />
+
       <div className="royal-room-stars" aria-hidden="true" />
-      <div className="royal-room-ticker" aria-label="ALMOGHANI LIVE">
-        <span dir="ltr">{brandName} LIVE</span><i>•</i><span>{config.heading}</span><i>•</i><a href="https://almoghani.net">almoghani.net</a>
-      </div>
+
       <SiteLiveTicker config={config} position="above-header" />
       <SitePromoBanners config={config} placement="top" />
 
@@ -255,26 +258,31 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           </div>
           <div className="royal-room-header-actions">
             <span className={`royal-room-status ${playing ? "royal-room-status-live" : ""}`}><i />{playing ? "مباشر" : "جاهز"}</span>
+            <Button asChild variant="ghost" className="royal-room-admin-open"><Link to="/admin"><Settings2 /> لوحة الإدارة</Link></Button>
             {config.header.showLogin && <Link to="/auth" className="royal-room-avatar" aria-label="دخول الأعضاء">{brandInitial}</Link>}
           </div>
         </header>
         <SiteLiveTicker config={config} position="below-header" />
 
-        <Link to="/admin" className="royal-room-admin-open"><Settings2 /> لوحة الإدارة <PanelRight /></Link>
 
         {config.hero.enabled && (
           <section className="royal-room-hero">
             {config.heroImage && <img src={config.heroImage} alt="" />}
             <div>
               <span dir="ltr">{brandName} LIVE</span>
-              <h1>{config.heading}</h1>
-              <p>{config.description}</p>
+              <h1 dir={config.heading === defaultRoyalConfig.heading ? "ltr" : undefined}>{config.heading === defaultRoyalConfig.heading ? "AHMED ALMOGHANI" : config.heading}</h1>
+              <p>{config.description === defaultRoyalConfig.description ? "مساحة بث خاصة، مباشرة وبسهولة." : config.description}</p>
             </div>
           </section>
         )}
         <SitePromoBanners config={config} placement="below-hero" />
 
-        <section className="royal-room-card royal-room-stage-card" aria-label="شاشة العرض">
+        <section className="royal-room-card royal-room-stage-card" aria-label="شاشة العرض" id="room-player">
+          <div className="royal-room-player-meta">
+            <span className={`royal-room-status ${playing ? "royal-room-status-live" : ""}`}><i />{playing ? "قيد العرض" : "جاهز"}</span>
+            <span className="royal-room-player-title">{activeSection?.title ?? channel?.name ?? "مشاهدة البث"}</span>
+            <Button variant="ghost" size="icon-sm" disabled={!playing} aria-label="إيقاف المعاينة" title="إيقاف المعاينة" onClick={() => setPlaying(false)}><Minimize2 /></Button>
+          </div>
           <div
             ref={stageRef}
             style={stageStyle}
@@ -299,32 +307,34 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
                 <strong dir="ltr">{brandName} LIVE</strong>
                 <h2>{channel?.name ?? config.fallback.title}</h2>
                 <p>{channel ? "اضغط زر التشغيل لمشاهدة القناة داخل الشاشة." : config.fallback.message}</p>
-                <div className="royal-room-stage-bottom"><b>LIVE</b><span>{channel ? "قناة مباشرة" : "شاشة العرض"}</span><button type="button" onClick={() => void expandStage()}>ملء الشاشة</button></div>
+                <div className="royal-room-stage-bottom"><b>LIVE</b><span>{channel ? "قناة مباشرة" : "شاشة العرض"}</span><Button variant="ghost" size="sm" type="button" onClick={() => void expandStage()}>ملء الشاشة</Button></div>
               </div>
             )}
           </div>
 
           <div className="royal-room-stage-actions">
-            <Button variant="ghost" type="button" className="royal-room-button royal-room-button-accent" onClick={() => setPlaying((value) => !value)}>
-              <Play /> {playing ? "إيقاف المعاينة" : "تشغيل هنا"}
+            <Button variant="ghost" asChild className="royal-room-button royal-room-button-accent"><Link to="/bth-dashboard"><Monitor /> بدء مشاركة الشاشة</Link></Button>
+            <Button variant="ghost" type="button" className="royal-room-button" onClick={() => setStageMinimized((value) => !value)}>
+              {stageMinimized ? <Maximize2 /> : <Minimize2 />} {stageMinimized ? "إعادة العرض" : "تصغير الشاشة"}
             </Button>
-            <button type="button" className="royal-room-button" onClick={() => setStageMinimized((value) => !value)}>
-              {stageMinimized ? <Maximize2 /> : <Minimize2 />} {stageMinimized ? "توسيع الشاشة" : "تصغير الشاشة"}
-            </button>
-            <button type="button" className="royal-room-button" onClick={() => void expandStage()}><Maximize2 /> ملء الشاشة</button>
-            {config.hero.primaryButtonText && <a className="royal-room-button" href={config.hero.primaryButtonHref}>{config.hero.primaryButtonText}<ArrowUpLeft /></a>}
-            {config.buttons.filter((button) => button.enabled).map((button) => (
-              <a className="royal-room-button" href={button.href} key={button.id}>{button.title}<ArrowUpLeft /></a>
-            ))}
+            <Button variant="ghost" asChild className="royal-room-button"><a href={activeSection?.href ?? "/bth"} target="_blank" rel="noreferrer"><ArrowUpLeft /> فتح البث في المتصفح</a></Button>
+            <div className="royal-room-tools" role="group" aria-label="أدوات المشغل">
+              <Button variant="ghost" size="icon-sm" onClick={() => setPlaying((value) => !value)} aria-label={playing ? "إيقاف العرض" : "تشغيل هنا"} title={playing ? "إيقاف العرض" : "تشغيل هنا"}><Play /></Button>
+              <Button variant="ghost" size="icon-sm" onClick={() => void expandStage()} aria-label="ملء الشاشة" title="ملء الشاشة"><Maximize2 /></Button>
+              <Button variant="ghost" size="icon-sm" onClick={refreshPlayer} aria-label="تحديث" title="تحديث"><RefreshCw /></Button>
+            </div>
           </div>
-          <button type="button" className="royal-room-refresh" onClick={refreshPlayer}><RefreshCw /> تحديث</button>
+          {(config.hero.primaryButtonText || config.buttons.some((button) => button.enabled)) && <div className="royal-room-extra-actions">
+            {config.hero.primaryButtonText && <Button variant="ghost" asChild className="royal-room-button"><a href={config.hero.primaryButtonHref}>{config.hero.primaryButtonText}<ArrowUpLeft /></a></Button>}
+            {config.buttons.filter((button) => button.enabled).map((button) => <Button variant="ghost" asChild className="royal-room-button" key={button.id}><a href={button.href}>{button.title}<ArrowUpLeft /></a></Button>)}
+          </div>}
         </section>
         <SitePromoBanners config={config} placement="below-player" />
 
-        <section className="royal-room-card royal-room-sections" aria-labelledby="royal-room-sections-title">
+        <section className="royal-room-sections" aria-labelledby="royal-room-sections-title">
           <div className="royal-room-section-heading">
-            <div><h2 id="royal-room-sections-title">الأقسام والروابط المباشرة</h2><p>اختر القسم الذي تريد فتحه.</p></div>
-            <span>{sectionCards.length} أقسام</span>
+            <div><h2 id="royal-room-sections-title">الأقسام والروابط المباشرة</h2></div>
+            
           </div>
           <div className="royal-room-grid">
             {sectionCards.map(({ section: s, image, href }) => {
@@ -333,11 +343,11 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
                 <div className="royal-room-section" key={s.id} style={s.accentColor ? { borderColor: s.accentColor } : undefined}>
                   <Button variant="ghost" className="royal-room-section-main" aria-label={`عرض ${s.title}`} onClick={() => openInStage(href, s.title)}>
                     <span className="royal-room-section-icon">{image ? <img src={image} alt="" loading="lazy" /> : <Icon />}</span>
-                    <span className="royal-room-section-copy"><strong>{s.title}</strong><small>{s.description || href}</small></span>
+                    <span className="royal-room-section-copy"><strong>{s.title}</strong></span>
                   </Button>
                   <div className="royal-room-section-actions">
                     <Button variant="ghost" className="royal-room-section-play" aria-label={`تشغيل ${s.title} هنا`} onClick={() => openInStage(href, s.title)}><Play fill="currentColor" /> تشغيل هنا</Button>
-                    <Button variant="ghost" size="icon-sm" asChild><a href={href} aria-label={`فتح ${s.title} في صفحته`}><ArrowUpLeft /></a></Button>
+                    <Button variant="ghost" size="icon-sm" asChild><a href={href} target="_blank" rel="noreferrer" aria-label={`فتح ${s.title} في صفحته`}><ArrowUpLeft /></a></Button>
                   </div>
                 </div>
               );
@@ -345,36 +355,52 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           </div>
         </section>
 
-        <div className="royal-room-share">
-          <div><Link2 /><span>رابط الصفحة للأصدقاء</span></div>
-          <button type="button" onClick={() => void copyRoomLink()}>{shareState === "copied" ? <Check /> : <Copy />} {shareState === "copied" ? "تم النسخ" : "نسخ الرابط"}</button>
-          <button type="button" onClick={() => void shareRoom()}><Share2 /> {shareState === "shared" ? "تمت المشاركة" : "مشاركة"}</button>
-          {shareState === "error" && <small>تعذّر تنفيذ العملية، حاول مرة أخرى.</small>}
-        </div>
+        <section className="royal-room-share" id="room-share" aria-label="رابط المشاركة">
+          <img className="royal-room-cover" src={roomCover.url} alt="غرفة البث" loading="lazy" />
+          <h2><Link2 /> رابط المشاركة</h2>
+          <div className="royal-room-share-row">
+            <input readOnly value="https://almoghani.net/" dir="ltr" aria-label="رابط الصفحة" />
+            <Button variant="ghost" size="icon" title="نسخ الرابط" aria-label={shareState === "copied" ? "تم النسخ" : "نسخ الرابط"} onClick={() => void copyRoomLink()}>{shareState === "copied" ? <Check /> : <Copy />}</Button>
+            <Button variant="ghost" size="icon" title="مشاركة" aria-label="مشاركة" onClick={() => void shareRoom()}><Share2 /></Button>
+          </div>
+          {shareState === "error" && <p role="status">تعذّر تنفيذ العملية، حاول مرة أخرى.</p>}
+          {shareState === "copied" && <p role="status">تم النسخ</p>}
+        </section>
 
+        <section className="royal-room-contact" id="room-contact" aria-labelledby="room-contact-title">
+          <h2 id="room-contact-title">تواصل معنا</h2>
+          <div className="royal-room-contact-grid">
+            <a href={`mailto:${site?.contacts.email ?? "ahmed@almoghani.net"}`}><Mail /><span>البريد الإلكتروني</span><strong dir="ltr">{site?.contacts.email ?? "ahmed@almoghani.net"}</strong></a>
+            <a href={`tel:${site?.contacts.whatsapp ?? "0557073007"}`}><Phone /><span>رقم الجوال</span><strong dir="ltr">{site?.contacts.whatsapp ?? "0557073007"}</strong></a>
+            <a href={`https://wa.me/${(site?.contacts.whatsapp ?? "0557073007").replace(/^0/, "966").replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle /><span>واتساب</span><strong>مراسلة سريعة</strong></a>
+          </div>
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const fields = new FormData(form);
+            setContactBusy(true); setContactStatus("");
+            void submitContact({ data: { name: String(fields.get("name")), email: String(fields.get("email")), message: String(fields.get("message")), website: String(fields.get("website") ?? "") } })
+              .then(() => { form.reset(); setContactStatus("تم إرسال رسالتك."); })
+              .catch((error: unknown) => setContactStatus(error instanceof Error ? error.message : "تعذّر الإرسال، حاول مرة أخرى."))
+              .finally(() => setContactBusy(false));
+          }}>
+            <div className="royal-room-contact-fields">
+              <label>الاسم<input name="name" required minLength={2} maxLength={80} autoComplete="name" /></label>
+              <label>بريدك الإلكتروني<input name="email" type="email" required maxLength={120} autoComplete="email" dir="ltr" /></label>
+            </div>
+            <label>ملاحظتك أو طلبك<textarea name="message" required minLength={3} maxLength={4000} rows={3} /></label>
+            <input hidden name="website" tabIndex={-1} autoComplete="off" />
+            <Button type="submit" disabled={contactBusy} className="royal-room-button royal-room-button-accent"><Send />{contactBusy ? "جارٍ الإرسال…" : "إرسال الرسالة"}</Button>
+            {contactStatus && <p role="status">{contactStatus}</p>}
+          </form>
+        </section>
         <footer className="royal-room-footer">
           <div><strong dir="ltr">{brandName} LIVE</strong><i>•</i><a href="https://almoghani.net">almoghani.net</a></div>
           <nav aria-label="روابط التذييل"><Link to="/contact">التواصل</Link><Link to="/links">الروابط</Link><Link to="/chat">الدردشة</Link><Link to="/bth-dashboard">لوحة البث</Link><Link to="/portal">الأقسام</Link></nav>
           <small>© {new Date().getFullYear()} {config.brand}</small>
         </footer>
       </main>
-      <DialogPrimitive.Root open={quickViewOpen} onOpenChange={setQuickViewOpen}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="royal-room-quick-backdrop" />
-          <DialogPrimitive.Content className="royal-app royal-room-quick-card" style={royalThemeStyle(config)} dir="rtl" aria-describedby={undefined}>
-            <div className="royal-room-quick-header">
-              <DialogPrimitive.Title>{activeSection?.title}</DialogPrimitive.Title>
-              <DialogPrimitive.Close asChild><Button variant="ghost" size="icon-sm" aria-label="إغلاق المعاينة"><X /></Button></DialogPrimitive.Close>
-            </div>
-            <div className="royal-room-quick-frame">
-              {activeSection && <iframe src={activeSection.href} title={`معاينة ${activeSection.title}`} allow="autoplay; fullscreen; picture-in-picture; camera; microphone; clipboard-write; display-capture" allowFullScreen />}
-            </div>
-            <div className="royal-room-quick-footer">
-              <Button variant="link" asChild><a href={activeSection?.href} target="_blank" rel="noreferrer"><ArrowUpLeft /> فتح في صفحة كاملة</a></Button>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+
     </div>
   );
 }
