@@ -1,0 +1,40 @@
+{
+  "scope": "Design-only replacement from الاحمرcode.zip, not a database migration",
+  "capabilities": [
+    {
+      "capability": "Homepage layout and CSS",
+      "source": "public/index.html and public/css",
+      "outcome": "Reuse original red neon design with existing site data",
+      "status": "verified",
+      "next_action": "Publish to show the updated homepage on almoghani.net"
+    },
+    {
+      "capability": "Source MySQL settings and PIN administration",
+      "source": "server.js",
+      "outcome": "Do not import; retain current Cloud owner administration and access guards",
+      "status": "not_in_scope",
+      "next_action": "Use /admin and /bth-dashboard"
+    },
+    {
+      "capability": "Source contact and presence",
+      "source": "public/js/contact.js and presence.js",
+      "outcome": "Keep current contact submission and /bth presence",
+      "status": "not_in_scope",
+      "next_action": "Verify contact links and viewer entry"
+    },
+    {
+      "capability": "Source records, users, secrets and deployment",
+      "source": "No exports supplied",
+      "outcome": "Existing application retained; no new service or data migration requested",
+      "status": "not_in_scope",
+      "next_action": null
+    }
+  ],
+  "verification": {
+    "tests": "3 homepage interaction tests passed",
+    "desktop_mobile": "390 and 1440 checked, no horizontal overflow or page errors",
+    "inline_playback": "/ai content rendered and read from its frame without homepage navigation",
+    "controls": "170px minimize, language toggle, copy confirmation and protected admin destinations checked",
+    "source_runtime": "Not imported; existing site services retained"
+  }
+}

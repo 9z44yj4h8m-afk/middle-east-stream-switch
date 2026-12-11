@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { LiveConsole } from "@/components/live-console";
-import { RoyalHome, royalThemeStyle } from "@/components/royal-home";
+import { RoyalHome } from "@/components/royal-home";
 import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/")({
@@ -12,16 +10,17 @@ export const Route = createFileRoute("/")({
     return shell;
   },
   head: ({ loaderData }) => {
-    if (loaderData?.isRoyalHost) {
+    if (loaderData?.platform) {
       const royal = loaderData.platform;
       return {
+        links: [{ rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" }],
         meta: [
-          { title: `${royal.brand} — البث والترفيه والإبداع` },
+          { title: `${royal.brand} LIVE — غرفة البث الشخصي` },
           {
             name: "description",
             content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
           },
-          { property: "og:title", content: `${royal.brand} — البث والترفيه والإبداع` },
+          { property: "og:title", content: `${royal.brand} LIVE — غرفة البث الشخصي` },
           {
             property: "og:description",
             content: "منصة almoghani للبث والقنوات والأفلام والذكاء الاصطناعي والدردشة.",
@@ -58,7 +57,5 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const shell = Route.useLoaderData();
-  const { data: platform } = useSuspenseQuery(royalConfigQuery);
-  return shell.isRoyalHost ? <RoyalHome /> : <LiveConsole themeStyle={royalThemeStyle(platform)} />;
+  return <RoyalHome />;
 }
