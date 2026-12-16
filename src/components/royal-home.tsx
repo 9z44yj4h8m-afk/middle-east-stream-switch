@@ -283,9 +283,6 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           <p className="page-hero-desc">{config.description === defaultRoyalConfig.description ? t("مساحة بث خاصة، مباشرة وبسهولة.", "Your own broadcast space, live and simple.") : config.description}</p>
         </section>
         <SitePromoBanners config={config} placement="below-hero" />
-        {config.buttons.some((b) => b.enabled) && <nav className="player-controls home-top-buttons" aria-label={t("أزرار الروابط", "Link buttons")}>
-          {config.buttons.filter((b) => b.enabled).map((b) => { const Icon = icons[b.icon] ?? Crown; return <Button key={b.id} variant="ghost" className="action-soft home-link-button" asChild><a href={b.href} title={t(`تشغيل ${b.title} هنا`, `Play ${b.title} here`)} onClick={(event) => { if (b.href === "/") return; event.preventDefault(); openInStage(b.href, b.title); }}><Icon />{b.title}<ArrowUpLeft /></a></Button>; })}
-        </nav>}
         <section className="panel player-box" aria-label="مشغل البث" id="playerBox">
           <div className="player-meta">
             <span className="meta-chip" data-state={playing ? "live" : "ready"} role="status"><span className="meta-dot" />{playing ? t("قيد العرض", "Playing") : t("جاهز", "Ready")}</span>
@@ -298,7 +295,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
             {playing && (activeSection || !channel) ? <iframe key={playerKey} src={activeSection?.href ?? "/live"} title={activeSection?.title ?? "البث المباشر"} allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowFullScreen /> : playing && channel ? <div className="red-live-player"><LivePlayer key={playerKey} channel={channel} compact /></div> : <div className="placeholder"><div className="placeholder-inner">
               <Button variant="ghost" className="placeholder-icon" aria-label={`تشغيل ${activeSection?.title ?? channel?.name ?? "البث المباشر"}`} onClick={() => setPlaying(true)}><CirclePlay /></Button>
               <p className="placeholder-title" dir="ltr">{brandName} LIVE</p>
-              <p className="placeholder-text">{t("ابدأ مشاركة الشاشة، أو اختر زراً من الأزرار بالأعلى ليُعرض هنا.", "Start screen sharing or choose a button above to play it here.")}</p>
+              <p className="placeholder-text">{t("ابدأ مشاركة الشاشة، أو اختر زراً من الأزرار أسفل المشغّل ليُعرض هنا.", "Start screen sharing or choose a button below the player to play it here.")}</p>
             </div></div>}
           </div>
           <div className="player-controls">
@@ -313,6 +310,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
               <Button variant="ghost" className="tool-btn" aria-label="تحديث" title="تحديث" onClick={refreshPlayer}><RefreshCw /></Button>
             </div>
           </div>
+          {config.buttons.some((b) => b.enabled) && <nav className="player-controls home-link-buttons" aria-label={t("أزرار الروابط", "Link buttons")}>
+            {config.buttons.filter((b) => b.enabled).map((b) => { const Icon = icons[b.icon] ?? Crown; return <Button key={b.id} variant="ghost" className="action-soft home-link-button" asChild><a href={b.href} title={t(`تشغيل ${b.title} هنا`, `Play ${b.title} here`)} onClick={(event) => { if (b.href === "/") return; event.preventDefault(); openInStage(b.href, b.title); }}><Icon />{b.title}<ArrowUpLeft /></a></Button>; })}
+          </nav>}
         </section>
         <SitePromoBanners config={config} placement="below-player" />
         <section className="panel share-box" id="shareBar" aria-label="رابط المشاركة">

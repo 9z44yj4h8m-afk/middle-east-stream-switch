@@ -1652,12 +1652,12 @@
     margin-top: 12px;
 }
 
-.royal-red-home .home-top-buttons {
+.royal-red-home .home-link-buttons {
     justify-content: center;
     margin: 12px 0;
 }
 
-.royal-red-home .home-top-buttons .home-link-button {
+.royal-red-home .home-link-buttons .home-link-button {
     flex: 0 1 auto;
     min-width: 140px;
 }

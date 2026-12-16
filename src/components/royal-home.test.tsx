@@ -26,9 +26,10 @@ describe("royal room inline playback", () => {
     expect(screen.queryByTitle("البث المباشر")).toBeNull();
   });
 
-  it("uses the top buttons for inline playback without the old sections grid", () => {
+  it("keeps the editable buttons below the player controls without the old sections grid", () => {
     render(<RoyalHome />);
     expect(screen.queryByRole("heading", { name: "الأقسام والروابط المباشرة" })).toBeNull();
+    expect(screen.getByLabelText("مشغل البث")).toContainElement(screen.getByRole("navigation", { name: "أزرار الروابط" }));
     fireEvent.click(screen.getByRole("link", { name: "الذكاء الاصطناعي" }));
     expect(screen.getByTitle("الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
     expect(screen.queryByRole("dialog")).toBeNull();
