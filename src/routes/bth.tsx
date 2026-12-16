@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  ArrowUpLeft,
   Check,
   Code2,
   Copy,
@@ -505,7 +506,7 @@ function BroadcastPage() {
             </Button>
           </div>
 
-          <div className="bth-share-bar" aria-label="رابط مشاركة البث للأصدقاء">
+          <div className="bth-share-bar bth-main-share-bar" aria-label="رابط مشاركة البث للأصدقاء">
             <div className="bth-share-link-box">
               <span className="bth-share-label">رابط البث للأصدقاء</span>
               <input
@@ -533,6 +534,17 @@ function BroadcastPage() {
                 <span>{buttonLabels.shareLink}</span>
               </button>
             </div>
+            {platform.buttons.some((button) => button.enabled) && (
+              <nav className="bth-site-links" aria-label="أزرار مواقعك وروابطك">
+                {platform.buttons.filter((button) => button.enabled).map((button) => (
+                  <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{button.title}</span>
+                    <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                ))}
+              </nav>
+            )}
           </div>
 
           <div className="bth-share-bar" aria-label="رابط تضمين البث">
