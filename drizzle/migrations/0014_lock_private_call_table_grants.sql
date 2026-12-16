@@ -1,0 +1,1 @@
+REVOKE ALL ON TABLE public.private_call_rooms FROM anon, authenticated;

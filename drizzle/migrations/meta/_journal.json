@@ -99,6 +99,13 @@
       "when": 1797422219544,
       "tag": "0013_private_two_person_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797422516536,
+      "tag": "0014_lock_private_call_table_grants",
+      "breakpoints": true
     }
   ]
 }
