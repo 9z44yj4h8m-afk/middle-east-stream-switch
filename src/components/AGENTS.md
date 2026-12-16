@@ -6,3 +6,4 @@
 - Voice chat (/voice-chat) reuses LiveChat with voice mode; bot speech is generated server-side only for existing chat message IDs so the endpoint cannot be used as open TTS.
 - Keep player behaviour (volume, quality, auto-reconnect with backoff, settings in localStorage) in src/components/live-player.tsx so every page shares one player.
 - /call uses private-call-media for policy checks and device-specific failures; never retry denied permissions or request video for audio-only calls. Offer an independent-tab link preserving the invitation, because embedded previews can block media access.
+- /call minimize always sets in-page minimized state and also tries native PiP of the remote video; leaving PiP restores inline, so restore works when PiP is refused.

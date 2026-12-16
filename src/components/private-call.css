@@ -19,4 +19,11 @@
 .private-call .call-invite input { width:100%;min-width:0;background:var(--background);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px; }
 .private-call .call-invite-actions { display:flex;justify-content:center;gap:10px; }
 .private-call .call-error { color:var(--destructive);text-align:center;max-width:560px; }
-@media(max-width:600px){ .private-call{padding:16px 12px;gap:14px}.private-call header{align-items:flex-start}.private-call .call-stage{height:55dvh;min-height:300px}.private-call .call-self{width:98px;top:10px;right:10px}.private-call .call-placeholder{padding:120px 18px 20px}.private-call .call-controls{display:grid;grid-template-columns:1fr 1fr;width:100%}.private-call .call-controls button:last-child{grid-column:1/-1} }
+.private-call .call-stage.is-minimized { position:fixed;left:16px;bottom:16px;z-index:60;width:min(46vw,240px);height:auto;min-height:0;aspect-ratio:3/4;border-color:var(--primary);box-shadow:0 12px 36px rgb(0 0 0 / .6); }
+.private-call .call-stage.is-minimized .call-placeholder { padding:12px;font-size:12px;gap:8px; }
+.private-call .call-stage.is-minimized .call-placeholder svg { width:28px;height:28px; }
+.private-call .call-stage.is-minimized .call-self { width:30%;top:8px;right:8px;border-radius:10px; }
+.private-call .call-stage.is-minimized .call-self span { display:none; }
+.private-call .call-restore { position:absolute;left:8px;top:8px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--primary);color:var(--primary-foreground); }
+.private-call .call-restore svg { width:20px;height:20px; }
+@media(max-width:600px){ .private-call{padding:16px 12px;gap:14px}.private-call header{align-items:flex-start}.private-call .call-stage{height:55dvh;min-height:300px}.private-call .call-self{width:98px;top:10px;right:10px}.private-call .call-placeholder{padding:120px 18px 20px}.private-call .call-controls{display:grid;grid-template-columns:1fr 1fr;width:100%}.private-call .call-controls button:last-child{grid-column:1/-1}.private-call .call-stage.is-minimized{height:auto;min-height:0;left:12px;bottom:12px} }
