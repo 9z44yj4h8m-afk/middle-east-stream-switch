@@ -209,6 +209,7 @@ export const RoyalConfigSchema = z.object({
   }),
   buttons: z.array(RoyalItemSchema).max(20),
   bthSiteButtons: z.array(BthSiteButtonSchema).default([]),
+  bthExtraButtons: z.array(BthSiteButtonSchema).default([]),
   sections: z.array(RoyalItemSchema).max(40),
   banners: z.array(RoyalItemSchema).max(20),
   fallback: z.object({ title: text, message: z.string().max(500), channelId: z.string().max(100) }),
@@ -403,6 +404,7 @@ export const defaultRoyalConfig: RoyalConfig = {
     item("members", "الروابط", "/links", "", "", "users"),
   ],
   bthSiteButtons: [],
+  bthExtraButtons: [],
   sections: [
     item("ai", "الذكاء الاصطناعي", "/ai", "أفكار وتصميم وفيديو", "", "sparkles"),
     item("screen", "البث الشخصي", "/bth", "شاهد البث وشارك الرابط", "", "radio"),

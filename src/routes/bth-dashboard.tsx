@@ -266,7 +266,10 @@ function BthDashboardPage() {
 
         <BthAiChat userId={user.id} />
         <BthLabelsEditor labels={buttonLabels} onSaved={setButtonLabels} />
-        {platform && <BthSiteButtonsEditor config={platform} />}
+        {platform && <>
+          <BthSiteButtonsEditor config={platform} />
+          <BthSiteButtonsEditor config={platform} group="bthExtraButtons" />
+        </>}
         <BthAppNameEditor appName={appName} onSaved={setAppName} />
 
         <p className="bth-dashboard-note">عدد المشاهدين يُحسب من المتصلين الفعليين بصفحة البث فقط، ولا يتضمن المالك أو الزيارات السابقة.</p>

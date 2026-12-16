@@ -7,7 +7,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,7 +19,6 @@ import {
   MessageCircle,
   Minimize2,
   MonitorPlay,
-  Play,
   Radio,
   RefreshCw,
   ShieldCheck,
@@ -34,11 +32,9 @@ import { Button } from "@/components/ui/button";
 import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
 import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
-  BTH_PROVIDERS,
   formatBthViewerCount,
   normalizeBthPublicBroadcast,
   parseBthStream,
-  type BthProviderChip,
 } from "@/lib/bth-stream";
 import { checkBthOwner, saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
 import { BTH_APP_NAME_SETTING_KEY, normalizeBthAppName } from "@/lib/bth-app-name";
@@ -96,7 +92,6 @@ function BroadcastPage() {
   const { data: platform } = useSuspenseQuery(royalConfigQuery);
   const queryClient = useQueryClient();
   const playerRef = useRef<BthPlayerHandle>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<{ stop: () => void } | null>(null);
 
   const checkOwnerFn = useServerFn(checkBthOwner);
@@ -106,8 +101,6 @@ function BroadcastPage() {
   const { stream, localMedia, captureSource, audienceLive, publicState, minimized } = session;
   const viewerCount = getBthLiveViewerCount(session);
 
-  const [input, setInput] = useState("");
-  const [selectedProvider, setSelectedProvider] = useState<BthProviderChip["id"]>("youtube");
   const [remoteMedia, setRemoteMedia] = useState<MediaStream | null>(null);
   const [playbackState, setPlaybackState] = useState<BthPlaybackState>("idle");
   const [muted, setMuted] = useState(() => platform.broadcastScreen.defaultMuted);
@@ -131,7 +124,6 @@ function BroadcastPage() {
         </p>
       );
 
-  const activeChip = BTH_PROVIDERS.find((p) => p.id === selectedProvider) ?? BTH_PROVIDERS[0];
   const statusChip = STATUS_COPY[playbackState];
 
   const stopViewer = useCallback(() => {
@@ -241,7 +233,6 @@ function BroadcastPage() {
     }
     setError("");
     setBthStream(parsed.stream);
-    if (parsed.stream.provider !== "direct") setSelectedProvider(parsed.stream.provider);
     setRefreshKey((k) => k + 1);
   };
 
@@ -255,12 +246,6 @@ function BroadcastPage() {
     } catch (e) {
       setStudioError(e instanceof Error ? e.message : "تعذر إنهاء البث.");
     }
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setMuted(true);
-    startStream(input, true);
   };
 
   const handleToggleMute = () => {
@@ -281,11 +266,7 @@ function BroadcastPage() {
       return;
     }
     if (!stream) {
-      if (input.trim()) {
-        startStream(input, muted);
-      } else {
-        void loadPublicBroadcast();
-      }
+      void loadPublicBroadcast();
       return;
     }
     setError("");
@@ -296,7 +277,6 @@ function BroadcastPage() {
     if (audienceLive) void handleStopAudience();
     stopViewer();
     stopBthSessionLocalMedia();
-    setInput("");
     setBthStream(null);
     setError("");
     setStudioError("");
@@ -497,89 +477,25 @@ function BroadcastPage() {
           </div>
         </section>
 
-        <form onSubmit={handleSubmit} className="bth-source-panel" noValidate>
-          <div className="bth-source-head">
-            <label htmlFor="bth-stream-link" className="bth-source-label">
-              <Link2 className="h-4 w-4" />
-              <span>رابط مصدر البث</span>
-            </label>
-            <span className="bth-source-hint">{activeChip?.hint}</span>
-          </div>
+            {platform.bthExtraButtons.length > 0 && (
+              <nav className="bth-site-links" aria-label="الأزرار الإضافية المستقلة">
+                {platform.bthExtraButtons.map((button) => button.title && button.href ? (
+                  button.href.startsWith("https://") ? (
+                    <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className="bth-share-btn bth-site-link">
+                      <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{button.title}</span>
+                      <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{button.title}</span>
+                    <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : <button key={button.id} type="button" disabled className="bth-share-btn bth-site-link">{button.title || "زر جديد"}</button>)}
+              </nav>
+            )}
 
-          <div className="bth-provider-row" role="group" aria-label="المنصات المدعومة">
-            {BTH_PROVIDERS.map((chip) => {
-              const active = selectedProvider === chip.id;
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  className="bth-provider-chip"
-                  data-active={active ? "true" : "false"}
-                  aria-pressed={active}
-                  onClick={() => {
-                    setSelectedProvider(chip.id);
-                    setError("");
-                    inputRef.current?.focus();
-                  }}
-                >
-                  {chip.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="bth-input-row">
-            <div className="bth-input-wrap">
-              <input
-                ref={inputRef}
-                id="bth-stream-link"
-                type="url"
-                dir="ltr"
-                inputMode="url"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={activeChip?.placeholder ?? "https://kick.com/..."}
-                value={input}
-                aria-invalid={Boolean(error)}
-                aria-describedby="bth-stream-help"
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  if (error) setError("");
-                }}
-                className="bth-url-input"
-              />
-              {input && (
-                <button
-                  type="button"
-                  className="bth-clear-input"
-                  aria-label="مسح الرابط"
-                  onClick={() => {
-                    setInput("");
-                    setError("");
-                    inputRef.current?.focus();
-                  }}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
-            <button type="submit" className="bth-gold-btn bth-play-submit">
-              <Play className="h-4 w-4 fill-current" />
-              <span>{buttonLabels.playStream}</span>
-            </button>
-          </div>
-
-          {error ? (
-            <p id="bth-stream-help" role="alert" className="bth-form-error">
-              {error}
-            </p>
-          ) : (
-            <p id="bth-stream-help" className="bth-form-helper">
-              يبدأ البث مكتوماً؛ شغّل الصوت من المشغل. لإدارة القنوات الرئيسية للزوار افتح لوحة التحكم.
-            </p>
-          )}
-        </form>
+        {error && <p role="alert" className="bth-form-error">{error}</p>}
 
         {chatReady && (
           <Suspense fallback={null}>

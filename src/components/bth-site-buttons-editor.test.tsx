@@ -16,12 +16,23 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-function mount() {
+function mount(group: "bthSiteButtons" | "bthExtraButtons" = "bthSiteButtons") {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-  render(<QueryClientProvider client={client}><BthSiteButtonsEditor config={defaultRoyalConfig} /></QueryClientProvider>);
+  render(<QueryClientProvider client={client}><BthSiteButtonsEditor config={defaultRoyalConfig} group={group} /></QueryClientProvider>);
 }
 
 describe("owner-created broadcast buttons", () => {
+  it.each(["bthSiteButtons", "bthExtraButtons"] as const)("saving %s preserves the other group", async (group) => {
+    const other = group === "bthSiteButtons" ? "bthExtraButtons" : "bthSiteButtons";
+    const existing = [{ id: "saved", title: "السابق", href: "/ai" }];
+    mocks.read.mockResolvedValue({ ...defaultRoyalConfig, [other]: existing });
+    mount(group);
+    fireEvent.click(screen.getByRole("button", { name: "إضافة زر" }));
+    fireEvent.change(screen.getByLabelText("اسم الزر 1"), { target: { value: "الجديد" } });
+    fireEvent.change(screen.getByLabelText("رابط الزر 1"), { target: { value: "/ai" } });
+    fireEvent.click(screen.getByRole("button", { name: "حفظ الأزرار" }));
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledWith({ data: expect.objectContaining({ [other]: existing, [group]: [{ id: expect.any(String), title: "الجديد", href: "/ai" }] }) }));
+  });
   it("saves the owner's names and links without overwriting legacy links", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "إضافة زر" }));

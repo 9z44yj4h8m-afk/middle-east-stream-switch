@@ -7,23 +7,26 @@ import { saveRoyalConfig } from "@/lib/royal-config.functions";
 import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 import { notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 
-export function BthSiteButtonsEditor({ config }: { config: RoyalConfig }) {
-  const [buttons, setButtons] = useState<BthSiteButton[]>(config.bthSiteButtons);
+export function BthSiteButtonsEditor({ config, group = "bthSiteButtons" }: { config: RoyalConfig; group?: "bthSiteButtons" | "bthExtraButtons" }) {
+  const extra = group === "bthExtraButtons";
+  const headingId = `bth-buttons-${group}`;
+  const savedButtons = config[group];
+  const [buttons, setButtons] = useState<BthSiteButton[]>(savedButtons);
   const [notice, setNotice] = useState("");
   const client = useQueryClient();
   const save = useServerFn(saveRoyalConfig);
-  useEffect(() => setButtons(config.bthSiteButtons), [config.bthSiteButtons]);
+  useEffect(() => setButtons(savedButtons), [savedButtons]);
   const mutation = useMutation({
     mutationFn: async () => {
       const parsed = BthSiteButtonSchema.array().parse(buttons);
       const latest = await client.fetchQuery({ ...royalConfigQuery, staleTime: 0 });
-      const next = { ...latest, bthSiteButtons: parsed };
+      const next = { ...latest, [group]: parsed };
       await save({ data: next });
       client.setQueryData(royalConfigQuery.queryKey, next);
       await client.invalidateQueries({ queryKey: siteShellModeQuery.queryKey });
       await notifyBthPublicRefresh();
     },
-    onSuccess: () => setNotice("تم حفظ أزرارك تحت أدوات الشاشة."),
+    onSuccess: () => setNotice(extra ? "تم حفظ الأزرار الإضافية المستقلة." : "تم حفظ أزرارك تحت أدوات الشاشة."),
     onError: () => setNotice("تعذّر الحفظ؛ تأكد من الروابط ومن دخول المالك ثم حاول مجددًا."),
   });
   function change(id: string, patch: Partial<BthSiteButton>) {
@@ -31,11 +34,11 @@ export function BthSiteButtonsEditor({ config }: { config: RoyalConfig }) {
     setButtons((previous) => previous.map((button) => button.id === id ? { ...button, ...patch } : button));
   }
   return (
-    <section className="bth-panel-card" aria-labelledby="bth-site-buttons-heading">
+    <section className="bth-panel-card" aria-labelledby={headingId}>
       <div className="bth-panel-head">
         <div>
-          <h2 id="bth-site-buttons-heading">أزرار رابط البث</h2>
-          <p>أضف الأزرار التي تريدها دون حد عددي، واكتب أسماءها وروابطها بنفسك. تظهر تحت أدوات الشاشة بعد الحفظ.</p>
+          <h2 id={headingId}>{extra ? "أزرار إضافية مستقلة" : "أزرار الشاشة السابقة"}</h2>
+          <p>أضف الأزرار التي تريدها دون حد عددي، واكتب أسماءها وروابطها بنفسك. {extra ? "تظهر في مجموعة منفصلة أسفل حالة البث، ولا تغيّر الأزرار السابقة." : "تظهر تحت أدوات الشاشة بعد الحفظ."}</p>
         </div>
       </div>
       <div className="bth-labels-form">

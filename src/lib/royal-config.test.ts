@@ -180,6 +180,12 @@ describe("host-based homepage design split", () => {
 });
 
 describe("owner-added broadcast buttons", () => {
+  it("starts the extra group empty and accepts additions without copying previous buttons", () => {
+    const { bthExtraButtons: _extra, ...old } = defaultRoyalConfig;
+    expect(normalizeRoyalConfig({ ...old, bthSiteButtons: [{ id: "old", title: "السابق", href: "/ai" }] }).bthExtraButtons).toEqual([]);
+    const buttons = Array.from({ length: 250 }, (_, index) => ({ id: `extra-${index}`, title: `زر ${index}`, href: "/ai" }));
+    expect(RoyalConfigSchema.parse({ ...defaultRoyalConfig, bthExtraButtons: buttons }).bthExtraButtons).toHaveLength(250);
+  });
   it("starts empty without copying the previous homepage links", () => {
     const config = normalizeRoyalConfig({ ...defaultRoyalConfig, bthSiteButtons: undefined });
     expect(config.bthSiteButtons).toEqual([]);
