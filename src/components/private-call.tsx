@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { exchangePrivateCall } from "@/lib/private-call.functions";
 import { newCallToken, readCallInvite, type CallInput, type CallSignal, type CallState } from "@/lib/private-call";
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
+import { CallMediaAccessError, callMediaPolicyAllows, requestCallMedia, type CallMediaIssue } from "@/lib/private-call-media";
 import "./private-call.css";
 
 type Session = { id: string; token: string; invite: string; role: "host" | "guest" };
@@ -13,6 +14,8 @@ export function PrivateCall() {
   const exchange = useServerFn(exchangePrivateCall);
   const pageHref = useRouterState({ select: (state) => state.location.href });
   const [ready, setReady] = useState(false);
+  const [embedded, setEmbedded] = useState(false);
+  const [mediaIssue, setMediaIssue] = useState<CallMediaIssue | null>(null);
   const [invitation, setInvitation] = useState<{ id: string; invite: string } | null>(null);
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,7 +40,7 @@ export function PrivateCall() {
   const generation = useRef(0);
   const facing = useRef<"user" | "environment">("user");
   const connectedRef = useRef(false);
-  useEffect(() => { setInvitation(readCallInvite(window.location.hash)); setReady(true); }, [pageHref]);
+  useEffect(() => { setInvitation(readCallInvite(window.location.hash)); setEmbedded(window.self !== window.top); setReady(true); }, [pageHref]);
 
   function cleanup() {
     generation.current++;
@@ -95,11 +98,11 @@ export function PrivateCall() {
     if (generation.current === run && session.current) timer.current = setTimeout(() => void poll(run), connectedRef.current ? 5000 : 2000);
   }
   async function start(voiceOnly: boolean) {
-    setBusy(true); setError(""); setCopied(false); setMuted(false); setCameraOff(voiceOnly); setAudioOnly(voiceOnly); setConnected(false); setSoundBlocked(false);
+    setBusy(true); setError(""); setMediaIssue(null); setCopied(false); setMuted(false); setCameraOff(voiceOnly); setAudioOnly(voiceOnly); setConnected(false); setSoundBlocked(false);
     cleanup(); facing.current = "user"; const run = generation.current;
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) throw new Error("افتح الصفحة في متصفح حديث واتصال آمن.");
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: voiceOnly ? false : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } });
+      const stream = await requestCallMedia((constraints) => navigator.mediaDevices.getUserMedia(constraints), voiceOnly, { embedded, allowed: callMediaPolicyAllows(document, voiceOnly) });
       if (generation.current !== run) { stream.getTracks().forEach((t) => t.stop()); return; }
       media.current = stream;
       const current: Session = { id: invitation?.id ?? crypto.randomUUID(), invite: invitation?.invite ?? newCallToken(), token: newCallToken(), role: invitation ? "guest" : "host" };
@@ -134,7 +137,7 @@ export function PrivateCall() {
     } catch (e) {
       const current = session.current;
       if (current) void exchange({ data: { ...current, action: "end" } }).catch(() => {});
-      cleanup(); setActive(false); setError(e instanceof DOMException ? "لم نتمكن من فتح الكاميرا أو الميكروفون. اسمح باستخدامهما، أو جرّب اتصالًا صوتيًا." : e instanceof Error ? e.message : "تعذّر بدء المكالمة.");
+      cleanup(); setActive(false); setMediaIssue(e instanceof CallMediaAccessError ? e.issue : null); setError(e instanceof Error ? e.message : "تعذّر بدء المكالمة.");
     } finally { setBusy(false); }
   }
   useEffect(() => { if (active && localVideo.current) { localVideo.current.srcObject = media.current; void localVideo.current.play().catch(() => {}); } }, [active]);
@@ -169,6 +172,11 @@ export function PrivateCall() {
     {!active && status === "انتهت المكالمة." && <p role="status">{status}</p>}
     {!active && status === "أنهى الطرف الآخر المكالمة." && <p role="status">{status}</p>}
     {error && <p role="alert" className="call-error">{error}</p>}
+    {!active && (embedded || mediaIssue === "permission" || mediaIssue === "policy") && <section className="call-invite" aria-label="السماح بالكاميرا والميكروفون">
+      <p>إذا لم تظهر رسالة السماح داخل المعاينة، افتح الاتصال في نافذة مستقلة.</p>
+      <Button asChild><Link to="/call" hash={invitation ? `${invitation.id}:${invitation.invite}` : ""} target="_blank" rel="noopener noreferrer" reloadDocument>فتح الاتصال في نافذة مستقلة</Link></Button>
+      <p className="call-status">من إعدادات هذا الموقع في المتصفح، اجعل الكاميرا والميكروفون «سماح»، ثم اضغط زر بدء المكالمة مجددًا. إذا فتحت الرابط داخل تطبيق آخر، افتحه في Safari أو Chrome.</p>
+    </section>}
     <p className="call-status">جودة الاتصال تعتمد على الإنترنت. بعض الشبكات قد تمنع المكالمات المباشرة.</p>
   </main>;
 }
