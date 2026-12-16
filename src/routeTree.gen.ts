@@ -23,6 +23,7 @@ import { Route as AleemRouteImport } from './routes/aleem'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BedouinDramaRouteImport } from './routes/bedouin-drama'
+import { Route as BeinRouteImport } from './routes/bein'
 import { Route as BthRouteImport } from './routes/bth'
 import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
 import { Route as BthEmbedRouteImport } from './routes/bth-embed'
@@ -141,6 +142,11 @@ const AuthRoute = AuthRouteImport.update({
 const BedouinDramaRoute = BedouinDramaRouteImport.update({
   id: '/bedouin-drama',
   path: '/bedouin-drama',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeinRoute = BeinRouteImport.update({
+  id: '/bein',
+  path: '/bein',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BthRoute = BthRouteImport.update({
@@ -405,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
+  '/bein': typeof BeinRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
@@ -470,6 +477,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
+  '/bein': typeof BeinRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
@@ -536,6 +544,7 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/auth': typeof AuthRoute
   '/bedouin-drama': typeof BedouinDramaRoute
+  '/bein': typeof BeinRoute
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
@@ -603,6 +612,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/bedouin-drama'
+    | '/bein'
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
@@ -668,6 +678,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/bedouin-drama'
+    | '/bein'
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
@@ -733,6 +744,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/auth'
     | '/bedouin-drama'
+    | '/bein'
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
@@ -799,6 +811,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   AuthRoute: typeof AuthRoute
   BedouinDramaRoute: typeof BedouinDramaRoute
+  BeinRoute: typeof BeinRoute
   BthRoute: typeof BthRoute
   BthDashboardRoute: typeof BthDashboardRoute
   BthEmbedRoute: typeof BthEmbedRoute
@@ -948,6 +961,13 @@ declare module '@tanstack/react-router' {
       path: '/bedouin-drama'
       fullPath: '/bedouin-drama'
       preLoaderRoute: typeof BedouinDramaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bein': {
+      id: '/bein'
+      path: '/bein'
+      fullPath: '/bein'
+      preLoaderRoute: typeof BeinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bth': {
@@ -1311,6 +1331,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   AuthRoute: AuthRoute,
   BedouinDramaRoute: BedouinDramaRoute,
+  BeinRoute: BeinRoute,
   BthRoute: BthRoute,
   BthDashboardRoute: BthDashboardRoute,
   BthEmbedRoute: BthEmbedRoute,

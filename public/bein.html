@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050814">
+  <title>مشغل البث المباشر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Tajawal', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            obsidian: { 950: '#050814', 900: '#090e22', 850: '#0e1530', 800: '#131d3d', 750: '#19254c' },
+            neonCyan: { DEFAULT: '#00f5d4', mint: '#39ffbe', dark: '#00bfa6', ink: '#031c1a' },
+            neonPink: { DEFAULT: '#ff2a85', soft: '#ff66a8', deep: '#4b0c2b' },
+            neonBlue: { DEFAULT: '#00b4ff', violet: '#9b5de5' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    [hidden] { display: none !important; }
+    :root {
+      --neon-primary: #00f5d4;
+      --neon-secondary: #ff2a85;
+      --neon-tertiary: #00b4ff;
+      --neon-glow-1: rgba(0, 245, 212, 0.22);
+      --neon-glow-2: rgba(255, 42, 133, 0.18);
+      --neon-glow-3: rgba(0, 180, 255, 0.22);
+    }
+    html { font-size: 16px; }
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, var(--neon-glow-2) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(155, 93, 229, 0.18) 0%, transparent 44%),
+        radial-gradient(ellipse at 50% -15%, var(--neon-glow-3) 0%, #050814 65%);
+      background-color: #050814;
+      color-scheme: dark;
+      font-weight: 500;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+    #appBackground { position: fixed; inset: -5%; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 0.8s ease, background-image 0.8s ease; }
+    #bgOverlay { position: fixed; inset: 0; z-index: 1; background: linear-gradient(to bottom, rgba(5,8,20,0.7) 0%, rgba(5,8,20,0.85) 50%, rgba(5,8,20,0.98) 100%); pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+    body.has-bg #appBackground { opacity: 1; }
+    body.has-bg #bgOverlay { opacity: 1; }
+    main, header, footer { position: relative; z-index: 2; }
+    @keyframes bgZoom { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+    @keyframes bgPan { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes bgPulse { 0% { filter: brightness(0.8) contrast(1); } 100% { filter: brightness(1.2) contrast(1.1); } }
+    @keyframes bgFloat { 0% { transform: translateY(0px) scale(1.05); } 50% { transform: translateY(-15px) scale(1.05); } 100% { transform: translateY(0px) scale(1.05); } }
+    .bg-anim-zoom { animation: bgZoom 25s ease-in-out infinite alternate; }
+    .bg-anim-pan { animation: bgPan 40s linear infinite; }
+    .bg-anim-pulse { animation: bgPulse 6s ease-in-out infinite alternate; }
+    .bg-anim-float { animation: bgFloat 15s ease-in-out infinite; }
+    input, button, textarea, select { font-weight: 600; }
+    .neon-glass { background: linear-gradient(150deg, rgba(14, 21, 48, 0.88) 0%, rgba(9, 14, 34, 0.94) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid color-mix(in srgb, var(--neon-primary) 28%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon-secondary) 16%, transparent), 0 20px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06); }
+    .neon-card-frame { border: 1px solid color-mix(in srgb, var(--neon-primary) 34%, transparent); box-shadow: 0 0 28px color-mix(in srgb, var(--neon-primary) 14%, transparent), 0 0 55px color-mix(in srgb, var(--neon-secondary) 10%, transparent), 0 24px 70px rgba(0,0,0,0.72); }
+    .neon-badge-glow { background: linear-gradient(135deg, var(--neon-primary) 0%, var(--neon-tertiary) 100%); box-shadow: 0 0 18px color-mix(in srgb, var(--neon-primary) 50%, transparent), 0 0 38px color-mix(in srgb, var(--neon-secondary) 26%, transparent); }
+    .neon-title-glow { text-shadow: 0 0 18px color-mix(in srgb, var(--neon-primary) 35%, transparent), 0 0 34px color-mix(in srgb, var(--neon-secondary) 20%, transparent); }
+    .neon-play-btn { background: linear-gradient(95deg, var(--neon-primary) 0%, var(--neon-tertiary) 100%); box-shadow: 0 0 22px color-mix(in srgb, var(--neon-primary) 45%, transparent), 0 0 42px color-mix(in srgb, var(--neon-tertiary) 24%, transparent); }
+    .neon-play-btn:hover { box-shadow: 0 0 28px color-mix(in srgb, var(--neon-primary) 70%, transparent), 0 0 54px color-mix(in srgb, var(--neon-secondary) 32%, transparent); }
+    .neon-channel-btn { background: linear-gradient(145deg, rgba(19,29,61,0.92), rgba(14,21,48,0.95)); border: 1px solid color-mix(in srgb, var(--neon-primary) 34%, transparent); box-shadow: inset 0 0 12px color-mix(in srgb, var(--neon-primary) 9%, transparent), 0 6px 18px rgba(0,0,0,0.38); }
+    .neon-channel-btn:hover { border-color: color-mix(in srgb, var(--neon-secondary) 78%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--neon-secondary) 36%, transparent), inset 0 0 14px color-mix(in srgb, var(--neon-primary) 16%, transparent); }
+    .neon-admin-pill { border: 1px solid color-mix(in srgb, var(--neon-secondary) 50%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--neon-secondary) 24%, transparent); }
+    .neon-admin-pill:hover { border-color: color-mix(in srgb, var(--neon-primary) 75%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--neon-primary) 32%, transparent); }
+    .neon-input:focus { border-color: var(--neon-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon-primary) 22%, transparent), 0 0 16px color-mix(in srgb, var(--neon-secondary) 16%, transparent); }
+    .btn-hover { transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .btn-hover:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn-hover:active { transform: translateY(0); }
+    .theme-preset-btn.is-active, .style-preset-btn.is-active, .shape-preset-btn.is-active, .pattern-preset-btn.is-active, .anim-preset-btn.is-active, .entrance-preset-btn.is-active, .bg-preset-btn.is-active, .bg-anim-btn.is-active { border-color: color-mix(in srgb, var(--neon-primary) 85%, transparent) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--neon-primary) 45%, transparent), 0 0 14px color-mix(in srgb, var(--neon-primary) 35%, transparent); background: linear-gradient(135deg, rgba(19,29,61,0.95), rgba(14,21,48,0.98)) !important; }
+    #playCardSection { position: relative; }
+    body.design-style-classic #playCardSection { border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.55); }
+    body.design-style-neon #playCardSection { border-radius: 22px; box-shadow: 0 0 40px color-mix(in srgb, var(--neon-primary) 55%, transparent), 0 0 80px color-mix(in srgb, var(--neon-secondary) 40%, transparent), 0 24px 70px rgba(0,0,0,0.72); }
+    body.design-style-sharp #playCardSection { border-radius: 0; }
+    body.design-style-soft #playCardSection { border-radius: 32px; box-shadow: 0 25px 80px rgba(0,0,0,0.55), 0 0 40px color-mix(in srgb, var(--neon-primary) 18%, transparent); }
+    body.design-style-minimal #playCardSection { border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 30px rgba(0,0,0,0.45); background: rgba(9,14,34,0.88); }
+    body.shape-pill .neon-play-btn, body.shape-pill .neon-channel-btn { border-radius: 9999px; }
+    body.shape-square .neon-play-btn, body.shape-square .neon-channel-btn { border-radius: 6px; }
+    body.shape-sharp .neon-play-btn, body.shape-sharp .neon-channel-btn { border-radius: 0; }
+    body.shape-hexagon .neon-play-btn, body.shape-hexagon .neon-channel-btn { clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%); border-radius: 0; border: none; }
+    #playCardSection::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit; opacity: 0; transition: opacity 0.3s ease; }
+    #playCardSection > div { position: relative; z-index: 1; }
+    body.pattern-grid #playCardSection::before { opacity: 1; background-image: linear-gradient(color-mix(in srgb, var(--neon-primary) 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--neon-primary) 8%, transparent) 1px, transparent 1px); background-size: 26px 26px; }
+    body.pattern-dots #playCardSection::before { opacity: 1; background-image: radial-gradient(color-mix(in srgb, var(--neon-primary) 16%, transparent) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+    body.pattern-diagonal #playCardSection::before { opacity: 1; background-image: repeating-linear-gradient(45deg, transparent, transparent 12px, color-mix(in srgb, var(--neon-primary) 6%, transparent) 12px, color-mix(in srgb, var(--neon-primary) 6%, transparent) 24px); }
+    body.pattern-waves #playCardSection::before { opacity: 1; background-image: radial-gradient(ellipse at center, transparent 40%, color-mix(in srgb, var(--neon-tertiary) 8%, transparent) 70%); background-size: 80px 80px; }
+    @keyframes neonPulse { 0%, 100% { box-shadow: 0 0 22px color-mix(in srgb, var(--neon-primary) 45%, transparent), 0 0 42px color-mix(in srgb, var(--neon-tertiary) 24%, transparent); } 50% { box-shadow: 0 0 34px color-mix(in srgb, var(--neon-primary) 75%, transparent), 0 0 62px color-mix(in srgb, var(--neon-secondary) 48%, transparent); } }
+    @keyframes floatUp { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes glowSoft { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+    @keyframes shimmerMove { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    @keyframes fadeUpIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes zoomInSoft { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes fadeInSoft { from { opacity: 0; } to { opacity: 1; } }
+    body.anim-pulse .neon-play-btn { animation: neonPulse 2.2s ease-in-out infinite; }
+    body.anim-float .neon-play-btn { animation: floatUp 3s ease-in-out infinite; }
+    body.anim-glow .neon-play-btn { animation: glowSoft 2.5s ease-in-out infinite; }
+    body.anim-shimmer .neon-play-btn { background-image: linear-gradient(95deg, var(--neon-primary) 0%, var(--neon-tertiary) 30%, var(--neon-primary) 50%, var(--neon-tertiary) 70%, var(--neon-primary) 100%); background-size: 200% 100%; animation: shimmerMove 3.5s linear infinite; }
+    body.entrance-fadeup #playCardSection { animation: fadeUpIn 0.7s ease-out both; }
+    body.entrance-zoom #playCardSection { animation: zoomInSoft 0.6s ease-out both; }
+    body.entrance-fade #playCardSection { animation: fadeInSoft 0.7s ease-out both; }
+    .bg-thumb { width: 100%; height: 60px; border-radius: 8px; background-size: cover; background-position: center; border: 1px solid rgba(255,255,255,0.1); }
+    
+    /* مؤشر التحميل */
+    #loadingOverlay { position: fixed; inset: 0; background: #050814; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s ease; }
+    .spinner { width: 40px; height: 40px; border: 4px solid rgba(0, 245, 212, 0.2); border-top-color: #00f5d4; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 font-sans antialiased py-6 px-4 sm:py-9">
+  
+  <div id="loadingOverlay"><div class="spinner"></div></div>
+
+  <div id="appBackground"></div>
+  <div id="bgOverlay"></div>
+  
+  <main class="w-full max-w-[900px] mx-auto">
+    <header class="text-center mb-6 sm:mb-7 relative">
+      <div class="flex justify-end mb-2">
+        <button id="toggleAdminBtn" type="button" class="neon-admin-pill btn-hover inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-obsidian-850/90 hover:bg-obsidian-800 text-slate-100 text-sm font-bold cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-neonCyan">
+          <span class="w-2 h-2 rounded-full bg-neonPink shadow-[0_0_8px_#ff2a85]"></span>
+          <span>لوحة الأدمن</span>
+        </button>
+      </div>
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl text-neonCyan-ink grid place-items-center text-2xl font-black neon-badge-glow select-none ring-1 ring-white/25" aria-hidden="true">▶</div>
+      <h1 id="displayMainTitle" class="neon-title-glow text-3xl sm:text-4xl font-black tracking-tight text-white">مشغل البث المباشر</h1>
+      <p id="displaySubTitle" class="mt-2 text-base sm:text-lg font-medium text-cyan-100/80">اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر في المتصفح</p>
+    </header>
+    <section id="customHeadingsSection" hidden class="mb-5 space-y-3" aria-label="عناوين إضافية">
+      <div id="customHeadingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+    <section id="playCardSection" class="neon-glass neon-card-frame rounded-[22px] overflow-hidden" aria-label="مركز تشغيل البث">
+      <div class="p-5 sm:p-7 text-center border-b border-white/10 bg-gradient-to-b from-white/[0.03] via-transparent to-black/30">
+        <div class="max-w-xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-3 bg-obsidian-950/90 border border-white/15 text-cyan-200 shadow-[0_0_18px_rgba(0,245,212,0.16)]">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+            <span>تشغيل مباشر عبر المتصفح</span>
+          </div>
+          <h2 id="displayScreenTitle" class="text-xl sm:text-2xl font-black text-white mb-2 drop-shadow-[0_0_12px_rgba(0,245,212,0.28)]">البث المباشر جاهز للتشغيل</h2>
+          <p id="displayScreenSubtitle" class="text-sm sm:text-base font-medium text-slate-300 leading-relaxed mb-5">عند الضغط على زر «تشغيل البث» سيتم فتح البث وعرضه مباشرة في المتصفح.</p>
+          <button id="playButton" type="button" class="neon-play-btn btn-hover w-full sm:w-auto min-w-[220px] min-h-[52px] px-9 py-3 rounded-2xl text-neonCyan-ink font-black text-base sm:text-lg cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2">تشغيل البث</button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5">
+        <div id="extraButtonsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        <p id="status" role="status" aria-live="polite" class="min-h-[24px] mt-3.5 text-sm sm:text-base font-medium text-cyan-100/85"></p>
+      </div>
+    </section>
+
+    <section id="extraLinksSection" class="mt-5 neon-glass neon-card-frame rounded-[22px] overflow-hidden" hidden>
+      <div class="p-5 sm:p-6">
+        <h2 class="text-lg sm:text-xl font-black text-white mb-4 text-center">روابط إضافية</h2>
+        <div id="extraLinksContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <section id="adminAuthModal" hidden class="mt-5 neon-glass rounded-[22px] p-5 max-w-md mx-auto border border-neonPink/40 shadow-[0_0_30px_rgba(255,42,133,0.18)]" aria-label="تسجيل دخول لوحة الأدمن">
+      <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-neonCyan/20">
+        <h2 class="text-base font-extrabold text-neonCyan drop-shadow-[0_0_8px_rgba(0,245,212,0.35)]">دخول لوحة الأدمن</h2>
+        <button id="cancelAuthBtn" type="button" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold cursor-pointer">إلغاء</button>
+      </div>
+      <form id="adminPinForm" class="space-y-3">
+        <div>
+          <label for="adminPinInput" class="block mb-1.5 text-sm font-bold text-slate-200">أدخل الرقم السري للمتابعة</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="neon-input w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-neonBlue/35 text-center text-neonCyan text-lg tracking-[0.35em] font-bold outline-none transition">
+        </div>
+        <p id="pinErrorMsg" class="hidden text-xs text-neonPink font-semibold"></p>
+        <button type="submit" class="btn-hover w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-l from-neonPink to-neonBlue-violet text-white font-extrabold text-sm cursor-pointer shadow-[0_0_20px_rgba(255,42,133,0.35)]">فتح لوحة الأدمن</button>
+      </form>
+    </section>
+    <section id="channelAuthModal" hidden class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div class="neon-glass rounded-[22px] p-5 w-full max-w-sm border border-neonCyan/40 shadow-[0_0_40px_rgba(0,245,212,0.25)]">
+        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-neonCyan/20">
+          <h2 class="text-base font-extrabold text-neonCyan drop-shadow-[0_0_8px_rgba(0,245,212,0.35)]">🔒 فتح القناة</h2>
+          <button id="cancelChannelAuthBtn" type="button" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold cursor-pointer">إلغاء</button>
+        </div>
+        <form id="channelPinForm" class="space-y-3">
+          <div>
+            <label for="channelPinInput" class="block mb-1.5 text-sm font-bold text-slate-200">أدخل الرقم السري للقنوات</label>
+            <input id="channelPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" class="neon-input w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-neonCyan/40 text-center text-neonCyan text-lg tracking-[0.35em] font-bold outline-none transition">
+          </div>
+          <p id="channelPinErrorMsg" class="hidden text-xs text-neonPink font-semibold"></p>
+          <button type="submit" class="btn-hover w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-l from-neonCyan to-neonBlue text-neonCyan-ink font-extrabold text-sm cursor-pointer shadow-[0_0_20px_rgba(0,245,212,0.35)]">فتح القناة الآن</button>
+        </form>
+      </div>
+    </section>
+    <section id="adminPanel" hidden class="mt-5 neon-glass rounded-[22px] p-5 transition-all border border-neonBlue/40" aria-label="لوحة الأدمن">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-neonCyan/20">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-neonCyan shadow-[0_0_10px_#00f5d4] animate-pulse"></span>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">لوحة الأدمن — التحكم الكامل</h2>
+        </div>
+        <button id="lockAdminBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-neonPink-deep/90 hover:bg-neonPink-deep text-neonPink-soft border border-neonPink/45 text-xs font-bold cursor-pointer">قفل اللوحة</button>
+      </div>
+      
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-3">
+        <h3 class="text-base font-extrabold text-neonCyan">🔐 الأمان والرقم السري</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="adminPinSetting" class="block mb-1 text-xs font-bold text-slate-200">الرقم السري للوحة الأدمن</label>
+            <input id="adminPinSetting" type="text" placeholder="2121" class="neon-input w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/10 text-slate-100 text-sm font-mono outline-none transition">
+            <p class="text-[10px] text-slate-400 mt-1">الرقم الحالي: <span id="currentAdminPinDisplay" class="font-mono text-neonCyan">2121</span></p>
+          </div>
+          <div>
+            <label for="adminChannelPinSetting" class="block mb-1 text-xs font-bold text-slate-200">الرقم السري للقنوات</label>
+            <div class="flex gap-2">
+              <input id="adminChannelPinSetting" type="text" placeholder="1234" class="neon-input w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/10 text-slate-100 text-sm font-mono outline-none transition">
+              <label class="flex items-center gap-2 cursor-pointer bg-obsidian-900 px-3 rounded-lg border border-white/10 select-none">
+                <input id="adminChannelPinEnabled" type="checkbox" class="accent-neonCyan w-4 h-4">
+                <span class="text-xs font-bold text-slate-200 whitespace-nowrap">مفعّل</span>
+              </label>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">الرقم الحالي: <span id="currentChannelPinDisplay" class="font-mono text-neonCyan">1234</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15">
+        <label for="adminStreamUrl" class="block mb-2 text-sm font-bold text-neonCyan">رابط البث المباشر الرئيسي (يُفتح في المتصفح)</label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="adminStreamUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" placeholder="https://example.com/live/stream.m3u8" class="neon-input w-full min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-neonBlue/35 text-slate-100 text-left text-sm font-mono outline-none transition">
+          <button id="copyAdminUrlBtn" type="button" class="neon-channel-btn btn-hover min-h-[44px] px-4 py-2 rounded-xl text-neonCyan font-bold text-sm cursor-pointer">نسخ الرابط</button>
+        </div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-base font-extrabold text-neonCyan">🖼️ الخلفيات والصور</h3><p class="text-xs text-slate-400 font-medium mt-0.5">اختر خلفية أو ضع رابط صورتك الخاصة</p></div>
+        </div>
+        <div id="backgroundsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        <div class="p-3 rounded-xl bg-obsidian-950/75 border border-neonBlue/20">
+          <label class="block mb-2 text-xs font-bold text-slate-200">أو ضع رابط صورة مخصصة (URL)</label>
+          <div class="flex gap-2">
+            <input type="url" id="customBgUrl" placeholder="https://example.com/your-image.jpg" class="neon-input w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-white/10 text-slate-100 text-sm font-mono outline-none transition">
+            <button id="applyCustomBgBtn" class="btn-hover px-4 py-2 rounded-lg bg-neonCyan text-neonCyan-ink font-extrabold text-xs whitespace-nowrap">تطبيق</button>
+          </div>
+        </div>
+        <div class="pt-2">
+          <label class="block mb-2 text-xs font-bold text-slate-200">🎬 حركة الخلفية</label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button data-bg-anim="none" class="bg-anim-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">بدون</button>
+            <button data-bg-anim="zoom" class="bg-anim-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">تكبير</button>
+            <button data-bg-anim="pan" class="bg-anim-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">تحريك</button>
+            <button data-bg-anim="pulse" class="bg-anim-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">توهج</button>
+            <button data-bg-anim="float" class="bg-anim-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">طفو</button>
+          </div>
+        </div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-base font-extrabold text-neonCyan">🎨 تصاميم وأشكال</h3></div>
+          <button id="resetDesignBtn" type="button" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">استعادة التصميم</button>
+        </div>
+        <div>
+          <label class="block mb-2 text-xs font-bold text-slate-200">🚀 قوالب جاهزة</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button data-template="elegant-classic" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">👔</span><span>كلاسيكي</span></button>
+            <button data-template="neon-modern" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">💫</span><span>نيون حديث</span></button>
+            <button data-template="futuristic" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">🚀</span><span>مستقبلي</span></button>
+            <button data-template="simple-elegant" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">🌿</span><span>بسيط</span></button>
+            <button data-template="bold-striking" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">🔥</span><span>جسور</span></button>
+            <button data-template="soft-playful" class="template-preset-btn btn-hover p-2.5 rounded-xl bg-obsidian-950/75 border border-white/15 text-xs font-bold text-slate-100 cursor-pointer text-right transition-all flex items-center gap-2"><span class="text-lg">🌸</span><span>ناعم</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="block mb-2 text-xs font-bold text-slate-200">🖼️ نمط البطاقة</label>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            <button data-style-preset="glass" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">زجاجي</button>
+            <button data-style-preset="neon" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">نيون</button>
+            <button data-style-preset="classic" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">كلاسيكي</button>
+            <button data-style-preset="sharp" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">حاد</button>
+            <button data-style-preset="soft" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">ناعم</button>
+            <button data-style-preset="minimal" class="style-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">مينيمال</button>
+          </div>
+        </div>
+        <div>
+          <label class="block mb-2 text-xs font-bold text-slate-200">🔘 شكل الأزرار</label>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <button data-shape="rounded" class="shape-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5"><span class="w-10 h-5 rounded-lg border border-neonCyan/50 bg-neonCyan/15"></span><span class="text-[10px] font-bold text-slate-100">مستدير</span></button>
+            <button data-shape="pill" class="shape-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5"><span class="w-10 h-5 rounded-full border border-neonCyan/50 bg-neonCyan/15"></span><span class="text-[10px] font-bold text-slate-100">دائري</span></button>
+            <button data-shape="square" class="shape-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5"><span class="w-10 h-5 rounded border border-neonCyan/50 bg-neonCyan/15"></span><span class="text-[10px] font-bold text-slate-100">مربع</span></button>
+            <button data-shape="sharp" class="shape-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5"><span class="w-10 h-5 rounded-none border border-neonCyan/50 bg-neonCyan/15"></span><span class="text-[10px] font-bold text-slate-100">حاد</span></button>
+            <button data-shape="hexagon" class="shape-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5"><span class="w-10 h-5 bg-neonCyan/25" style="clip-path: polygon(15% 0%, 85% 0%, 100% 50%, 85% 100%, 15% 100%, 0% 50%);"></span><span class="text-[10px] font-bold text-slate-100">سداسي</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="block mb-2 text-xs font-bold text-slate-200">🎬 حركة زر التشغيل</label>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <button data-animation="none" class="anim-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">بدون</button>
+            <button data-animation="pulse" class="anim-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">نبض</button>
+            <button data-animation="float" class="anim-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">رفرفة</button>
+            <button data-animation="glow" class="anim-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">توهج</button>
+            <button data-animation="shimmer" class="anim-preset-btn btn-hover p-2 rounded-lg bg-obsidian-950/75 border border-white/15 text-[11px] font-bold text-slate-100 cursor-pointer transition-all">وميض</button>
+          </div>
+        </div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-neonCyan">🎨 ألوان التصميم</h3>
+          <button id="resetThemeColorsBtn" type="button" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">ألوان افتراضية</button>
+        </div>
+        <div id="themePresetsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          <button type="button" data-theme-preset="cyan-mint" class="theme-preset-btn btn-hover flex items-center gap-2 p-2 rounded-xl bg-obsidian-950/85 border border-white/15 text-right cursor-pointer"><span class="flex -space-x-1 space-x-reverse shrink-0"><span class="w-4 h-4 rounded-full ring-2 ring-black/40 shadow-[0_0_10px_currentColor]" style="background:#00f5d4;color:#00f5d4"></span><span class="w-4 h-4 rounded-full ring-2 ring-black/40" style="background:#ff2a85"></span></span><span class="text-xs font-bold text-slate-100 truncate">نعناعي</span></button>
+          <button type="button" data-theme-preset="magenta-cyber" class="theme-preset-btn btn-hover flex items-center gap-2 p-2 rounded-xl bg-obsidian-950/85 border border-white/15 text-right cursor-pointer"><span class="flex -space-x-1 space-x-reverse shrink-0"><span class="w-4 h-4 rounded-full ring-2 ring-black/40 shadow-[0_0_10px_currentColor]" style="background:#ff2a85;color:#ff2a85"></span><span class="w-4 h-4 rounded-full ring-2 ring-black/40" style="background:#00f5d4"></span></span><span class="text-xs font-bold text-slate-100 truncate">ماجنتا</span></button>
+          <button type="button" data-theme-preset="blue-violet" class="theme-preset-btn btn-hover flex items-center gap-2 p-2 rounded-xl bg-obsidian-950/85 border border-white/15 text-right cursor-pointer"><span class="flex -space-x-1 space-x-reverse shrink-0"><span class="w-4 h-4 rounded-full ring-2 ring-black/40 shadow-[0_0_10px_currentColor]" style="background:#00b4ff;color:#00b4ff"></span><span class="w-4 h-4 rounded-full ring-2 ring-black/40" style="background:#9b5de5"></span></span><span class="text-xs font-bold text-slate-100 truncate">أزرق</span></button>
+          <button type="button" data-theme-preset="blood-moon" class="theme-preset-btn btn-hover flex items-center gap-2 p-2 rounded-xl bg-obsidian-950/85 border border-white/15 text-right cursor-pointer"><span class="flex -space-x-1 space-x-reverse shrink-0"><span class="w-4 h-4 rounded-full ring-2 ring-black/40 shadow-[0_0_10px_currentColor]" style="background:#ef4444;color:#ef4444"></span><span class="w-4 h-4 rounded-full ring-2 ring-black/40" style="background:#7c3aed"></span></span><span class="text-xs font-bold text-slate-100 truncate">قمر دموي</span></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-obsidian-950/75 border border-white/10">
+            <div><label for="colorPrimaryPicker" class="block text-sm font-bold text-slate-200">الأساسي</label><span id="colorPrimaryHex" class="text-xs font-mono text-cyan-200/80">#00f5d4</span></div>
+            <input id="colorPrimaryPicker" type="color" value="#00f5d4" class="w-11 h-9 rounded-lg bg-transparent border border-white/20 cursor-pointer">
+          </div>
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-obsidian-950/75 border border-white/10">
+            <div><label for="colorSecondaryPicker" class="block text-sm font-bold text-slate-200">الثانوي</label><span id="colorSecondaryHex" class="text-xs font-mono text-pink-200/80">#ff2a85</span></div>
+            <input id="colorSecondaryPicker" type="color" value="#ff2a85" class="w-11 h-9 rounded-lg bg-transparent border border-white/20 cursor-pointer">
+          </div>
+        </div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-base font-extrabold text-neonCyan">📺 إدارة القنوات</h3></div>
+          <button id="addChannelBtn" type="button" class="btn-hover inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-l from-neonCyan to-neonBlue text-neonCyan-ink font-extrabold text-xs cursor-pointer shadow-[0_0_18px_rgba(0,245,212,0.35)]"><span class="text-base leading-none">+</span><span>إضافة قناة</span></button>
+        </div>
+        <div id="adminChannelsList" class="space-y-2.5"></div>
+      </div>
+      <div class="mb-5 pb-4 border-b border-neonCyan/15 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="text-base font-extrabold text-neonCyan">🔗 إدارة الروابط الإضافية</h3></div>
+          <button id="addLinkBtn" type="button" class="btn-hover inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-l from-neonCyan to-neonBlue text-neonCyan-ink font-extrabold text-xs cursor-pointer shadow-[0_0_18px_rgba(0,245,212,0.35)]"><span class="text-base leading-none">+</span><span>إضافة رابط</span></button>
+        </div>
+        <div id="adminLinksList" class="space-y-2.5"></div>
+      </div>
+      <div class="space-y-3.5">
+        <h3 class="text-base font-extrabold text-neonCyan">✍️ تخصيص النصوص</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div><label for="inputMainTitle" class="block mb-1 text-xs font-bold text-slate-200">1. العنوان الرئيسي</label><input id="inputMainTitle" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+          <div><label for="inputSubTitle" class="block mb-1 text-xs font-bold text-slate-200">2. الوصف الفرعي</label><input id="inputSubTitle" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+          <div><label for="inputScreenTitle" class="block mb-1 text-xs font-bold text-slate-200">3. عنوان الشاشة</label><input id="inputScreenTitle" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+          <div><label for="inputScreenSubtitle" class="block mb-1 text-xs font-bold text-slate-200">4. نص الشاشة الفرعي</label><input id="inputScreenSubtitle" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+          <div><label for="inputButtonText" class="block mb-1 text-xs font-bold text-slate-200">5. نص زر التشغيل</label><input id="inputButtonText" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+          <div><label for="inputHelperText" class="block mb-1 text-xs font-bold text-slate-200">6. النص التوضيحي</label><input id="inputHelperText" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+        </div>
+        <div><label for="inputFooterText" class="block mb-1 text-xs font-bold text-slate-200">7. التذييل</label><input id="inputFooterText" type="text" class="neon-input w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-white/10 text-slate-100 text-sm outline-none transition"></div>
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <button id="saveAllAdminBtn" type="button" class="neon-play-btn btn-hover flex-1 min-h-[46px] px-6 py-2.5 rounded-xl text-neonCyan-ink font-extrabold text-sm cursor-pointer">حفظ جميع الإعدادات في السحابة</button>
+        <button id="restoreDefaultsBtn" type="button" class="btn-hover sm:w-auto min-h-[46px] px-5 py-2.5 rounded-xl bg-neonPink-deep/90 hover:bg-neonPink-deep text-neonPink-soft border border-neonPink/45 font-bold text-sm cursor-pointer">استعادة الكل</button>
+      </div>
+      <p id="adminStatus" role="status" aria-live="polite" class="min-h-[20px] mt-3 text-xs font-semibold text-neonCyan"></p>
+    </section>
+    <footer id="displayFooterText" class="mt-5 text-center text-sm sm:text-base font-medium text-slate-400 px-2 leading-relaxed">مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.</footer>
+  </main>
+
+  <script>
+    (() => {
+      // ==========================================
+      // ✅ إعدادات Firebase الخاصة بك
+      // ==========================================
+      const firebaseConfig = {
+        apiKey: "AIzaSyAG9gk4qoZqb41XiwJhncBbV5f63Cm8C9U",
+        authDomain: "almoghani1.firebaseapp.com",
+        projectId: "almoghani1",
+        storageBucket: "almoghani1.firebasestorage.app",
+        messagingSenderId: "202547931309",
+        appId: "1:202547931309:web:c83b8e64c68edacb607e24",
+        measurementId: "G-TXRRSN0H7K"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+      const docRef = db.collection('site_data').doc('main_config');
+
+      const DEFAULT_STREAM_URL = 'https://almoghani.net/bth-embed';
+
+      const THEME_PRESETS = {
+        'cyan-mint': { primary: '#00f5d4', secondary: '#ff2a85', tertiary: '#00b4ff' },
+        'magenta-cyber':{ primary: '#ff2a85', secondary: '#00f5d4', tertiary: '#9b5de5' },
+        'blue-violet': { primary: '#00b4ff', secondary: '#9b5de5', tertiary: '#00f5d4' },
+        'blood-moon': { primary: '#ef4444', secondary: '#7c3aed', tertiary: '#f59e0b' }
+      };
+      const DEFAULT_THEME = { ...THEME_PRESETS['cyan-mint'] };
+
+      const BACKGROUNDS = {
+        'none': { name: 'بدون خلفية', url: '', css: 'transparent' },
+        'red-waves': { name: 'موجات حمراء', url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop' },
+        'red-stars': { name: 'نجوم حمراء', url: 'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1920&auto=format&fit=crop' },
+        'red-butterfly': { name: 'فراشة حمراء', url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1920&auto=format&fit=crop' },
+        'red-moon': { name: 'قمر أحمر', url: 'https://images.unsplash.com/photo-1614730341194-75c60740a703?q=80&w=1920&auto=format&fit=crop' },
+        'red-lotus': { name: 'لوتس أحمر', url: 'https://images.unsplash.com/photo-1597848212624-a19eb35e2651?q=80&w=1920&auto=format&fit=crop' },
+        'red-crown': { name: 'تاج ملكي', url: 'https://images.unsplash.com/photo-1578924610940-6b969889b283?q=80&w=1920&auto=format&fit=crop' },
+        'red-chess': { name: 'شطرنج أحمر', url: 'https://images.unsplash.com/photo-1529699211952-734e80c4d42b?q=80&w=1920&auto=format&fit=crop' },
+        'red-dice': { name: 'نرد وأوراق', url: 'https://images.unsplash.com/photo-1511193311914-0346f16efe90?q=80&w=1920&auto=format&fit=crop' },
+        'gothic-chess': { name: 'شطرنج قوطي', url: 'https://images.unsplash.com/photo-1607988795691-3d0147b43231?q=80&w=1920&auto=format&fit=crop' },
+        'dark-smoke': { name: 'دخان داكن', url: 'https://images.unsplash.com/photo-1550684376-efcbd6e3f031?q=80&w=1920&auto=format&fit=crop' }
+      };
+
+      const DEFAULT_DESIGN = {
+        style: 'glass', shape: 'rounded', pattern: 'none', animation: 'none', entrance: 'none',
+        bg: 'none', bgAnim: 'none', customBgUrl: ''
+      };
+
+      const TEMPLATES = {
+        'elegant-classic': { style: 'classic', shape: 'rounded', pattern: 'none', animation: 'none', entrance: 'none', bg: 'none', bgAnim: 'none' },
+        'neon-modern':     { style: 'glass',   shape: 'pill',    pattern: 'dots',   animation: 'glow',    entrance: 'fadeup', bg: 'red-waves', bgAnim: 'zoom' },
+        'futuristic':      { style: 'neon',    shape: 'hexagon', pattern: 'grid',   animation: 'shimmer', entrance: 'zoom', bg: 'red-stars', bgAnim: 'pan' },
+        'simple-elegant':  { style: 'minimal', shape: 'rounded', pattern: 'none',   animation: 'none',    entrance: 'fade', bg: 'none', bgAnim: 'none' },
+        'bold-striking':   { style: 'sharp',   shape: 'sharp',   pattern: 'diagonal', animation: 'pulse', entrance: 'fadeup', bg: 'red-moon', bgAnim: 'pulse' },
+        'soft-playful':    { style: 'soft',    shape: 'pill',    pattern: 'dots',   animation: 'float',   entrance: 'fadeup', bg: 'red-butterfly', bgAnim: 'float' }
+      };
+
+      const DEFAULT_CHANNELS = [
+        { id: 'ch_beIN_1', label: 'beIN 1 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396947.m3u8' },
+        { id: 'ch_beIN_2', label: 'beIN 2 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396948.m3u8' },
+        { id: 'ch_beIN_3', label: 'beIN 3 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396949.m3u8' },
+        { id: 'ch_beIN_4', label: 'beIN 4 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396950.m3u8' },
+        { id: 'ch_beIN_5', label: 'beIN 5 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396951.m3u8' },
+        { id: 'ch_beIN_6', label: 'beIN 6 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396952.m3u8' },
+        { id: 'ch_beIN_7', label: 'beIN 7 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396955.m3u8' },
+        { id: 'ch_beIN_8', label: 'beIN 8 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396953.m3u8' },
+        { id: 'ch_beIN_9', label: 'beIN 9 (N) LQ', url: 'http://tag-los.shop/0552525337/4964779153/396954.m3u8' }
+      ];
+
+      const DEFAULT_LINKS = [];
+
+      const DEFAULT_TEXTS = {
+        mainTitle: 'مشغل البث المباشر',
+        subTitle: 'اضغط على زر التشغيل أدناه لبدء مشاهدة البث المباشر في المتصفح',
+        screenTitle: 'البث المباشر جاهز للتشغيل',
+        screenSubtitle: 'عند الضغط على زر «تشغيل البث» سيتم فتح البث وعرضه مباشرة في المتصفح.',
+        buttonText: 'تشغيل البث',
+        helperText: '',
+        footerText: 'مشاهدة ممتعة ومستقرة للبث المباشر على جميع الأجهزة.'
+      };
+
+      let isAdminUnlocked = false;
+      let currentChannels = [];
+      let currentLinks = [];
+      let currentDesign = { ...DEFAULT_DESIGN };
+      let channelSessionUnlocked = false;
+      let pendingChannelUrl = null;
+      let globalData = {};
+      let isDataLoaded = false;
+
+      // عناصر DOM
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const displayMainTitle = document.getElementById('displayMainTitle');
+      const displaySubTitle = document.getElementById('displaySubTitle');
+      const displayScreenTitle = document.getElementById('displayScreenTitle');
+      const displayScreenSubtitle = document.getElementById('displayScreenSubtitle');
+      const playButton = document.getElementById('playButton');
+      const status = document.getElementById('status');
+      const displayFooterText = document.getElementById('displayFooterText');
+      const extraButtonsContainer = document.getElementById('extraButtonsContainer');
+      const extraLinksSection = document.getElementById('extraLinksSection');
+      const extraLinksContainer = document.getElementById('extraLinksContainer');
+      const adminLinksList = document.getElementById('adminLinksList');
+      const addLinkBtn = document.getElementById('addLinkBtn');
+      const adminChannelsList = document.getElementById('adminChannelsList');
+      const addChannelBtn = document.getElementById('addChannelBtn');
+      const appBackground = document.getElementById('appBackground');
+      const backgroundsGrid = document.getElementById('backgroundsGrid');
+      const customBgUrlInput = document.getElementById('customBgUrl');
+      const applyCustomBgBtn = document.getElementById('applyCustomBgBtn');
+      const toggleAdminBtn = document.getElementById('toggleAdminBtn');
+      const adminAuthModal = document.getElementById('adminAuthModal');
+      const adminPinForm = document.getElementById('adminPinForm');
+      const adminPinInput = document.getElementById('adminPinInput');
+      const pinErrorMsg = document.getElementById('pinErrorMsg');
+      const cancelAuthBtn = document.getElementById('cancelAuthBtn');
+      const channelAuthModal = document.getElementById('channelAuthModal');
+      const channelPinForm = document.getElementById('channelPinForm');
+      const channelPinInput = document.getElementById('channelPinInput');
+      const channelPinErrorMsg = document.getElementById('channelPinErrorMsg');
+      const cancelChannelAuthBtn = document.getElementById('cancelChannelAuthBtn');
+      const adminPanel = document.getElementById('adminPanel');
+      const lockAdminBtn = document.getElementById('lockAdminBtn');
+      const adminStreamUrl = document.getElementById('adminStreamUrl');
+      const copyAdminUrlBtn = document.getElementById('copyAdminUrlBtn');
+      const saveAllAdminBtn = document.getElementById('saveAllAdminBtn');
+      const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
+      const adminStatus = document.getElementById('adminStatus');
+      const adminPinSetting = document.getElementById('adminPinSetting');
+      const adminChannelPinSetting = document.getElementById('adminChannelPinSetting');
+      const adminChannelPinEnabled = document.getElementById('adminChannelPinEnabled');
+      const currentAdminPinDisplay = document.getElementById('currentAdminPinDisplay');
+      const currentChannelPinDisplay = document.getElementById('currentChannelPinDisplay');
+      const colorPrimaryPicker = document.getElementById('colorPrimaryPicker');
+      const colorSecondaryPicker = document.getElementById('colorSecondaryPicker');
+      const colorPrimaryHex = document.getElementById('colorPrimaryHex');
+      const colorSecondaryHex = document.getElementById('colorSecondaryHex');
+      const resetThemeColorsBtn = document.getElementById('resetThemeColorsBtn');
+      const themePresetBtns = Array.from(document.querySelectorAll('.theme-preset-btn'));
+      const resetDesignBtn = document.getElementById('resetDesignBtn');
+      const inputMainTitle = document.getElementById('inputMainTitle');
+      const inputSubTitle = document.getElementById('inputSubTitle');
+      const inputScreenTitle = document.getElementById('inputScreenTitle');
+      const inputScreenSubtitle = document.getElementById('inputScreenSubtitle');
+      const inputButtonText = document.getElementById('inputButtonText');
+      const inputHelperText = document.getElementById('inputHelperText');
+      const inputFooterText = document.getElementById('inputFooterText');
+
+      function normalizeHex(hex, fallback) { const clean = (hex || '').trim(); return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : fallback; }
+      function hexToRgba(hex, alpha) { const clean = normalizeHex(hex, '#00f5d4').slice(1); const r = parseInt(clean.slice(0, 2), 16); const g = parseInt(clean.slice(2, 4), 16); const b = parseInt(clean.slice(4, 6), 16); return `rgba(${r}, ${g}, ${b}, ${alpha})`; }
+      
+      function getAdminPin() { return globalData.adminPin || '2121'; }
+      function getChannelPin() { return globalData.channelPin || '1234'; }
+      function isChannelPinEnabled() { return globalData.channelPinEnabled !== false; }
+
+      // إخفاء شاشة التحميل (للتأمين)
+      function hideLoading() {
+        if (loadingOverlay && loadingOverlay.style.display !== 'none') {
+          loadingOverlay.style.opacity = '0';
+          setTimeout(() => loadingOverlay.style.display = 'none', 500);
+        }
+      }
+
+      // مؤقت أمان: إذا تأخر الاتصال بالسحابة أكثر من 4 ثوانٍ، افتح الموقع بالبيانات الافتراضية
+      setTimeout(() => {
+        if (!isDataLoaded) {
+          console.warn("Firebase connection timed out. Loading with defaults.");
+          hideLoading();
+          applyAllDataToUI();
+        }
+      }, 4000);
+
+      async function saveDataToCloud(newData) {
+        try {
+          await docRef.set(newData, { merge: true });
+          globalData = { ...globalData, ...newData };
+          return true;
+        } catch (error) {
+          console.error("Error saving to cloud:", error);
+          setAdminStatus('حدث خطأ أثناء الحفظ في السحابة. تأكد من اتصالك بالإنترنت.', true);
+          return false;
+        }
+      }
+
+      function listenToCloudData() {
+        docRef.onSnapshot((doc) => {
+          if (doc.exists) {
+            globalData = doc.data();
+          } else {
+            globalData = {}; 
+          }
+          isDataLoaded = true;
+          applyAllDataToUI();
+          hideLoading();
+        }, (error) => {
+          console.error("Error listening to cloud:", error);
+          isDataLoaded = true; // منع المؤقت من إعادة التحميل الافتراضي
+          hideLoading();
+          applyAllDataToUI();
+        });
+      }
+
+      function applyAllDataToUI() {
+        adminStreamUrl.value = globalData.mainStreamUrl || DEFAULT_STREAM_URL;
+        
+        currentChannels = globalData.channels || DEFAULT_CHANNELS.map(c => ({ ...c }));
+        renderChannelsInUI();
+        renderAdminChannelsInputs();
+        
+        currentLinks = globalData.links || [];
+        renderLinksInUI();
+        renderAdminLinksInputs();
+        
+        const texts = globalData.texts || DEFAULT_TEXTS;
+        applyTextsToUI(texts);
+        
+        const theme = globalData.theme || DEFAULT_THEME;
+        applyThemeColors(theme, false);
+        
+        currentDesign = globalData.design || { ...DEFAULT_DESIGN };
+        applyDesign(currentDesign, false);
+        if (currentDesign.bg === 'custom') customBgUrlInput.value = currentDesign.customBgUrl;
+        
+        adminPinSetting.value = getAdminPin();
+        adminChannelPinSetting.value = getChannelPin();
+        adminChannelPinEnabled.checked = isChannelPinEnabled();
+        currentAdminPinDisplay.textContent = getAdminPin();
+        currentChannelPinDisplay.textContent = getChannelPin();
+      }
+
+      function renderBackgroundsGrid() {
+        backgroundsGrid.innerHTML = '';
+        Object.entries(BACKGROUNDS).forEach(([key, data]) => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bg-preset-btn btn-hover p-1.5 rounded-lg bg-obsidian-950/75 border border-white/15 cursor-pointer transition-all flex flex-col items-center gap-1.5'; btn.dataset.bg = key;
+          const thumbStyle = data.url ? `background-image: url('${data.url}');` : `background: #090e22;`;
+          btn.innerHTML = `<div class="bg-thumb w-full" style="${thumbStyle}"></div><span class="text-[10px] font-bold text-slate-100 text-center truncate w-full">${data.name}</span>`;
+          btn.addEventListener('click', () => { applyDesign({ ...currentDesign, bg: key, customBgUrl: '' }, true); customBgUrlInput.value = ''; setAdminStatus(`تم تطبيق خلفية: ${data.name}`); });
+          backgroundsGrid.appendChild(btn);
+        });
+      }
+
+      function applyDesign(design, persist = true) {
+        currentDesign = { ...design }; const body = document.body;
+        body.className = body.className.replace(/design-style-\w+|shape-\w+|pattern-\w+|anim-\w+|entrance-\w+|has-bg|bg-anim-\w+/g, '');
+        if (design.style) body.classList.add(`design-style-${design.style}`);
+        if (design.shape) body.classList.add(`shape-${design.shape}`);
+        if (design.pattern) body.classList.add(`pattern-${design.pattern}`);
+        if (design.animation) body.classList.add(`anim-${design.animation}`);
+        if (design.entrance) body.classList.add(`entrance-${design.entrance}`);
+        let bgUrl = '';
+        if (design.bg === 'custom' && design.customBgUrl) bgUrl = design.customBgUrl;
+        else if (design.bg !== 'none' && BACKGROUNDS[design.bg]) bgUrl = BACKGROUNDS[design.bg].url;
+        if (bgUrl) { appBackground.style.backgroundImage = `url('${bgUrl}')`; body.classList.add('has-bg'); }
+        else { appBackground.style.backgroundImage = 'none'; body.classList.remove('has-bg'); }
+        if (design.bgAnim !== 'none' && bgUrl) body.classList.add(`bg-anim-${design.bgAnim}`);
+        document.querySelectorAll('.bg-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.bg === design.bg));
+        document.querySelectorAll('.bg-anim-btn').forEach(b => b.classList.toggle('is-active', b.dataset.bgAnim === design.bgAnim));
+        document.querySelectorAll('.style-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.stylePreset === design.style));
+        document.querySelectorAll('.shape-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.shape === design.shape));
+        document.querySelectorAll('.pattern-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.pattern === design.pattern));
+        document.querySelectorAll('.anim-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.animation === design.animation));
+        document.querySelectorAll('.entrance-preset-btn').forEach(b => b.classList.toggle('is-active', b.dataset.entrance === design.entrance));
+      }
+
+      function updatePresetActiveState(primary, secondary) { themePresetBtns.forEach(btn => { const preset = THEME_PRESETS[btn.dataset.themePreset]; if (!preset) return; const isActive = preset.primary.toLowerCase() === primary.toLowerCase() && preset.secondary.toLowerCase() === secondary.toLowerCase(); btn.classList.toggle('is-active', isActive); }); }
+      function applyThemeColors(theme, persist = true) { const normalized = { primary: normalizeHex(theme.primary, DEFAULT_THEME.primary), secondary: normalizeHex(theme.secondary, DEFAULT_THEME.secondary), tertiary: normalizeHex(theme.tertiary, DEFAULT_THEME.tertiary) }; const rootStyle = document.documentElement.style; rootStyle.setProperty('--neon-primary', normalized.primary); rootStyle.setProperty('--neon-secondary', normalized.secondary); rootStyle.setProperty('--neon-tertiary', normalized.tertiary); rootStyle.setProperty('--neon-glow-1', hexToRgba(normalized.primary, 0.22)); rootStyle.setProperty('--neon-glow-2', hexToRgba(normalized.secondary, 0.18)); rootStyle.setProperty('--neon-glow-3', hexToRgba(normalized.tertiary, 0.22)); colorPrimaryPicker.value = normalized.primary; colorSecondaryPicker.value = normalized.secondary; colorPrimaryHex.textContent = normalized.primary; colorSecondaryHex.textContent = normalized.secondary; updatePresetActiveState(normalized.primary, normalized.secondary); }
+
+      function renderChannelsInUI() { extraButtonsContainer.innerHTML = ''; const validChannels = currentChannels.filter(c => (c.label || '').trim()); if (!validChannels.length) { extraButtonsContainer.hidden = true; return; } extraButtonsContainer.hidden = false; validChannels.forEach(channel => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'neon-channel-btn btn-hover min-h-[46px] px-3.5 py-2.5 rounded-xl text-slate-100 font-extrabold text-sm sm:text-base cursor-pointer truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-neonPink'; btn.textContent = channel.label.trim(); btn.addEventListener('click', () => handleChannelClick(channel)); extraButtonsContainer.appendChild(btn); }); }
+      function handleChannelClick(channel) { const validUrl = validateUrl(channel.url); if (!validUrl) { setStatus(`لم يتم ضبط رابط لـ «${channel.label}» بعد.`, true); return; } if (!isChannelPinEnabled() || channelSessionUnlocked) { openInNewBrowserTab(validUrl); return; } pendingChannelUrl = validUrl; channelAuthModal.hidden = false; channelPinInput.value = ''; channelPinErrorMsg.classList.add('hidden'); channelPinInput.focus(); }
+      channelPinForm.addEventListener('submit', (e) => { e.preventDefault(); if (channelPinInput.value.trim() === getChannelPin()) { channelSessionUnlocked = true; channelAuthModal.hidden = true; if (pendingChannelUrl) { openInNewBrowserTab(pendingChannelUrl); pendingChannelUrl = null; } } else { channelPinErrorMsg.textContent = 'الرقم السري غير صحيح. حاول مرة أخرى.'; channelPinErrorMsg.classList.remove('hidden'); channelPinInput.select(); } });
+      cancelChannelAuthBtn.addEventListener('click', () => { channelAuthModal.hidden = true; pendingChannelUrl = null; });
+      function renderAdminChannelsInputs() {
+        adminChannelsList.innerHTML = ''; const counter = document.createElement('div'); counter.className = 'flex items-center justify-between text-xs font-medium text-slate-400'; counter.innerHTML = `<span>إجمالي القنوات: <strong class="text-neonCyan">${currentChannels.length}</strong></span>`; adminChannelsList.appendChild(counter);
+        if (!currentChannels.length) { const empty = document.createElement('div'); empty.className = 'p-3 rounded-xl bg-obsidian-950/50 border border-dashed border-neonCyan/30 text-center'; empty.innerHTML = `<p class="text-sm font-bold text-slate-300 mb-1">لا توجد قنوات مضافة حاليًا.</p><p class="text-xs font-medium text-cyan-200/70">اضغط على زر «إضافة قناة» أعلاه.</p>`; adminChannelsList.appendChild(empty); return; }
+        currentChannels.forEach((channel, idx) => { const row = document.createElement('div'); row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-obsidian-950/75 border border-neonBlue/20 hover:border-neonCyan/40 transition-colors'; row.innerHTML = `<div class="sm:col-span-4"><label class="block mb-1 text-xs font-bold text-slate-300">اسم القناة ${idx + 1}</label><input type="text" data-ch-idx="${idx}" placeholder="مثال: beIN 1" class="neon-input channel-label-input w-full px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 text-slate-100 text-sm outline-none transition"></div><div class="sm:col-span-7"><label class="block mb-1 text-xs font-bold text-slate-300">رابط القناة ${idx + 1}</label><input type="url" dir="ltr" data-ch-idx="${idx}" placeholder="http://example.com/channel.m3u8" class="neon-input channel-url-input w-full px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 text-slate-100 text-left text-sm font-mono outline-none transition"></div><div class="sm:col-span-1 flex items-end"><button type="button" data-delete-idx="${idx}" class="delete-channel-btn w-full min-h-[38px] px-2.5 py-2 rounded-lg bg-neonPink-deep/80 hover:bg-neonPink-deep text-neonPink-soft border border-neonPink/40 text-sm font-bold cursor-pointer transition-all">✕</button></div>`; adminChannelsList.appendChild(row); });
+        adminChannelsList.querySelectorAll('.channel-label-input').forEach(input => { const idx = parseInt(input.dataset.chIdx, 10); input.value = currentChannels[idx].label || ''; input.addEventListener('input', (e) => { currentChannels[idx].label = e.target.value; renderChannelsInUI(); }); });
+        adminChannelsList.querySelectorAll('.channel-url-input').forEach(input => { const idx = parseInt(input.dataset.chIdx, 10); input.value = currentChannels[idx].url || ''; input.addEventListener('input', (e) => { currentChannels[idx].url = e.target.value; }); });
+        adminChannelsList.querySelectorAll('.delete-channel-btn').forEach(btn => { btn.addEventListener('click', () => { const idx = parseInt(btn.dataset.deleteIdx, 10); currentChannels.splice(idx, 1); renderAdminChannelsInputs(); renderChannelsInUI(); setAdminStatus('تم حذف القناة محلياً. اضغط حفظ لتأكيد التغيير.'); }); });
+      }
+
+      function renderLinksInUI() {
+        extraLinksContainer.innerHTML = '';
+        const validLinks = currentLinks.filter(l => (l.label || '').trim());
+        if (!validLinks.length) { extraLinksSection.hidden = true; return; }
+        extraLinksSection.hidden = false;
+        validLinks.forEach(link => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'neon-channel-btn btn-hover min-h-[46px] px-3.5 py-2.5 rounded-xl text-slate-100 font-extrabold text-sm sm:text-base cursor-pointer truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-neonPink';
+          btn.textContent = link.label.trim();
+          btn.addEventListener('click', () => {
+            const validUrl = validateUrl(link.url);
+            if (validUrl) openInNewBrowserTab(validUrl);
+            else setStatus(`الرابط الخاص بـ «${link.label}» غير صالح.`, true);
+          });
+          extraLinksContainer.appendChild(btn);
+        });
+      }
+
+      function renderAdminLinksInputs() {
+        adminLinksList.innerHTML = '';
+        if (!currentLinks.length) {
+          const empty = document.createElement('div');
+          empty.className = 'p-3 rounded-xl bg-obsidian-950/50 border border-dashed border-neonCyan/30 text-center';
+          empty.innerHTML = `<p class="text-sm font-bold text-slate-300 mb-1">لا توجد روابط إضافية.</p><p class="text-xs font-medium text-cyan-200/70">اضغط على زر «إضافة رابط» أعلاه.</p>`;
+          adminLinksList.appendChild(empty);
+          return;
+        }
+        currentLinks.forEach((link, idx) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-obsidian-950/75 border border-neonBlue/20 hover:border-neonCyan/40 transition-colors';
+          row.innerHTML = `
+            <div class="sm:col-span-4">
+              <label class="block mb-1 text-xs font-bold text-slate-300">اسم الرابط ${idx + 1}</label>
+              <input type="text" data-lnk-idx="${idx}" placeholder="مثال: الموقع الرسمي" class="neon-input link-label-input w-full px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 text-slate-100 text-sm outline-none transition">
+            </div>
+            <div class="sm:col-span-7">
+              <label class="block mb-1 text-xs font-bold text-slate-300">الرابط ${idx + 1}</label>
+              <input type="url" dir="ltr" data-lnk-idx="${idx}" placeholder="https://example.com" class="neon-input link-url-input w-full px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 text-slate-100 text-left text-sm font-mono outline-none transition">
+            </div>
+            <div class="sm:col-span-1 flex items-end">
+              <button type="button" data-delete-lnk-idx="${idx}" class="delete-link-btn w-full min-h-[38px] px-2.5 py-2 rounded-lg bg-neonPink-deep/80 hover:bg-neonPink-deep text-neonPink-soft border border-neonPink/40 text-sm font-bold cursor-pointer transition-all">✕</button>
+            </div>
+          `;
+          adminLinksList.appendChild(row);
+        });
+        adminLinksList.querySelectorAll('.link-label-input').forEach(input => {
+          const idx = parseInt(input.dataset.lnkIdx, 10);
+          input.value = currentLinks[idx].label || '';
+          input.addEventListener('input', (e) => { currentLinks[idx].label = e.target.value; renderLinksInUI(); });
+        });
+        adminLinksList.querySelectorAll('.link-url-input').forEach(input => {
+          const idx = parseInt(input.dataset.lnkIdx, 10);
+          input.value = currentLinks[idx].url || '';
+          input.addEventListener('input', (e) => { currentLinks[idx].url = e.target.value; });
+        });
+        adminLinksList.querySelectorAll('.delete-link-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.deleteLnkIdx, 10);
+            currentLinks.splice(idx, 1);
+            renderAdminLinksInputs();
+            renderLinksInUI();
+            setAdminStatus('تم حذف الرابط محلياً. اضغط حفظ لتأكيد التغيير.');
+          });
+        });
+      }
+
+      function applyTextsToUI(texts) { displayMainTitle.textContent = texts.mainTitle; document.title = texts.mainTitle; displaySubTitle.textContent = texts.subTitle; displayScreenTitle.textContent = texts.screenTitle; displayScreenSubtitle.textContent = texts.screenSubtitle; playButton.textContent = texts.buttonText; setStatus(texts.helperText || '', false); displayFooterText.textContent = texts.footerText; inputMainTitle.value = texts.mainTitle; inputSubTitle.value = texts.subTitle; inputScreenTitle.value = texts.screenTitle; inputScreenSubtitle.value = texts.screenSubtitle; inputButtonText.value = texts.buttonText; inputHelperText.value = texts.helperText; inputFooterText.value = texts.footerText; }
+
+      function setStatus(message, isError = false) { status.textContent = message || ''; status.classList.toggle('text-neonPink', isError); status.classList.toggle('text-cyan-100/85', !isError); }
+      function setAdminStatus(message, isError = false) { adminStatus.textContent = message; adminStatus.classList.toggle('text-neonPink', isError); adminStatus.classList.toggle('text-neonCyan', !isError); }
+      function validateUrl(rawValue) { const value = (rawValue || '').trim(); if (!value) return null; try { const url = new URL(value); if (!['http:', 'https:'].includes(url.protocol)) throw new Error(); return url.href; } catch { return null; } }
+      function openInNewBrowserTab(url) { const win = window.open(url, '_blank', 'noopener,noreferrer'); if (!win) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); } }
+
+      function launchStreamInBrowser() { const url = validateUrl(adminStreamUrl.value); if (!url) { setStatus('رابط البث غير مضبوط حاليًا.', true); return; } openInNewBrowserTab(url); }
+
+      async function saveAllAdminSettings() {
+        const validMainUrl = validateUrl(adminStreamUrl.value); 
+        if (!validMainUrl) { setAdminStatus('الرجاء إدخال رابط HTTP أو HTTPS صالح للبث الرئيسي.', true); return; }
+        
+        for (const ch of currentChannels) { if ((ch.url || '').trim() && !validateUrl(ch.url)) { setAdminStatus(`رابط القناة «${ch.label || '(بدون اسم)'}» غير صالح.`, true); return; } }
+        for (const lnk of currentLinks) { if ((lnk.url || '').trim() && !validateUrl(lnk.url)) { setAdminStatus(`رابط «${lnk.label || '(بدون اسم)'}» غير صالح.`, true); return; } }
+        
+        setAdminStatus('جارٍ الحفظ في السحابة...', false);
+
+        const newData = {
+          adminPin: adminPinSetting.value.trim() || '2121',
+          channelPin: adminChannelPinSetting.value.trim() || '1234',
+          channelPinEnabled: adminChannelPinEnabled.checked,
+          mainStreamUrl: validMainUrl,
+          channels: currentChannels.map(c => ({ id: c.id, label: (c.label || '').trim(), url: (c.url || '').trim() ? (validateUrl(c.url) || '') : '' })),
+          links: currentLinks.map(l => ({ id: l.id, label: (l.label || '').trim(), url: (l.url || '').trim() ? (validateUrl(l.url) || '') : '' })),
+          texts: { 
+            mainTitle: inputMainTitle.value.trim() || DEFAULT_TEXTS.mainTitle, 
+            subTitle: inputSubTitle.value.trim() || DEFAULT_TEXTS.subTitle, 
+            screenTitle: inputScreenTitle.value.trim() || DEFAULT_TEXTS.screenTitle, 
+            screenSubtitle: inputScreenSubtitle.value.trim() || DEFAULT_TEXTS.screenSubtitle, 
+            buttonText: inputButtonText.value.trim() || DEFAULT_TEXTS.buttonText, 
+            helperText: inputHelperText.value.trim(), 
+            footerText: inputFooterText.value.trim() || DEFAULT_TEXTS.footerText 
+          },
+          theme: { 
+            primary: normalizeHex(colorPrimaryPicker.value, DEFAULT_THEME.primary), 
+            secondary: normalizeHex(colorSecondaryPicker.value, DEFAULT_THEME.secondary), 
+            tertiary: (globalData.theme && globalData.theme.tertiary) ? globalData.theme.tertiary : DEFAULT_THEME.tertiary
+          },
+          design: currentDesign
+        };
+
+        const success = await saveDataToCloud(newData);
+        if (success) {
+          setAdminStatus('تم حفظ جميع الإعدادات في السحابة بنجاح! ستظهر الآن لجميع الزوار.');
+        }
+      }
+
+      async function restoreDefaults() {
+        setAdminStatus('جارٍ استعادة الإعدادات الافتراضية...');
+        const defaultData = {
+          adminPin: '2121',
+          channelPin: '1234',
+          channelPinEnabled: true,
+          mainStreamUrl: DEFAULT_STREAM_URL,
+          channels: DEFAULT_CHANNELS.map(c => ({ ...c })),
+          links: [],
+          texts: DEFAULT_TEXTS,
+          theme: DEFAULT_THEME,
+          design: DEFAULT_DESIGN
+        };
+        const success = await saveDataToCloud(defaultData);
+        if (success) {
+          setAdminStatus('تمت استعادة كل الإعدادات الافتراضية في السحابة.');
+          localStorage.clear();
+        }
+      }
+
+      function copyAdminUrl() { const validUrl = validateUrl(adminStreamUrl.value); if (!validUrl) { setAdminStatus('تحقق من صحة الرابط.', true); return; } adminStreamUrl.focus(); adminStreamUrl.select(); adminStreamUrl.setSelectionRange(0, adminStreamUrl.value.length); try { if (document.execCommand('copy')) { setAdminStatus('تم نسخ الرابط.'); return; } } catch {} if (navigator.clipboard?.writeText) { navigator.clipboard.writeText(validUrl).then(() => setAdminStatus('تم نسخ الرابط.')).catch(() => setAdminStatus('انسخه يدوياً.', true)); } else setAdminStatus('انسخه يدوياً.', true); }
+
+      function unlockAdminPanel() {
+        isAdminUnlocked = true; adminAuthModal.hidden = true; adminPinInput.value = ''; pinErrorMsg.classList.add('hidden');
+        adminPanel.hidden = false; adminPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setAdminStatus('أنت الآن في لوحة التحكم. أي تعديل تحفظه سيظهر للجميع.');
+      }
+      function lockAdminPanel() { isAdminUnlocked = false; adminPanel.hidden = true; adminAuthModal.hidden = true; adminPinInput.value = ''; pinErrorMsg.classList.add('hidden'); }
+
+      renderBackgroundsGrid();
+      listenToCloudData();
+
+      playButton.addEventListener('click', launchStreamInBrowser);
+      
+      addChannelBtn.addEventListener('click', () => { currentChannels.push({ id: `ch_${Date.now()}`, label: '', url: '' }); renderAdminChannelsInputs(); renderChannelsInUI(); const lastIdx = currentChannels.length - 1; setTimeout(() => { document.getElementById(`channelLabel_${lastIdx}`)?.focus(); }, 50); setAdminStatus('تمت إضافة قناة جديدة. لا تنسَ الضغط على "حفظ" بالأسفل.'); });
+      addLinkBtn.addEventListener('click', () => { currentLinks.push({ id: `lnk_${Date.now()}`, label: '', url: '' }); renderAdminLinksInputs(); renderLinksInUI(); const lastIdx = currentLinks.length - 1; setTimeout(() => { document.querySelector(`.link-label-input[data-lnk-idx="${lastIdx}"]`)?.focus(); }, 50); setAdminStatus('تمت إضافة رابط جديد. لا تنسَ الضغط على "حفظ" بالأسفل.'); });
+
+      document.querySelectorAll('.template-preset-btn').forEach(btn => { btn.addEventListener('click', () => { const tmpl = TEMPLATES[btn.dataset.template]; if (tmpl) { applyDesign(tmpl, false); customBgUrlInput.value = ''; setAdminStatus(`تم تطبيق القالب. اضغط حفظ لتأكيد التغيير.`); } }); });
+      document.querySelectorAll('.bg-anim-btn').forEach(btn => { btn.addEventListener('click', () => { applyDesign({ ...currentDesign, bgAnim: btn.dataset.bgAnim }, false); setAdminStatus(`تم تطبيق حركة الخلفية. اضغط حفظ.`); }); });
+      applyCustomBgBtn.addEventListener('click', () => { const url = customBgUrlInput.value.trim(); if (url) { applyDesign({ ...currentDesign, bg: 'custom', customBgUrl: url }, false); setAdminStatus('تم تطبيق الخلفية المخصصة. اضغط حفظ.'); } else { setAdminStatus('الرجاء إدخال رابط صورة صالح.', true); } });
+      
+      function bindDesignControl(selector, dataKey, designKey, label) { document.querySelectorAll(selector).forEach(btn => { btn.addEventListener('click', () => { applyDesign({ ...currentDesign, [designKey]: btn.dataset[dataKey] }, false); setAdminStatus(`تم تطبيق ${label}. اضغط حفظ.`); }); }); }
+      bindDesignControl('.style-preset-btn', 'stylePreset', 'style', 'نمط البطاقة'); bindDesignControl('.shape-preset-btn', 'shape', 'shape', 'شكل الأزرار'); bindDesignControl('.pattern-preset-btn', 'pattern', 'pattern', 'نقش الخلفية'); bindDesignControl('.anim-preset-btn', 'animation', 'animation', 'حركة زر التشغيل'); bindDesignControl('.entrance-preset-btn', 'entrance', 'entrance', 'حركة الظهور');
+      resetDesignBtn.addEventListener('click', () => { applyDesign({ ...DEFAULT_DESIGN }, false); customBgUrlInput.value = ''; setAdminStatus('تمت استعادة التصميم الافتراضي. اضغط حفظ.'); });
+      
+      themePresetBtns.forEach(btn => { btn.addEventListener('click', () => { const preset = THEME_PRESETS[btn.dataset.themePreset]; if (preset) { applyThemeColors(preset, false); setAdminStatus('تم تطبيق قالب الألوان. اضغط حفظ.'); } }); });
+      colorPrimaryPicker.addEventListener('input', () => { applyThemeColors({ primary: colorPrimaryPicker.value, secondary: colorSecondaryPicker.value, tertiary: (globalData.theme && globalData.theme.tertiary) ? globalData.theme.tertiary : DEFAULT_THEME.tertiary }, false); });
+      colorSecondaryPicker.addEventListener('input', () => { applyThemeColors({ primary: colorPrimaryPicker.value, secondary: colorSecondaryPicker.value, tertiary: (globalData.theme && globalData.theme.tertiary) ? globalData.theme.tertiary : DEFAULT_THEME.tertiary }, false); });
+      resetThemeColorsBtn.addEventListener('click', () => { applyThemeColors(DEFAULT_THEME, false); setAdminStatus('تمت إعادة الألوان الافتراضية. اضغط حفظ.'); });
+      
+      toggleAdminBtn.addEventListener('click', () => { if (isAdminUnlocked) { adminPanel.hidden = !adminPanel.hidden; return; } adminAuthModal.hidden = !adminAuthModal.hidden; pinErrorMsg.classList.add('hidden'); if (!adminAuthModal.hidden) { adminPinInput.value = ''; adminPinInput.focus(); } });
+      cancelAuthBtn.addEventListener('click', () => { adminAuthModal.hidden = true; adminPinInput.value = ''; pinErrorMsg.classList.add('hidden'); });
+      adminPinForm.addEventListener('submit', (e) => { e.preventDefault(); if (adminPinInput.value.trim() === getAdminPin()) { unlockAdminPanel(); } else { pinErrorMsg.textContent = 'الرقم السري غير صحيح.'; pinErrorMsg.classList.remove('hidden'); adminPinInput.select(); } });
+      
+      lockAdminBtn.addEventListener('click', lockAdminPanel); 
+      saveAllAdminBtn.addEventListener('click', saveAllAdminSettings); 
+      restoreDefaultsBtn.addEventListener('click', restoreDefaults); 
+      copyAdminUrlBtn.addEventListener('click', copyAdminUrl);
+    })();
+  </script>
+</body>
+</html>
