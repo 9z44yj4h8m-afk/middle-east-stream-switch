@@ -28,6 +28,7 @@ import { Route as BthRouteImport } from './routes/bth'
 import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
 import { Route as BthEmbedRouteImport } from './routes/bth-embed'
 import { Route as BthPrivateEmbedRouteImport } from './routes/bth-private-embed'
+import { Route as CallRouteImport } from './routes/call'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
@@ -169,6 +170,11 @@ const BthEmbedRoute = BthEmbedRouteImport.update({
 const BthPrivateEmbedRoute = BthPrivateEmbedRouteImport.update({
   id: '/bth-private-embed',
   path: '/bth-private-embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CallRoute = CallRouteImport.update({
+  id: '/call',
+  path: '/call',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRoute = ChatRouteImport.update({
@@ -429,6 +435,7 @@ export interface FileRoutesByFullPath {
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
   '/bth-private-embed': typeof BthPrivateEmbedRoute
+  '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -497,6 +504,7 @@ export interface FileRoutesByTo {
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
   '/bth-private-embed': typeof BthPrivateEmbedRoute
+  '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -566,6 +574,7 @@ export interface FileRoutesById {
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
   '/bth-private-embed': typeof BthPrivateEmbedRoute
+  '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -636,6 +645,7 @@ export interface FileRouteTypes {
     | '/bth-dashboard'
     | '/bth-embed'
     | '/bth-private-embed'
+    | '/call'
     | '/chat'
     | '/contact'
     | '/control'
@@ -704,6 +714,7 @@ export interface FileRouteTypes {
     | '/bth-dashboard'
     | '/bth-embed'
     | '/bth-private-embed'
+    | '/call'
     | '/chat'
     | '/contact'
     | '/control'
@@ -772,6 +783,7 @@ export interface FileRouteTypes {
     | '/bth-dashboard'
     | '/bth-embed'
     | '/bth-private-embed'
+    | '/call'
     | '/chat'
     | '/contact'
     | '/control'
@@ -841,6 +853,7 @@ export interface RootRouteChildren {
   BthDashboardRoute: typeof BthDashboardRoute
   BthEmbedRoute: typeof BthEmbedRoute
   BthPrivateEmbedRoute: typeof BthPrivateEmbedRoute
+  CallRoute: typeof CallRoute
   ChatRoute: typeof ChatRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
@@ -1023,6 +1036,13 @@ declare module '@tanstack/react-router' {
       path: '/bth-private-embed'
       fullPath: '/bth-private-embed'
       preLoaderRoute: typeof BthPrivateEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/call': {
+      id: '/call'
+      path: '/call'
+      fullPath: '/call'
+      preLoaderRoute: typeof CallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -1377,6 +1397,7 @@ const rootRouteChildren: RootRouteChildren = {
   BthDashboardRoute: BthDashboardRoute,
   BthEmbedRoute: BthEmbedRoute,
   BthPrivateEmbedRoute: BthPrivateEmbedRoute,
+  CallRoute: CallRoute,
   ChatRoute: ChatRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,

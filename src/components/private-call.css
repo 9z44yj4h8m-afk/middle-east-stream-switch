@@ -1,0 +1,22 @@
+.private-call { --background:#080808; --foreground:#f4f1e8; --primary:#edc252; --card:#121210; --border:#514021; --muted-foreground:#aaa599; --destructive:#ed515b; --secondary:#24221b; --secondary-foreground:#f4f1e8; --primary-foreground:#17130a; min-height:100dvh; background:var(--background); color:var(--foreground); padding:24px 16px; display:flex; flex-direction:column; align-items:center; gap:20px; }
+.private-call header { width:min(100%,960px); display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--border); padding-bottom:18px; }
+.private-call header a { font-size:14px; color:var(--primary); }
+.private-call h1 { font-size:clamp(22px,4vw,32px); font-weight:800; color:var(--primary); }
+.private-call .call-intro { text-align:center; max-width:520px; margin:auto 0; display:grid; gap:22px; }
+.private-call .call-orb { width:110px;height:110px;margin:0 auto; border:1px solid var(--primary);border-radius:32px;display:grid;place-items:center;background:var(--card);color:var(--primary); }
+.private-call .call-orb svg { width:48px;height:48px; }
+.private-call .call-stage { position:relative;width:min(100%,960px);height:min(65dvh,720px);min-height:300px; border:1px solid var(--border);border-radius:24px;overflow:hidden;background:var(--card); }
+.private-call .call-remote { width:100%;height:100%;object-fit:contain; }
+.private-call .call-placeholder { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px 150px 20px 20px; }
+.private-call .call-placeholder svg { width:64px;height:64px;color:var(--primary); }
+.private-call .call-self { position:absolute;top:16px;right:16px;width:126px;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:1px solid var(--primary);background:var(--background); }
+.private-call .call-self video { width:100%;height:100%;object-fit:cover; }
+.private-call .call-self span { position:absolute;bottom:5px;right:8px;background:var(--background);border-radius:6px;padding:2px 7px;font-size:12px; }
+.private-call .call-controls { display:flex;justify-content:center;flex-wrap:wrap;gap:10px;max-width:960px; }
+.private-call .call-controls button { min-height:48px; }
+.private-call .call-status { font-size:14px;color:var(--muted-foreground);text-align:center; }
+.private-call .call-invite { width:min(100%,600px);border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px;text-align:center;background:var(--card); }
+.private-call .call-invite input { width:100%;min-width:0;background:var(--background);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px; }
+.private-call .call-invite-actions { display:flex;justify-content:center;gap:10px; }
+.private-call .call-error { color:var(--destructive);text-align:center;max-width:560px; }
+@media(max-width:600px){ .private-call{padding:16px 12px;gap:14px}.private-call header{align-items:flex-start}.private-call .call-stage{height:55dvh;min-height:300px}.private-call .call-self{width:98px;top:10px;right:10px}.private-call .call-placeholder{padding:120px 18px 20px}.private-call .call-controls{display:grid;grid-template-columns:1fr 1fr;width:100%}.private-call .call-controls button:last-child{grid-column:1/-1} }

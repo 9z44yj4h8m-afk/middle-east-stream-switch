@@ -449,6 +449,46 @@ export type Database = {
         }
         Relationships: []
       }
+      private_call_rooms: {
+        Row: {
+          created_at: string
+          creator_hash: string
+          ended: boolean
+          expires_at: string
+          guest_hash: string | null
+          host_hash: string
+          id: string
+          invite_hash: string
+          sequence: number
+          signals: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator_hash: string
+          ended?: boolean
+          expires_at?: string
+          guest_hash?: string | null
+          host_hash: string
+          id: string
+          invite_hash: string
+          sequence?: number
+          signals?: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          creator_hash?: string
+          ended?: boolean
+          expires_at?: string
+          guest_hash?: string | null
+          host_hash?: string
+          id?: string
+          invite_hash?: string
+          sequence?: number
+          signals?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       private_settings: {
         Row: {
           key: string
@@ -666,6 +706,18 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      private_call_exchange: {
+        Args: {
+          p_action: string
+          p_after?: number
+          p_creator: string
+          p_id: string
+          p_invite: string
+          p_payload?: Json
+          p_token: string
+        }
+        Returns: Json
       }
       resolve_short_link: { Args: { _code: string }; Returns: string }
       submit_ai_contact: {

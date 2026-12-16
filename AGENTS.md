@@ -56,3 +56,5 @@
 - Minimize controls always update restore state even when native PiP succeeds; native close events restore inline state, and rejected PiP retains in-page minimization without touching capture.
 
 - Keep /bth-private-embed separate from public broadcasting; store its subscription URL only in a server secret, issue encrypted playback capabilities only after an admin check, and revalidate owner auth on every playlist/segment request to protect private viewing.
+
+- /call is isolated from broadcasting; WebRTC media is never recorded. Capability hashes and bounded signaling live in private_call_rooms via service-only atomic RPC; validate capabilities on every exchange, admit exactly two participants, expire rooms and erase signals on end.
