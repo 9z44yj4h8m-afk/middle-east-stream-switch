@@ -78,6 +78,23 @@ export const royalDestinations = [
   "/vip?kind=series",
 ] as const;
 const text = z.string().trim().min(1).max(100);
+export const BthSiteButtonSchema = z.object({
+  id: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
+  title: z.string().trim().max(100),
+  href: z.union([
+    z.literal(""),
+    z.enum(royalDestinations),
+    z.string().url().max(1000).refine((href) => {
+      try {
+        const url = new URL(href);
+        return url.protocol === "https:" && !url.username && !url.password;
+      } catch {
+        return false;
+      }
+    }, "استخدم رابط موقع آمن يبدأ بـ https://"),
+  ]),
+});
+export type BthSiteButton = z.infer<typeof BthSiteButtonSchema>;
 const hexColor = z.string().regex(/^#[\da-fA-F]{6}$/);
 const media = z
   .string()
@@ -191,6 +208,7 @@ export const RoyalConfigSchema = z.object({
     textColor: "#f5d76e",
   }),
   buttons: z.array(RoyalItemSchema).max(20),
+  bthSiteButtons: z.array(BthSiteButtonSchema).default([]),
   sections: z.array(RoyalItemSchema).max(40),
   banners: z.array(RoyalItemSchema).max(20),
   fallback: z.object({ title: text, message: z.string().max(500), channelId: z.string().max(100) }),
@@ -384,6 +402,7 @@ export const defaultRoyalConfig: RoyalConfig = {
     item("live", "القنوات المباشرة", "/live", "", "", "play"),
     item("members", "الروابط", "/links", "", "", "users"),
   ],
+  bthSiteButtons: [],
   sections: [
     item("ai", "الذكاء الاصطناعي", "/ai", "أفكار وتصميم وفيديو", "", "sparkles"),
     item("screen", "البث الشخصي", "/bth", "شاهد البث وشارك الرابط", "", "radio"),

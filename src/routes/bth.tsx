@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
   lazy,
   Suspense,
@@ -101,6 +101,7 @@ const STATUS_COPY: Record<BthPlaybackState, { ar: string; code: string }> = {
 
 function BroadcastPage() {
   const { data: platform } = useSuspenseQuery(royalConfigQuery);
+  const queryClient = useQueryClient();
   const playerRef = useRef<BthPlayerHandle>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const viewerRef = useRef<{ stop: () => void } | null>(null);
@@ -227,6 +228,7 @@ function BroadcastPage() {
     const ch = supabase
       .channel(BTH_NOTIFY_CHANNEL, { config: { broadcast: { self: false } } })
       .on("broadcast", { event: "public-refresh" }, () => {
+        void queryClient.invalidateQueries({ queryKey: royalConfigQuery.queryKey });
         void loadPublicBroadcast();
         void loadButtonLabels();
         void loadAppName();
@@ -237,7 +239,7 @@ function BroadcastPage() {
       stopViewer();
       setBthPageMounted(false);
     };
-  }, [loadButtonLabels, loadAppName, loadPublicBroadcast, stopViewer]);
+  }, [loadButtonLabels, loadAppName, loadPublicBroadcast, queryClient, stopViewer]);
 
   const copyText = async (text: string) => {
     try {
@@ -534,15 +536,21 @@ function BroadcastPage() {
                 <span>{buttonLabels.shareLink}</span>
               </button>
             </div>
-            {platform.buttons.some((button) => button.enabled) && (
+            {platform.bthSiteButtons.length > 0 && (
               <nav className="bth-site-links" aria-label="أزرار مواقعك وروابطك">
-                {platform.buttons.filter((button) => button.enabled).map((button) => (
-                  <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
+                {platform.bthSiteButtons.map((button) => button.title && button.href ? (
+                  button.href.startsWith("https://") ? (
+                    <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className="bth-share-btn bth-site-link">
+                      <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{button.title}</span>
+                      <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
                     <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{button.title}</span>
                     <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
-                ))}
+                ) : <button key={button.id} type="button" disabled className="bth-share-btn bth-site-link">{button.title || "زر جديد"}</button>)}
               </nav>
             )}
           </div>

@@ -178,3 +178,26 @@ describe("host-based homepage design split", () => {
     );
   });
 });
+
+describe("owner-added broadcast buttons", () => {
+  it("starts empty without copying the previous homepage links", () => {
+    const config = normalizeRoyalConfig({ ...defaultRoyalConfig, bthSiteButtons: undefined });
+    expect(config.bthSiteButtons).toEqual([]);
+    expect(config.buttons).toEqual(defaultRoyalConfig.buttons);
+  });
+  it("does not impose a numerical button limit", () => {
+    const buttons = Array.from({ length: 250 }, (_, index) => ({ id: `button-${index}`, title: `زر ${index}`, href: "/ai" }));
+    const result = RoyalConfigSchema.parse({ ...defaultRoyalConfig, bthSiteButtons: buttons });
+    expect(result.bthSiteButtons).toHaveLength(250);
+  });
+  it("accepts blank buttons and owner-provided safe site links", () => {
+    for (const href of ["", "/ai", "https://almoghani.net/contact"]) {
+      expect(RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, bthSiteButtons: [{ id: "new", title: "", href }] }).success).toBe(true);
+    }
+  });
+  it("rejects unsafe and credential-bearing button links", () => {
+    for (const href of ["javascript:alert(1)", "//example.com", "https://user:password@example.com"]) {
+      expect(RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, bthSiteButtons: [{ id: "new", title: "زر", href }] }).success).toBe(false);
+    }
+  });
+});

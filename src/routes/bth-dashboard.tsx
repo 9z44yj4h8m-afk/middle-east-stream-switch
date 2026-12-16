@@ -7,6 +7,7 @@ import { AdminPasswordLogin } from "@/components/admin/password-login";
 import { BthAiChat } from "@/components/bth-ai-chat";
 import { BthAppNameEditor } from "@/components/bth-app-name-editor";
 import { BthLabelsEditor } from "@/components/bth-labels-editor";
+import { BthSiteButtonsEditor } from "@/components/bth-site-buttons-editor";
 import { BthBroadcastControls } from "@/components/bth-broadcast-controls";
 import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
@@ -265,6 +266,7 @@ function BthDashboardPage() {
 
         <BthAiChat userId={user.id} />
         <BthLabelsEditor labels={buttonLabels} onSaved={setButtonLabels} />
+        {platform && <BthSiteButtonsEditor config={platform} />}
         <BthAppNameEditor appName={appName} onSaved={setAppName} />
 
         <p className="bth-dashboard-note">عدد المشاهدين يُحسب من المتصلين الفعليين بصفحة البث فقط، ولا يتضمن المالك أو الزيارات السابقة.</p>
