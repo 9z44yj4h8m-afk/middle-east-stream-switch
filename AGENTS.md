@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Use site-palette for all page colors from the saved homepage theme; preserve page layout, typography, media and status colors.
 - /admin reuses protected editors; a public revision counter refreshes content without private row events.
 - AI chat attachments share browser-safe validation and picker; send bounded inline images/PDF/text only to the authenticated AI endpoint, never persist attachment bytes in history, to protect privacy and storage.
 - Keep /bth mobile-first with refresh/minimize, shared persistent session and return dock, real Presence counts, PiP and YouTube/Kick/Twitch/X/HLS playback. Mount capture/publish controls only inside owner-verified /bth-dashboard, using the same session so navigation preserves broadcasting. Home, /bth and /bth-dashboard have no built-in AI shortcut or embedded AI chat; keep /ai independent. Dashboard edits site_settings button labels and bth_app_name (manifest and iOS title).

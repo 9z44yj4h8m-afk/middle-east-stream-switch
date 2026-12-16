@@ -1,0 +1,148 @@
+/* One saved homepage palette, including standalone pages and portal dialogs.
+   Only colors change here; media, layout, fonts and status meanings stay intact. */
+:root {
+  --site-bg: #090307;
+  --site-panel: #170911;
+  --site-primary: #e51d4d;
+  --site-secondary: #ff91a8;
+  --site-text: #f4edf0;
+  --site-muted: #b9aeb3;
+  --site-border: #713047;
+}
+:root:root,
+body.site-palette,
+body.site-palette :is(.royal-app, .royal-red-home, .bth-studio, .bth-embed-page,
+  .private-call, .live-reference, .live-reference-dialog, .owner-panel, .royal-surface, .live-reference-royal, .iptv-app, .almoghani-ai-shell, .bth-embed-shell, .st-root,
+  .ai-ctrl-drawer, .ai-workspace-dialog, .admin-dashboard, .voice-studio-page, .voice-neon-dialog,
+  .classic-chat, .temp-mail-app, .sms-page, .design-gallery, .template-preview-dialog) {
+  --background: var(--site-bg) !important;
+  --foreground: var(--site-text) !important;
+  --surface: var(--site-panel) !important;
+  --surface-deep: var(--site-bg) !important;
+  --card: var(--site-panel) !important;
+  --card-foreground: var(--site-text) !important;
+  --primary: var(--site-primary) !important;
+  --primary-foreground: var(--site-text) !important;
+  --secondary: var(--site-panel) !important;
+  --secondary-foreground: var(--site-text) !important;
+  --muted: var(--site-panel) !important;
+  --muted-foreground: var(--site-muted) !important;
+  --accent: var(--site-panel) !important;
+  --accent-foreground: var(--site-secondary) !important;
+  --border: var(--site-border) !important;
+  --input: var(--site-border) !important;
+  --ring: var(--site-secondary) !important;
+  --sky: var(--site-secondary) !important;
+  --vip-background: var(--site-bg) !important;
+  --vip-surface: var(--site-panel) !important;
+  --vip-purple: var(--site-primary) !important;
+  --vip-cyan: var(--site-secondary) !important;
+  --vip-foreground: var(--site-text) !important;
+  --ai-heading: var(--site-secondary) !important;
+  --reference-gold-fill: var(--site-primary) !important;
+}
+body.site-palette {
+  background: var(--site-bg);
+  color: var(--site-text);
+  --royal-bg: var(--site-bg);
+  --royal-panel: var(--site-panel);
+  --royal-primary: var(--site-primary);
+  --royal-secondary: var(--site-secondary);
+  --royal-text: var(--site-text);
+  --royal-muted: var(--site-muted);
+  --royal-border: var(--site-border);
+}
+body.site-palette :is(.admin-dashboard, .admin-dashboard [data-tone]) {
+  --admin-cyan: var(--site-secondary);
+  --admin-violet: var(--site-primary);
+  --admin-gold: var(--site-secondary);
+  --admin-tone: var(--site-secondary);
+}
+body.site-palette :is(.bth-studio, .bth-embed-shell) {
+  --bth-graphite-0: var(--site-bg);
+  --bth-graphite-1: var(--site-panel);
+  --bth-graphite-2: color-mix(in srgb, var(--site-panel) 80%, var(--site-border));
+  --bth-silver: var(--site-text); --bth-silver-mid: var(--site-text);
+  --bth-silver-dim: var(--site-muted); --bth-gold: var(--site-primary);
+  --bth-gold-bright: var(--site-secondary); --bth-gold-deep: var(--site-border);
+  --bth-gold-ink: var(--site-text); --bth-indigo: var(--site-primary);
+  --bth-electric: var(--site-secondary); --bth-border: var(--site-border);
+  --bth-border-strong: var(--site-border); --bth-border-gold: var(--site-border);
+}
+body.site-palette .st-root {
+  --st-bg: var(--site-bg); --st-panel: var(--site-panel);
+  --st-primary: var(--site-primary); --st-secondary: var(--site-secondary);
+  --st-text: var(--site-text); --st-muted: var(--site-muted); --st-border: var(--site-border);
+}
+body.site-palette :is(.voice-studio-page, .voice-neon-dialog) {
+  --voice-night: var(--site-bg); --voice-panel: var(--site-panel);
+  --voice-ink: var(--site-text); --voice-muted: var(--site-muted);
+  --voice-gold: var(--site-primary); --voice-gold-light: var(--site-secondary);
+  --voice-gold-dark: var(--site-border); --voice-purple: var(--site-primary);
+  --voice-cyan: var(--site-secondary); --voice-blue: var(--site-secondary);
+  --voice-edge: var(--site-border);
+}
+body.site-palette .subreq-page { background: var(--site-bg); color: var(--site-text); }
+body.site-palette :is(.subreq-section, .subreq-section.subreq-cyan, .subreq-section.subreq-gold, .subreq-plan) {
+  background: var(--site-panel); border-color: var(--site-border);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--site-primary) 20%, transparent);
+}
+body.site-palette .subreq-submit {
+  background: var(--site-primary); color: var(--site-text); border-color: var(--site-border);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--site-primary) 20%, transparent);
+}
+body.site-palette :is(.subreq-title svg, .subreq-plan strong) { color: var(--site-secondary); }
+body.site-palette :is(.subreq-plan[data-color], .subreq-payopt[data-color]) {
+  border-color: var(--site-border); color: var(--site-text);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--site-primary) 20%, transparent);
+}
+body.site-palette :is(.subreq-plan[data-checked="true"], .subreq-payopt[data-checked="true"]) {
+  background: var(--site-primary); border-color: var(--site-secondary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--site-primary) 30%, transparent);
+}
+body.site-palette :is(.classic-chat, .chat-editor-preview) {
+  --mg-maroon: var(--site-primary) !important;
+  --mg-maroon-2: var(--site-panel) !important;
+  --mg-deep: var(--site-bg) !important;
+  --chat-paper: var(--site-panel) !important;
+  --chat-ink: var(--site-text) !important;
+  --chat-steel: var(--site-panel) !important;
+  --chat-edge: var(--site-border) !important;
+  --chat-name: var(--site-secondary) !important;
+}
+body.site-palette :is(.mg-shell, .mg-frame, .mg-main, .mg-side, .mg-messages,
+  .mg-compose, .mg-roombar, .mg-nav, .mg-login, .mg-input, .mg-search,
+  .mg-tabs, .mg-mode-tabs, .mg-emojis, .mg-entry, .mg-btn, .mg-head, .classic-chat-frame, .classic-chat-sidebar,
+  .classic-chat-messages) {
+  background: var(--site-panel) !important;
+  border-color: var(--site-border) !important;
+  color: var(--site-text) !important;
+}
+body.site-palette :is(.mg-btn-primary, .mg-send) {
+  background: var(--site-primary) !important;
+  color: var(--site-text) !important;
+  border-color: var(--site-border) !important;
+}
+body.site-palette :is(.mg-name b, .mg-person button, .mg-roombar b) {
+  color: var(--site-secondary) !important;
+}
+body.site-palette :is(.ai-ctrl-drawer, .ai-ctrl-card, .ai-ctrl-header,
+  .ai-ctrl-footer, .ai-ctrl-add-box, .ai-ctrl-sec-row, .ai-ctrl-preset,
+  .ai-ctrl-color, .ai-ctrl-font-sample, .template-dialog-stage) {
+  background: var(--site-panel) !important;
+  color: var(--site-text);
+  border-color: var(--site-border);
+}
+body.site-palette :is(.design-gallery, .template-preview-dialog) {
+  --gallery-bg: var(--site-bg); --gallery-panel: var(--site-panel);
+  --gallery-text: var(--site-text); --gallery-muted: var(--site-muted);
+  --gallery-line: var(--site-border); --gallery-gold: var(--site-secondary);
+}
+body.site-palette .sms-page {
+  --sms-bg: var(--site-bg); --sms-glow: var(--site-panel);
+  --sms-panel: var(--site-panel); --sms-card-from: var(--site-panel);
+  --sms-card-to: var(--site-bg); --sms-line: var(--site-border);
+  --sms-accent: var(--site-primary); --sms-accent-border: var(--site-border);
+  --sms-accent-bg: var(--site-panel); --sms-pink: var(--site-secondary);
+  --sms-text: var(--site-text); --sms-muted: var(--site-muted);
+}
