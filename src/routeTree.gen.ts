@@ -27,6 +27,7 @@ import { Route as BeinRouteImport } from './routes/bein'
 import { Route as BthRouteImport } from './routes/bth'
 import { Route as BthDashboardRouteImport } from './routes/bth-dashboard'
 import { Route as BthEmbedRouteImport } from './routes/bth-embed'
+import { Route as BthPrivateEmbedRouteImport } from './routes/bth-private-embed'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
@@ -54,6 +55,7 @@ import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as VipRouteImport } from './routes/vip'
 import { Route as VoiceChatRouteImport } from './routes/voice-chat'
 import { Route as YoutubeRouteImport } from './routes/youtube'
+import { Route as ApiBthPrivateStreamDotm3u8RouteImport } from './routes/api/bth-private-stream[.]m3u8'
 import { Route as ChannelsSectionRouteImport } from './routes/channels.$section'
 import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
 import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
@@ -162,6 +164,11 @@ const BthDashboardRoute = BthDashboardRouteImport.update({
 const BthEmbedRoute = BthEmbedRouteImport.update({
   id: '/bth-embed',
   path: '/bth-embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BthPrivateEmbedRoute = BthPrivateEmbedRouteImport.update({
+  id: '/bth-private-embed',
+  path: '/bth-private-embed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatRoute = ChatRouteImport.update({
@@ -299,6 +306,12 @@ const YoutubeRoute = YoutubeRouteImport.update({
   path: '/youtube',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBthPrivateStreamDotm3u8Route =
+  ApiBthPrivateStreamDotm3u8RouteImport.update({
+    id: '/api/bth-private-stream.m3u8',
+    path: '/api/bth-private-stream.m3u8',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ChannelsSectionRoute = ChannelsSectionRouteImport.update({
   id: '/channels/$section',
   path: '/channels/$section',
@@ -415,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
+  '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -442,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
@@ -481,6 +496,7 @@ export interface FileRoutesByTo {
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
+  '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -508,6 +524,7 @@ export interface FileRoutesByTo {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
@@ -548,6 +565,7 @@ export interface FileRoutesById {
   '/bth': typeof BthRoute
   '/bth-dashboard': typeof BthDashboardRoute
   '/bth-embed': typeof BthEmbedRoute
+  '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/chat': typeof ChatRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
@@ -575,6 +593,7 @@ export interface FileRoutesById {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
@@ -616,6 +635,7 @@ export interface FileRouteTypes {
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
+    | '/bth-private-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -643,6 +663,7 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/api/bth-private-stream.m3u8'
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
@@ -682,6 +703,7 @@ export interface FileRouteTypes {
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
+    | '/bth-private-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -709,6 +731,7 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/api/bth-private-stream.m3u8'
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
@@ -748,6 +771,7 @@ export interface FileRouteTypes {
     | '/bth'
     | '/bth-dashboard'
     | '/bth-embed'
+    | '/bth-private-embed'
     | '/chat'
     | '/contact'
     | '/control'
@@ -775,6 +799,7 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/api/bth-private-stream.m3u8'
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
@@ -815,6 +840,7 @@ export interface RootRouteChildren {
   BthRoute: typeof BthRoute
   BthDashboardRoute: typeof BthDashboardRoute
   BthEmbedRoute: typeof BthEmbedRoute
+  BthPrivateEmbedRoute: typeof BthPrivateEmbedRoute
   ChatRoute: typeof ChatRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
@@ -842,6 +868,7 @@ export interface RootRouteChildren {
   VipRoute: typeof VipRoute
   VoiceChatRoute: typeof VoiceChatRoute
   YoutubeRoute: typeof YoutubeRoute
+  ApiBthPrivateStreamDotm3u8Route: typeof ApiBthPrivateStreamDotm3u8Route
   ChannelsSectionRoute: typeof ChannelsSectionRoute
   FeaturedChannelRoute: typeof FeaturedChannelRoute
   SCodeRoute: typeof SCodeRoute
@@ -989,6 +1016,13 @@ declare module '@tanstack/react-router' {
       path: '/bth-embed'
       fullPath: '/bth-embed'
       preLoaderRoute: typeof BthEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bth-private-embed': {
+      id: '/bth-private-embed'
+      path: '/bth-private-embed'
+      fullPath: '/bth-private-embed'
+      preLoaderRoute: typeof BthPrivateEmbedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat': {
@@ -1180,6 +1214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YoutubeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/bth-private-stream.m3u8': {
+      id: '/api/bth-private-stream.m3u8'
+      path: '/api/bth-private-stream.m3u8'
+      fullPath: '/api/bth-private-stream.m3u8'
+      preLoaderRoute: typeof ApiBthPrivateStreamDotm3u8RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/channels/$section': {
       id: '/channels/$section'
       path: '/channels/$section'
@@ -1335,6 +1376,7 @@ const rootRouteChildren: RootRouteChildren = {
   BthRoute: BthRoute,
   BthDashboardRoute: BthDashboardRoute,
   BthEmbedRoute: BthEmbedRoute,
+  BthPrivateEmbedRoute: BthPrivateEmbedRoute,
   ChatRoute: ChatRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,
@@ -1362,6 +1404,7 @@ const rootRouteChildren: RootRouteChildren = {
   VipRoute: VipRoute,
   VoiceChatRoute: VoiceChatRoute,
   YoutubeRoute: YoutubeRoute,
+  ApiBthPrivateStreamDotm3u8Route: ApiBthPrivateStreamDotm3u8Route,
   ChannelsSectionRoute: ChannelsSectionRoute,
   FeaturedChannelRoute: FeaturedChannelRoute,
   SCodeRoute: SCodeRoute,

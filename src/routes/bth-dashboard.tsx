@@ -194,6 +194,7 @@ function BthDashboardPage() {
           </div>
           <nav className="bth-shortcuts" aria-label="اختصارات لوحة البث">
             <Link to="/bth" className="bth-shortcut-btn bth-shortcut-silver"><MonitorPlay className="h-3.5 w-3.5" />فتح البث</Link>
+            <Link to="/bth-private-embed" className="bth-shortcut-btn bth-shortcut-silver"><Eye className="h-3.5 w-3.5" />المشاهدة الخاصة</Link>
             <Link to="/admin" className="bth-shortcut-btn bth-shortcut-gold"><ShieldCheck className="h-3.5 w-3.5" />لوحة الموقع</Link>
           </nav>
         </div>

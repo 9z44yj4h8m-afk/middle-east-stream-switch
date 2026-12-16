@@ -54,3 +54,5 @@
 - Root error recovery distinguishes network failures from module failures and resets Query errors before router invalidation; online recovery restores pages without weakening owner guards.
 - Home, /bth and /bth-embed share Player Card metadata using the request origin and the public embed player; never bypass access guards or expose private stream URLs for social previews.
 - Minimize controls always update restore state even when native PiP succeeds; native close events restore inline state, and rejected PiP retains in-page minimization without touching capture.
+
+- Keep /bth-private-embed separate from public broadcasting; store its subscription URL only in a server secret, issue encrypted playback capabilities only after an admin check, and revalidate owner auth on every playlist/segment request to protect private viewing.
