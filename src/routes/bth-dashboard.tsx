@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Code2, Copy, ExternalLink, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
-import { BthAiChat } from "@/components/bth-ai-chat";
 import { BthAppNameEditor } from "@/components/bth-app-name-editor";
 import { BthLabelsEditor } from "@/components/bth-labels-editor";
 import { BthSiteButtonsEditor } from "@/components/bth-site-buttons-editor";
@@ -264,7 +263,6 @@ function BthDashboardPage() {
 
         {error && <p className="bth-form-error" role="alert">{error}</p>}
 
-        <BthAiChat userId={user.id} />
         <BthLabelsEditor labels={buttonLabels} onSaved={setButtonLabels} />
         {platform && <>
           <BthSiteButtonsEditor config={platform} />

@@ -1,13 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -16,7 +13,6 @@ import {
   Link2,
   LayoutDashboard,
   Maximize2,
-  MessageCircle,
   Minimize2,
   MonitorPlay,
   Radio,
@@ -26,7 +22,6 @@ import {
 } from "lucide-react";
 import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
 import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
-import { useMember } from "@/components/member-provider";
 import { royalThemeStyle } from "@/components/royal-home";
 import { Button } from "@/components/ui/button";
 import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
@@ -59,10 +54,6 @@ import {
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthViewer } from "@/lib/bth-webrtc";
 import { supabase } from "@/integrations/supabase/client";
 
-const BthAiChatLazy = lazy(() =>
-  import("@/components/bth-ai-chat").then((m) => ({ default: m.BthAiChat })),
-);
-
 const STATUS_COPY: Record<BthPlaybackState, { ar: string; code: string }> = {
   idle: { ar: "جاهز", code: "IDLE" },
   preview: { ar: "معاينة", code: "PRE" },
@@ -79,7 +70,6 @@ export function BroadcastPage() {
 
   const checkOwnerFn = useServerFn(checkBthOwner);
   const saveBroadcastFn = useServerFn(saveBthPublicBroadcast);
-  const { user } = useMember();
   const session = useBthSession();
   const { stream, localMedia, captureSource, audienceLive, publicState, minimized } = session;
   const viewerCount = getBthLiveViewerCount(session);
@@ -92,21 +82,6 @@ export function BroadcastPage() {
   const [studioError, setStudioError] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
-  const [chatReady, setChatReady] = useState(false);
-
-  useEffect(() => setChatReady(true), []);
-
-  const aiAuthHint: ReactNode = user
-    ? null
-    : (
-        <p className="bth-ai-auth-hint">
-          <Link to="/auth" className="bth-ai-auth-link">
-            سجّل الدخول
-          </Link>
-          <span>لإرسال أسئلتك والحصول على ردود فورية من المغني الذكي.</span>
-        </p>
-      );
-
   const statusChip = STATUS_COPY[playbackState];
 
   const stopViewer = useCallback(() => {
@@ -440,12 +415,6 @@ export function BroadcastPage() {
 
         <section className="bth-info-bar" aria-label="حالة البث الحالي">
           <div className="bth-info-copy">
-            <Button asChild className="bth-shortcut-btn bth-shortcut-gold whitespace-normal h-auto text-center">
-              <Link to="/ai">
-                <MessageCircle className="h-4 w-4" />
-                <span>دردش مع الذكاء الاصطناعي</span>
-              </Link>
-            </Button>
             {broadcastHeading && <h1>{broadcastHeading}</h1>}
             <p>{broadcastSubtitle}</p>
           </div>
@@ -480,11 +449,6 @@ export function BroadcastPage() {
 
         {error && <p role="alert" className="bth-form-error">{error}</p>}
 
-        {chatReady && (
-          <Suspense fallback={null}>
-            <BthAiChatLazy userId={user?.id ?? "guest"} authHint={aiAuthHint} />
-          </Suspense>
-        )}
       </main>
     </div>
   );
