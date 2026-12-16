@@ -1,10 +1,11 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { BroadcastPage } from "@/components/broadcast-page";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/")({
-  staticData: { sitemap: false },
-  beforeLoad: () => {
-    throw redirect({ to: "/bth", replace: true });
-  },
+  staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
   head: () => ({
     meta: [
       { title: "بث المغني الشخصي — ALMOGHANI LIVE" },
@@ -14,5 +15,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://almoghani.net/" }],
   }),
+  component: BroadcastPage,
 });

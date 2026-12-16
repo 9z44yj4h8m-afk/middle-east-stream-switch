@@ -1,0 +1,491 @@
+import { Link } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ArrowUpLeft,
+  Eye,
+  Link2,
+  LayoutDashboard,
+  Maximize2,
+  MessageCircle,
+  Minimize2,
+  MonitorPlay,
+  Radio,
+  RefreshCw,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { BthPlayer, type BthPlaybackState, type BthPlayerHandle } from "@/components/bth-player";
+import { SiteLiveTicker, SitePromoBanners, royalBroadcastStageStyle } from "@/components/site-live-chrome";
+import { useMember } from "@/components/member-provider";
+import { royalThemeStyle } from "@/components/royal-home";
+import { Button } from "@/components/ui/button";
+import { resolveRouteBrand, royalLogoShapeRadius } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
+import {
+  formatBthViewerCount,
+  normalizeBthPublicBroadcast,
+  parseBthStream,
+} from "@/lib/bth-stream";
+import { checkBthOwner, saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
+import { BTH_APP_NAME_SETTING_KEY, normalizeBthAppName } from "@/lib/bth-app-name";
+import {
+  BTH_LABELS_SETTING_KEY,
+  DEFAULT_BTH_BUTTON_LABELS,
+  normalizeBthButtonLabels,
+  type BthButtonLabels,
+} from "@/lib/bth-labels";
+import {
+  getBthLiveViewerCount,
+  getBthSession,
+  setBthAudienceLive,
+  setBthMinimized,
+  setBthPageMounted,
+  setBthPublicState,
+  setBthStream,
+  stopBthSessionBroadcaster,
+  stopBthSessionLocalMedia,
+  useBthSession,
+} from "@/lib/bth-session";
+import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh, startBthViewer } from "@/lib/bth-webrtc";
+import { supabase } from "@/integrations/supabase/client";
+
+const BthAiChatLazy = lazy(() =>
+  import("@/components/bth-ai-chat").then((m) => ({ default: m.BthAiChat })),
+);
+
+const STATUS_COPY: Record<BthPlaybackState, { ar: string; code: string }> = {
+  idle: { ar: "جاهز", code: "IDLE" },
+  preview: { ar: "معاينة", code: "PRE" },
+  loading: { ar: "اتصال", code: "SYNC" },
+  live: { ar: "مباشر", code: "LIVE" },
+  error: { ar: "متوقف", code: "ERR" },
+};
+
+export function BroadcastPage() {
+  const { data: platform } = useSuspenseQuery(royalConfigQuery);
+  const queryClient = useQueryClient();
+  const playerRef = useRef<BthPlayerHandle>(null);
+  const viewerRef = useRef<{ stop: () => void } | null>(null);
+
+  const checkOwnerFn = useServerFn(checkBthOwner);
+  const saveBroadcastFn = useServerFn(saveBthPublicBroadcast);
+  const { user } = useMember();
+  const session = useBthSession();
+  const { stream, localMedia, captureSource, audienceLive, publicState, minimized } = session;
+  const viewerCount = getBthLiveViewerCount(session);
+
+  const [remoteMedia, setRemoteMedia] = useState<MediaStream | null>(null);
+  const [playbackState, setPlaybackState] = useState<BthPlaybackState>("idle");
+  const [muted, setMuted] = useState(() => platform.broadcastScreen.defaultMuted);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [error, setError] = useState("");
+  const [studioError, setStudioError] = useState("");
+  const [statusNotice, setStatusNotice] = useState("");
+  const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
+  const [chatReady, setChatReady] = useState(false);
+
+  useEffect(() => setChatReady(true), []);
+
+  const aiAuthHint: ReactNode = user
+    ? null
+    : (
+        <p className="bth-ai-auth-hint">
+          <Link to="/auth" className="bth-ai-auth-link">
+            سجّل الدخول
+          </Link>
+          <span>لإرسال أسئلتك والحصول على ردود فورية من المغني الذكي.</span>
+        </p>
+      );
+
+  const statusChip = STATUS_COPY[playbackState];
+
+  const stopViewer = useCallback(() => {
+    viewerRef.current?.stop();
+    viewerRef.current = null;
+    setRemoteMedia(null);
+  }, []);
+
+  const loadButtonLabels = useCallback(async () => {
+    const { data } = await supabase.from("site_settings").select("value").eq("key", BTH_LABELS_SETTING_KEY).maybeSingle();
+    setButtonLabels(normalizeBthButtonLabels(data?.value));
+  }, []);
+
+  // iOS keeps the home-screen label from this meta tag, so installed apps follow the owner's name too.
+  const loadAppName = useCallback(async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", BTH_APP_NAME_SETTING_KEY)
+      .maybeSingle();
+    const bthOverride = data?.value ? normalizeBthAppName(data.value) : null;
+    const resolved = resolveRouteBrand(platform, "/bth", { bthOverride });
+    const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (meta) meta.setAttribute("content", resolved.shortName);
+  }, [platform]);
+
+  const loadPublicBroadcast = useCallback(async () => {
+    const current = getBthSession();
+    if (current.audienceLive || current.localMedia) return;
+    const { data } = await supabase.from("site_settings").select("value").eq("key", "bth_public_stream").maybeSingle();
+    const normalized = normalizeBthPublicBroadcast(data?.value);
+    setBthPublicState(normalized);
+    stopViewer();
+    if (!normalized || !normalized.active) return;
+    if (normalized.mode === "link") {
+      const host = typeof window === "undefined" ? "almoghani.net" : window.location.hostname;
+      const parsed = parseBthStream(normalized.sourceUrl, host, true);
+      if (parsed.ok) {
+        setMuted(parsed.stream.kind === "embed");
+        setBthStream(parsed.stream);
+        setRefreshKey((k) => k + 1);
+      }
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData.session) {
+          const check = await checkOwnerFn();
+          if (check.isAdmin) setBthAudienceLive(true);
+        }
+      } catch {
+        /* visitor stays in viewer mode */
+      }
+      return;
+    }
+    setBthStream(null);
+    setMuted(false);
+    setPlaybackState("loading");
+    viewerRef.current = startBthViewer(normalized.sessionId, {
+      onStream: (media) => {
+        setError("");
+        setRemoteMedia(media);
+      },
+      onEnded: () => {
+        setRemoteMedia(null);
+        setBthPublicState({ active: false, updatedAt: new Date().toISOString() });
+        setPlaybackState("idle");
+        setStatusNotice("انتهى البث المباشر من المذيع.");
+      },
+      onError: (msg) => {
+        setRemoteMedia(null);
+        setError(msg);
+        setPlaybackState("error");
+      },
+    });
+  }, [checkOwnerFn, stopViewer]);
+
+  useEffect(() => {
+    setBthPageMounted(true);
+    void loadPublicBroadcast();
+    void loadButtonLabels();
+    void loadAppName();
+    const ch = supabase
+      .channel(BTH_NOTIFY_CHANNEL, { config: { broadcast: { self: false } } })
+      .on("broadcast", { event: "public-refresh" }, () => {
+        void queryClient.invalidateQueries({ queryKey: royalConfigQuery.queryKey });
+        void loadPublicBroadcast();
+        void loadButtonLabels();
+        void loadAppName();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(ch);
+      stopViewer();
+      setBthPageMounted(false);
+    };
+  }, [loadButtonLabels, loadAppName, loadPublicBroadcast, queryClient, stopViewer]);
+
+  const startStream = (rawUrl: string, nextMuted: boolean) => {
+    stopViewer();
+    stopBthSessionLocalMedia();
+    setBthAudienceLive(false);
+    setStatusNotice("");
+    const host = typeof window === "undefined" ? "almoghani.net" : window.location.hostname;
+    const parsed = parseBthStream(rawUrl, host, nextMuted);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      return;
+    }
+    setError("");
+    setBthStream(parsed.stream);
+    setRefreshKey((k) => k + 1);
+  };
+
+  const handleStopAudience = async () => {
+    try {
+      stopBthSessionBroadcaster();
+      const res = await saveBroadcastFn({ data: { action: "stop" } });
+      setBthPublicState(res.state);
+      await notifyBthPublicRefresh();
+      setStatusNotice("تم إنهاء البث للجمهور.");
+    } catch (e) {
+      setStudioError(e instanceof Error ? e.message : "تعذر إنهاء البث.");
+    }
+  };
+
+  const handleToggleMute = () => {
+    const nextMuted = !muted;
+    handleMutedChange(nextMuted);
+  };
+
+  const handleMutedChange = (nextMuted: boolean) => {
+    setMuted(nextMuted);
+    if (stream && stream.kind === "embed" && !stream.canJsMute) {
+      startStream(stream.sourceUrl, nextMuted);
+    }
+  };
+
+  const handleRefresh = () => {
+    if (localMedia) {
+      setRefreshKey((k) => k + 1);
+      return;
+    }
+    if (!stream) {
+      void loadPublicBroadcast();
+      return;
+    }
+    setError("");
+    setRefreshKey((k) => k + 1);
+  };
+
+  const handleClear = () => {
+    if (audienceLive) void handleStopAudience();
+    stopViewer();
+    stopBthSessionLocalMedia();
+    setBthStream(null);
+    setError("");
+    setStudioError("");
+    setStatusNotice("");
+    setMuted(true);
+    setPlaybackState("idle");
+  };
+
+  const activeMediaStream = localMedia ?? remoteMedia;
+  const isLocalPreview = Boolean(localMedia);
+  const isPublicLive = audienceLive || Boolean(publicState?.active);
+  const activeMediaLabel = localMedia
+    ? captureSource === "camera"
+      ? "الكاميرا الخلفية"
+      : "الشاشة"
+    : publicState?.active
+      ? publicState.label
+      : "بث مباشر";
+
+  const broadcastHeading = audienceLive
+    ? "البث مباشر للجمهور الآن"
+    : localMedia
+      ? captureSource === "camera"
+        ? "معاينة الكاميرا الخلفية — خاص بك"
+        : "معاينة الشاشة — خاص بك"
+      : remoteMedia && publicState?.active
+        ? publicState.label
+        : stream
+          ? `بث ${stream.label}`
+          : null;
+
+  const broadcastSubtitle = audienceLive
+    ? `البث مستمر حتى عند التنقل داخل الموقع · ${formatBthViewerCount(viewerCount)}`
+    : localMedia
+      ? "معاينة خاصة قبل الظهور للجمهور"
+      : stream
+        ? playbackState === "error"
+          ? "تعذر تشغيل الرابط الحالي؛ أعد المحاولة أو استبدل الرابط"
+          : publicState?.active && publicState.mode === "link"
+            ? `البث الرئيسي النشط للجمهور · ${formatBthViewerCount(viewerCount)}`
+            : "رابط نشط لهذه الجلسة فقط"
+        : "ALMOGHANI LIVE";
+  const bthLogo = resolveRouteBrand(platform, "/bth").headerLogo;
+  const bthLogoRadius = royalLogoShapeRadius(platform.logoShape);
+  const bthStageStyle = royalBroadcastStageStyle(platform.broadcastScreen, { minimized });
+
+  return (
+    <div className="bth-studio bth-studio-royal" style={royalThemeStyle(platform)} dir="rtl">
+      <SiteLiveTicker config={platform} position="above-header" />
+      <SitePromoBanners config={platform} placement="top" />
+      <header
+        className={`bth-topbar ${platform.header.sticky ? "sticky top-0 z-40" : ""}`}
+        style={platform.header.transparent ? { background: "color-mix(in srgb, var(--royal-bg) 72%, transparent)", backdropFilter: "blur(12px)" } : undefined}
+      >
+        <div className="bth-topbar-inner">
+          <div className="bth-brand">
+            <div className="bth-brand-mark" aria-hidden="true">
+              <span className="bth-brand-wave" />
+              {bthLogo ? (
+                <img
+                  src={bthLogo}
+                  alt=""
+                  style={{
+                    width: `${Math.min(44, Math.max(24, platform.logoSize))}px`,
+                    height: `${Math.min(44, Math.max(24, platform.logoSize))}px`,
+                    borderRadius: bthLogoRadius,
+                    objectFit: platform.logoShape === "free" ? "contain" : "cover",
+                  }}
+                />
+              ) : (
+                <Radio className="h-4 w-4" />
+              )}
+            </div>
+            <div className="bth-brand-text">
+              <div className="bth-wordmark" dir="ltr">
+                <span>{platform.header.text || "ALMOGHANI"}</span>
+                <strong>LIVE</strong>
+              </div>
+              <span className="bth-brand-sub">البث الشخصي</span>
+            </div>
+            <span className="bth-status-chip" data-state={playbackState} role="status" aria-live="polite">
+              <span className="bth-status-dot" aria-hidden="true" />
+              <span>{statusChip.ar}</span>
+              <small dir="ltr">{statusChip.code}</small>
+            </span>
+            <span className="bth-viewer-chip" data-live={isPublicLive ? "true" : "false"} aria-live="polite" title="عدد المشاهدين الآن">
+              <Eye className="h-3.5 w-3.5" />
+              <span>{formatBthViewerCount(viewerCount)}</span>
+            </span>
+          </div>
+
+          <nav className="bth-shortcuts" aria-label="اختصارات البث">
+            <Link to="/" className="bth-shortcut-btn bth-shortcut-silver">
+              <MonitorPlay className="h-3.5 w-3.5" />
+              <span>{buttonLabels.previewSite}</span>
+            </Link>
+            <Link to="/bth-dashboard" className="bth-shortcut-btn bth-shortcut-silver">
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span>{buttonLabels.broadcastPanel}</span>
+            </Link>
+            <Link to="/bth-dashboard" className="bth-shortcut-btn bth-shortcut-gold">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{buttonLabels.controlPanel}</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+      <SiteLiveTicker config={platform} position="below-header" />
+
+      <main className="bth-main">
+        <BthPlayer
+          ref={playerRef}
+          stream={stream}
+          mediaStream={activeMediaStream}
+          screenSharing={Boolean(localMedia) ? captureSource === "screen" : Boolean(remoteMedia && publicState?.active && publicState.mode === "webrtc" && publicState.source === "screen")}
+          mediaLabel={activeMediaLabel}
+          isLocalPreview={isLocalPreview}
+          isAudienceLive={isPublicLive}
+          viewerCount={viewerCount}
+          minimized={minimized}
+          onMinimizedChange={setBthMinimized}
+          refreshKey={refreshKey}
+          muted={muted}
+          onToggleMute={handleToggleMute}
+          onMutedChange={handleMutedChange}
+          onRefresh={handleRefresh}
+          onStateChange={setPlaybackState}
+          stageStyle={bthStageStyle}
+          showFrame={platform.broadcastScreen.showFrame}
+        />
+
+        <SitePromoBanners config={platform} placement="below-player" />
+
+        {platform.broadcastScreen.showVisitorControls && (
+        <section className="bth-controls-panel" aria-label="أزرار التحكم بالبث">
+          <div className="bth-action-grid">
+            <Button type="button" className="bth-action-btn bth-action-silver" onClick={handleRefresh}>
+              <RefreshCw className="h-4 w-4" />
+              <span>{buttonLabels.refreshStream}</span>
+            </Button>
+            <Button type="button" className="bth-action-btn bth-action-silver" onClick={() => playerRef.current?.toggleMinimize()}>
+              {minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}
+              <span>{minimized ? buttonLabels.maximizeScreen : buttonLabels.minimizeScreen}</span>
+            </Button>
+          </div>
+
+            {platform.bthSiteButtons.length > 0 && (
+              <nav className="bth-site-links" aria-label="أزرار مواقعك وروابطك">
+                {platform.bthSiteButtons.map((button) => button.title && button.href ? (
+                  button.href.startsWith("https://") ? (
+                    <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className="bth-share-btn bth-site-link">
+                      <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{button.title}</span>
+                      <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{button.title}</span>
+                    <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : <button key={button.id} type="button" disabled className="bth-share-btn bth-site-link">{button.title || "زر جديد"}</button>)}
+              </nav>
+            )}
+          {statusNotice && (
+            <p role="status" className="bth-studio-notice">
+              {statusNotice}
+            </p>
+          )}
+
+          {studioError && (
+            <p role="alert" className="bth-form-error">
+              {studioError}
+            </p>
+          )}
+
+        </section>
+        )}
+
+        <section className="bth-info-bar" aria-label="حالة البث الحالي">
+          <div className="bth-info-copy">
+            <Button asChild className="bth-shortcut-btn bth-shortcut-gold whitespace-normal h-auto text-center">
+              <Link to="/ai">
+                <MessageCircle className="h-4 w-4" />
+                <span>دردش مع الذكاء الاصطناعي</span>
+              </Link>
+            </Button>
+            {broadcastHeading && <h1>{broadcastHeading}</h1>}
+            <p>{broadcastSubtitle}</p>
+          </div>
+          <div className="bth-info-actions">
+            {(stream || localMedia || audienceLive) && (
+              <button type="button" className="bth-ghost-btn" onClick={handleClear}>
+                <X className="h-4 w-4" />
+                <span>إيقاف</span>
+              </button>
+            )}
+
+          </div>
+        </section>
+
+            {platform.bthExtraButtons.length > 0 && (
+              <nav className="bth-site-links" aria-label="الأزرار الإضافية المستقلة">
+                {platform.bthExtraButtons.map((button) => button.title && button.href ? (
+                  button.href.startsWith("https://") ? (
+                    <a key={button.id} href={button.href} target="_blank" rel="noopener noreferrer" className="bth-share-btn bth-site-link">
+                      <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{button.title}</span>
+                      <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  ) : <Link key={button.id} to={String(button.href)} className="bth-share-btn bth-site-link">
+                    <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{button.title}</span>
+                    <ArrowUpLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : <button key={button.id} type="button" disabled className="bth-share-btn bth-site-link">{button.title || "زر جديد"}</button>)}
+              </nav>
+            )}
+
+        {error && <p role="alert" className="bth-form-error">{error}</p>}
+
+        {chatReady && (
+          <Suspense fallback={null}>
+            <BthAiChatLazy userId={user?.id ?? "guest"} authHint={aiAuthHint} />
+          </Suspense>
+        )}
+      </main>
+    </div>
+  );
+}
