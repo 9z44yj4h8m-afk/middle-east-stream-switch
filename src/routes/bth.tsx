@@ -13,9 +13,6 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUpLeft,
-  Check,
-  Code2,
-  Copy,
   Eye,
   Link2,
   LayoutDashboard,
@@ -26,7 +23,6 @@ import {
   Play,
   Radio,
   RefreshCw,
-  Share2,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -40,9 +36,6 @@ import { royalConfigQuery } from "@/lib/royal-config-query";
 import {
   BTH_PROVIDERS,
   formatBthViewerCount,
-  getBthEmbedCode,
-  getBthEmbedUrl,
-  getBthShareUrl,
   normalizeBthPublicBroadcast,
   parseBthStream,
   type BthProviderChip,
@@ -122,10 +115,6 @@ function BroadcastPage() {
   const [error, setError] = useState("");
   const [studioError, setStudioError] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
-  const [shareUrl, setShareUrl] = useState("https://almoghani.net/bth");
-  const [embedUrl, setEmbedUrl] = useState("https://almoghani.net/bth-embed");
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedEmbed, setCopiedEmbed] = useState<"url" | "code" | null>(null);
   const [buttonLabels, setButtonLabels] = useState<BthButtonLabels>({ ...DEFAULT_BTH_BUTTON_LABELS });
   const [chatReady, setChatReady] = useState(false);
 
@@ -219,8 +208,6 @@ function BroadcastPage() {
   }, [checkOwnerFn, stopViewer]);
 
   useEffect(() => {
-    setShareUrl(getBthShareUrl(window.location.origin, window.location.hostname));
-    setEmbedUrl(getBthEmbedUrl(window.location.origin, window.location.hostname));
     setBthPageMounted(true);
     void loadPublicBroadcast();
     void loadButtonLabels();
@@ -240,58 +227,6 @@ function BroadcastPage() {
       setBthPageMounted(false);
     };
   }, [loadButtonLabels, loadAppName, loadPublicBroadcast, queryClient, stopViewer]);
-
-  const copyText = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const el = document.createElement("textarea");
-      el.value = text;
-      el.style.position = "fixed";
-      el.style.opacity = "0";
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      document.body.removeChild(el);
-    }
-  };
-
-  const handleCopyShareLink = async () => {
-    await copyText(shareUrl);
-    setCopiedLink(true);
-    setStatusNotice("تم نسخ رابط البث — أرسله لأصدقائك للمشاهدة مباشرة.");
-    window.setTimeout(() => setCopiedLink(false), 2400);
-  };
-
-  const handleCopyEmbedUrl = async () => {
-    await copyText(embedUrl);
-    setCopiedEmbed("url");
-    setStatusNotice("تم نسخ رابط التضمين — يمكنك وضعه داخل أي صفحة أو موقع.");
-    window.setTimeout(() => setCopiedEmbed(null), 2400);
-  };
-
-  const handleCopyEmbedCode = async () => {
-    await copyText(getBthEmbedCode(embedUrl));
-    setCopiedEmbed("code");
-    setStatusNotice("تم نسخ كود التضمين — الصقه مباشرة في صفحتك لعرض شاشة البث.");
-    window.setTimeout(() => setCopiedEmbed(null), 2400);
-  };
-
-  const handleShareLink = async () => {
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: "بث المغني المباشر — ALMOGHANI LIVE",
-          text: "شاهد البث المباشر الآن على المغني لايف",
-          url: shareUrl,
-        });
-        return;
-      } catch (e) {
-        if (e instanceof Error && e.name === "AbortError") return;
-      }
-    }
-    await handleCopyShareLink();
-  };
 
   const startStream = (rawUrl: string, nextMuted: boolean) => {
     stopViewer();
@@ -508,34 +443,6 @@ function BroadcastPage() {
             </Button>
           </div>
 
-          <div className="bth-share-bar bth-main-share-bar" aria-label="رابط مشاركة البث للأصدقاء">
-            <div className="bth-share-link-box">
-              <span className="bth-share-label">رابط البث للأصدقاء</span>
-              <input
-                type="text"
-                readOnly
-                dir="ltr"
-                value={shareUrl}
-                aria-label="رابط البث المباشر"
-                onFocus={(e) => e.currentTarget.select()}
-                className="bth-share-input"
-              />
-            </div>
-            <div className="bth-share-actions">
-              <button
-                type="button"
-                className="bth-share-btn bth-share-copy"
-                data-copied={copiedLink ? "true" : "false"}
-                onClick={() => void handleCopyShareLink()}
-              >
-                {copiedLink ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copiedLink ? "تم النسخ" : buttonLabels.copyLink}</span>
-              </button>
-              <button type="button" className="bth-share-btn" onClick={() => void handleShareLink()}>
-                <Share2 className="h-4 w-4" />
-                <span>{buttonLabels.shareLink}</span>
-              </button>
-            </div>
             {platform.bthSiteButtons.length > 0 && (
               <nav className="bth-site-links" aria-label="أزرار مواقعك وروابطك">
                 {platform.bthSiteButtons.map((button) => button.title && button.href ? (
@@ -553,43 +460,6 @@ function BroadcastPage() {
                 ) : <button key={button.id} type="button" disabled className="bth-share-btn bth-site-link">{button.title || "زر جديد"}</button>)}
               </nav>
             )}
-          </div>
-
-          <div className="bth-share-bar" aria-label="رابط تضمين البث">
-            <div className="bth-share-link-box">
-              <span className="bth-share-label">رابط التضمين (للمواقع الأخرى)</span>
-              <input
-                type="text"
-                readOnly
-                dir="ltr"
-                value={embedUrl}
-                aria-label="رابط تضمين البث"
-                onFocus={(e) => e.currentTarget.select()}
-                className="bth-share-input"
-              />
-            </div>
-            <div className="bth-share-actions">
-              <button
-                type="button"
-                className="bth-share-btn bth-share-copy"
-                data-copied={copiedEmbed === "url" ? "true" : "false"}
-                onClick={() => void handleCopyEmbedUrl()}
-              >
-                {copiedEmbed === "url" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                <span>{copiedEmbed === "url" ? "تم النسخ" : "نسخ الرابط"}</span>
-              </button>
-              <button
-                type="button"
-                className="bth-share-btn"
-                data-copied={copiedEmbed === "code" ? "true" : "false"}
-                onClick={() => void handleCopyEmbedCode()}
-              >
-                {copiedEmbed === "code" ? <Check className="h-4 w-4" /> : <Code2 className="h-4 w-4" />}
-                <span>{copiedEmbed === "code" ? "تم نسخ الكود" : "كود التضمين"}</span>
-              </button>
-            </div>
-          </div>
-
           {statusNotice && (
             <p role="status" className="bth-studio-notice">
               {statusNotice}

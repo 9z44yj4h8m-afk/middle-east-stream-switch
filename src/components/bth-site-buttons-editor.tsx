@@ -23,7 +23,7 @@ export function BthSiteButtonsEditor({ config }: { config: RoyalConfig }) {
       await client.invalidateQueries({ queryKey: siteShellModeQuery.queryKey });
       await notifyBthPublicRefresh();
     },
-    onSuccess: () => setNotice("تم حفظ أزرارك تحت نسخ الرابط والمشاركة."),
+    onSuccess: () => setNotice("تم حفظ أزرارك تحت أدوات الشاشة."),
     onError: () => setNotice("تعذّر الحفظ؛ تأكد من الروابط ومن دخول المالك ثم حاول مجددًا."),
   });
   function change(id: string, patch: Partial<BthSiteButton>) {
@@ -35,7 +35,7 @@ export function BthSiteButtonsEditor({ config }: { config: RoyalConfig }) {
       <div className="bth-panel-head">
         <div>
           <h2 id="bth-site-buttons-heading">أزرار رابط البث</h2>
-          <p>أضف الأزرار التي تريدها دون حد عددي، واكتب أسماءها وروابطها بنفسك. تظهر تحت النسخ والمشاركة بعد الحفظ.</p>
+          <p>أضف الأزرار التي تريدها دون حد عددي، واكتب أسماءها وروابطها بنفسك. تظهر تحت أدوات الشاشة بعد الحفظ.</p>
         </div>
       </div>
       <div className="bth-labels-form">
