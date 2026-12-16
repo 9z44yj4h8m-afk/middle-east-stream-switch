@@ -47,6 +47,8 @@ export const royalDestinations = [
   "/ai",
   "/bth",
   "/bth-dashboard",
+  "/bein",
+  "/aleem",
   "/live",
   "/iptv",
   "/movies",

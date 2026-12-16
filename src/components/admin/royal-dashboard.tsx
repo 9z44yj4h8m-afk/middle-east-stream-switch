@@ -214,7 +214,7 @@ export function RoyalDashboardEditor({ initialTemplate, embedded = false }: { in
                   ...entries,
                   {
                     id: crypto.randomUUID(),
-                    title: "قسم جديد",
+                    title: kind === "buttons" ? "زر جديد" : kind === "banners" ? "بنر جديد" : "قسم جديد",
                     description: "",
                     href: "/ai",
                     image: "",
@@ -242,7 +242,7 @@ export function RoyalDashboardEditor({ initialTemplate, embedded = false }: { in
                     onChange={(e) => change(entry.id, { title: e.target.value })}
                   />
                 </Field>
-                <Field label="الصفحة التي يفتحها">
+                <Field label={kind === "buttons" ? "رابط الزر" : "الصفحة التي يفتحها"}>
                   <select
                     value={entry.href}
                     onChange={(e) =>

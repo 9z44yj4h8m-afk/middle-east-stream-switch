@@ -26,19 +26,14 @@ describe("royal room inline playback", () => {
     expect(screen.queryByTitle("البث المباشر")).toBeNull();
   });
 
-  it("plays the selected section in the main stage without navigating or opening a second player", () => {
+  it("uses the top buttons for inline playback without the old sections grid", () => {
     render(<RoyalHome />);
-    fireEvent.click(screen.getByRole("button", { name: "تشغيل الذكاء الاصطناعي هنا" }));
+    expect(screen.queryByRole("heading", { name: "الأقسام والروابط المباشرة" })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "الذكاء الاصطناعي" }));
     expect(screen.getByTitle("الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("link", { name: "فتح الذكاء الاصطناعي في صفحته" })).toHaveAttribute("href", "/ai");
-    fireEvent.click(screen.getByRole("button", { name: "تشغيل البث الشخصي هنا" }));
+    fireEvent.click(screen.getByRole("link", { name: "البث الشخصي" }));
     expect(screen.queryByTitle("الذكاء الاصطناعي")).toBeNull();
     expect(screen.getByTitle("البث الشخصي")).toHaveAttribute("src", "/bth");
-  });
-  it("plays the selected section when its title is pressed", () => {
-    render(<RoyalHome />);
-    fireEvent.click(screen.getByRole("button", { name: "عرض الذكاء الاصطناعي" }));
-    expect(screen.getByTitle("الذكاء الاصطناعي")).toHaveAttribute("src", "/ai");
   });
 });

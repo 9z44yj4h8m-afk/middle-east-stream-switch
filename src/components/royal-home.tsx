@@ -188,16 +188,6 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
 
   const brandName = config.header.text || config.brand;
   const brandInitial = config.brand.trim().charAt(0).toUpperCase() || "A";
-  const sectionCards = config.sections.filter((s) => s.enabled).flatMap((s) => {
-    const override = site?.sectionContent.cards[`category-${s.id}`];
-    if (override?.hidden && !preview) return [];
-    const usePrevious = !preview && s.image === defaultRoyalConfig.sections.find((item) => item.id === s.id)?.image;
-    const image = usePrevious ? override?.image || s.image : s.image;
-    const previousLink = override?.link;
-    const href = usePrevious && previousLink && royalDestinations.some((path) => path === previousLink) ? previousLink : s.href;
-    return [{ section: s, image, href }];
-  });
-
   const showShareState = (state: typeof shareState) => {
     setShareState(state);
     window.setTimeout(() => setShareState("idle"), 2400);
@@ -293,6 +283,9 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
           <p className="page-hero-desc">{config.description === defaultRoyalConfig.description ? t("مساحة بث خاصة، مباشرة وبسهولة.", "Your own broadcast space, live and simple.") : config.description}</p>
         </section>
         <SitePromoBanners config={config} placement="below-hero" />
+        {config.buttons.some((b) => b.enabled) && <nav className="player-controls home-top-buttons" aria-label={t("أزرار الروابط", "Link buttons")}>
+          {config.buttons.filter((b) => b.enabled).map((b) => { const Icon = icons[b.icon] ?? Crown; return <Button key={b.id} variant="ghost" className="action-soft home-link-button" asChild><a href={b.href} title={t(`تشغيل ${b.title} هنا`, `Play ${b.title} here`)} onClick={(event) => { if (b.href === "/") return; event.preventDefault(); openInStage(b.href, b.title); }}><Icon />{b.title}<ArrowUpLeft /></a></Button>; })}
+        </nav>}
         <section className="panel player-box" aria-label="مشغل البث" id="playerBox">
           <div className="player-meta">
             <span className="meta-chip" data-state={playing ? "live" : "ready"} role="status"><span className="meta-dot" />{playing ? t("قيد العرض", "Playing") : t("جاهز", "Ready")}</span>
@@ -305,7 +298,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
             {playing && (activeSection || !channel) ? <iframe key={playerKey} src={activeSection?.href ?? "/live"} title={activeSection?.title ?? "البث المباشر"} allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowFullScreen /> : playing && channel ? <div className="red-live-player"><LivePlayer key={playerKey} channel={channel} compact /></div> : <div className="placeholder"><div className="placeholder-inner">
               <Button variant="ghost" className="placeholder-icon" aria-label={`تشغيل ${activeSection?.title ?? channel?.name ?? "البث المباشر"}`} onClick={() => setPlaying(true)}><CirclePlay /></Button>
               <p className="placeholder-title" dir="ltr">{brandName} LIVE</p>
-              <p className="placeholder-text">{t("ابدأ مشاركة الشاشة، أو اختر رابطاً من قسم «الأقسام والروابط المباشرة» ليُعرض هنا.", "Start screen sharing or choose a link from the sections below.")}</p>
+              <p className="placeholder-text">{t("ابدأ مشاركة الشاشة، أو اختر زراً من الأزرار بالأعلى ليُعرض هنا.", "Start screen sharing or choose a button above to play it here.")}</p>
             </div></div>}
           </div>
           <div className="player-controls">
@@ -320,17 +313,8 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
               <Button variant="ghost" className="tool-btn" aria-label="تحديث" title="تحديث" onClick={refreshPlayer}><RefreshCw /></Button>
             </div>
           </div>
-          {config.buttons.filter(b => b.enabled).length > 0 && <div className="player-controls">{config.buttons.filter(b => b.enabled).map(b => <Button key={b.id} variant="ghost" className="action-soft" asChild><a href={b.href}>{b.title}<ArrowUpLeft /></a></Button>)}</div>}
         </section>
         <SitePromoBanners config={config} placement="below-player" />
-        <section className="room-links" aria-labelledby="linksTitle">
-          <div className="section-head"><span className="section-dot" /><h2 className="section-title" id="linksTitle">{t("الأقسام والروابط المباشرة", "Sections & direct links")}</h2></div>
-          <div className="link-grid">{sectionCards.map(({section:s,image,href}) => { const Icon=icons[s.icon] ?? icons[s.id] ?? Crown; return <article className="link-card" key={s.id}>
-            <Button variant="ghost" className="link-open" aria-label={`عرض ${s.title}`} onClick={() => openInStage(href,s.title)}><span className="link-icon">{image ? <img src={image} alt="" loading="lazy" /> : <Icon />}</span><span className="link-title">{s.title}</span></Button>
-            <Button variant="ghost" className="link-play-hint" aria-label={`تشغيل ${s.title} هنا`} onClick={() => openInStage(href,s.title)}>{t("تشغيل هنا", "Play here")}</Button>
-            <Button variant="ghost" asChild className="link-ext"><a href={href} target="_blank" rel="noreferrer" title="فتح الرابط في نافذة جديدة" aria-label={`فتح ${s.title} في صفحته`}><ArrowUpLeft /></a></Button>
-          </article>; })}</div>
-        </section>
         <section className="panel share-box" id="shareBar" aria-label="رابط المشاركة">
           <div className="share-banner"><img src={roomCover.url} alt="بانر غرفة البث" loading="lazy" /></div>
           <h2 className="share-title"><Link2 />{t("رابط المشاركة", "Share link")}</h2>

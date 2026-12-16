@@ -43,6 +43,18 @@ describe("almoghani owner identity settings", () => {
       RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, logo: "javascript:alert(1)" }).success,
     ).toBe(false);
   });
+  it("allows the standalone beIN and Aleem pages as button destinations", () => {
+    const first = defaultRoyalConfig.buttons[0];
+    if (!first) throw new Error("missing fixture");
+    for (const href of ["/bein", "/aleem"] as const) {
+      expect(
+        RoyalConfigSchema.safeParse({
+          ...defaultRoyalConfig,
+          buttons: [{ ...first, href }],
+        }).success,
+      ).toBe(true);
+    }
+  });
   it("keeps private media paths bounded to images without traversal", () => {
     expect(
       RoyalConfigSchema.safeParse({ ...defaultRoyalConfig, mediaPaths: { logo: "../secret.png" } })
