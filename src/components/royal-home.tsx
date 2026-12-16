@@ -311,7 +311,7 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
             </div>
           </div>
           {config.buttons.some((b) => b.enabled) && <nav className="player-controls home-link-buttons" aria-label={t("أزرار الروابط", "Link buttons")}>
-            {config.buttons.filter((b) => b.enabled).map((b) => { const Icon = icons[b.icon] ?? Crown; return <Button key={b.id} variant="ghost" className="action-soft home-link-button" asChild><a href={b.href} title={t(`تشغيل ${b.title} هنا`, `Play ${b.title} here`)} onClick={(event) => { if (b.href === "/") return; event.preventDefault(); openInStage(b.href, b.title); }}><Icon /><span className="diamond-text">{b.title}</span><ArrowUpLeft /></a></Button>; })}
+            {config.buttons.filter((b) => b.enabled).map((b) => { const Icon = icons[b.icon] ?? Crown; return <Button key={b.id} variant="ghost" className="action-primary home-link-button" asChild><a href={b.href} title={t(`تشغيل ${b.title} هنا`, `Play ${b.title} here`)} onClick={(event) => { if (b.href === "/") return; event.preventDefault(); openInStage(b.href, b.title); }}><Icon /><span>{b.title}</span><ArrowUpLeft /></a></Button>; })}
           </nav>}
         </section>
         <SitePromoBanners config={config} placement="below-player" />

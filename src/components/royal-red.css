@@ -1660,39 +1660,6 @@
 .royal-red-home .home-link-buttons .home-link-button {
     flex: 0 1 auto;
     min-width: 140px;
-    background: linear-gradient(135deg, #c9a7f5 0%, #b18cf0 50%, #a17ae8 100%);
-    border: 1px solid #e9ddff;
-    color: #f4f5f8;
-    box-shadow: 0 0 14px rgba(196, 160, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.royal-red-home .home-link-buttons .home-link-button:hover {
-    background: linear-gradient(135deg, #d4b8f8 0%, #bd9bf3 50%, #ab86ec 100%);
-    box-shadow: 0 0 20px rgba(210, 180, 255, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.royal-red-home .home-link-buttons .home-link-button svg {
-    color: #f1f3f7;
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)) drop-shadow(0 1px 1px rgba(55, 20, 95, 0.7));
-}
-
-.royal-red-home .home-link-buttons .diamond-text {
-    font-weight: 800;
-    background: linear-gradient(110deg, #dfe3ea 0%, #ffffff 20%, #eef1f5 35%, #ffffff 48%, #c8cdd6 60%, #ffffff 74%, #e6e9ee 88%, #dfe3ea 100%);
-    background-size: 250% 100%;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 1px rgba(40, 10, 80, 0.95)) drop-shadow(0 1px 2px rgba(40, 10, 80, 0.8)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
-    animation: diamond-shine 3.2s linear infinite;
-}
-
-@keyframes diamond-shine {
-    from { background-position: 100% 0; }
-    to { background-position: -150% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .royal-red-home .home-link-buttons .diamond-text { animation: none; }
 }
 
 .royal-red-home .player-controls .controls-main {
