@@ -52,3 +52,4 @@
 - /bth has no public source-entry/share/embed boxes; independent bthSiteButtons (below controls) and bthExtraButtons (below status) start empty in almoghani_platform. /bth-dashboard edits each group separately without a numeric cap; saving one preserves the other. Keep legacy buttons intact and validate destinations on save; owner guards remain required.
 - Keep the red archive homepage CSS scoped to .royal-red-home and preserve its palette and layout with existing Cloud data and protected admin routes; isolation preserves other pages and avoids importing the source PIN/database runtime.
 - Root error recovery distinguishes network failures from module failures and resets Query errors before router invalidation; online recovery restores pages without weakening owner guards.
+- Home, /bth and /bth-embed share Player Card metadata using the request origin and the public embed player; never bypass access guards or expose private stream URLs for social previews.

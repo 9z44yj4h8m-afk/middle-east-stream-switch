@@ -17,18 +17,23 @@ import {
   type BthStream,
 } from "@/lib/bth-stream";
 import { BTH_NOTIFY_CHANNEL, startBthViewer } from "@/lib/bth-webrtc";
+import { getBthCardOrigin } from "@/lib/bth-card-origin.functions";
+import { bthPlayerCardMeta } from "@/lib/bth-player-card";
 
 export const Route = createFileRoute("/bth-embed")({
   staticData: { sitemap: false },
-  loader: ({ context }) => context.queryClient.ensureQueryData(royalConfigQuery),
-  head: () => ({
+  loader: async ({ context }) => {
+    const [, origin] = await Promise.all([context.queryClient.ensureQueryData(royalConfigQuery), getBthCardOrigin()]);
+    return { origin };
+  },
+  head: ({ loaderData }) => ({
     meta: [
       { title: "تضمين البث المباشر — ALMOGHANI LIVE" },
       { name: "description", content: "مشغل مضمّن لبث المغني المباشر لعرضه داخل المواقع والصفحات الأخرى." },
       { property: "og:title", content: "تضمين البث المباشر — ALMOGHANI LIVE" },
       { property: "og:description", content: "مشغل مضمّن لبث المغني المباشر." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      ...bthPlayerCardMeta(loaderData?.origin),
       { name: "robots", content: "noindex,nofollow" },
     ],
     links: [{ rel: "canonical", href: "https://almoghani.net/bth-embed" }],
