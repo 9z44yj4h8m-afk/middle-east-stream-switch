@@ -3,7 +3,20 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BthPlayer } from "./bth-player";
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+const pipEnabledDescriptor = Object.getOwnPropertyDescriptor(document, "pictureInPictureEnabled");
+const pipRequestDescriptor = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype, "requestPictureInPicture");
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks();
+  if (pipEnabledDescriptor) Object.defineProperty(document, "pictureInPictureEnabled", pipEnabledDescriptor);
+  else Reflect.deleteProperty(document, "pictureInPictureEnabled");
+  if (pipRequestDescriptor) Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture", pipRequestDescriptor);
+  else Reflect.deleteProperty(HTMLVideoElement.prototype, "requestPictureInPicture");
+});
+
+function mockFloatingPlayback(request: ReturnType<typeof vi.fn>) {
+  Object.defineProperty(document, "pictureInPictureEnabled", { configurable: true, value: true });
+  Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture", { configurable: true, value: request });
+}
 
 const media = { getTracks: () => [], getAudioTracks: () => [], getVideoTracks: () => [] } as unknown as MediaStream;
 
@@ -15,6 +28,38 @@ function AudiencePlayer({ local = false, minimized = false, screenSharing = fals
 function LocalPreview({ label }: { label: string }) {
   return <BthPlayer stream={null} mediaStream={media} screenSharing={false} mediaLabel={label} isLocalPreview isAudienceLive={false} muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
 }
+
+function MinimizePlayer() {
+  const [minimized, setMinimized] = useState(false);
+  return <BthPlayer stream={null} mediaStream={media} muted onToggleMute={() => {}} minimized={minimized} onMinimizedChange={setMinimized} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
+}
+
+describe("broadcast minimization", () => {
+  it("changes to restore after a successful floating-window request and restores when it closes", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const request = vi.fn().mockResolvedValue({});
+    mockFloatingPlayback(request);
+    render(<MinimizePlayer />);
+    fireEvent.click(screen.getByRole("button", { name: "تصغير الشاشة" }));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("button", { name: "تكبير الشاشة" })).toBeTruthy();
+    const video = screen.getByLabelText("بث البث المباشر");
+    fireEvent(video, new Event("leavepictureinpicture"));
+    expect(screen.getByRole("button", { name: "تصغير الشاشة" })).toBeTruthy();
+  });
+
+  it("keeps in-page minimize and restore available if the browser rejects floating playback", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const request = vi.fn().mockRejectedValue(new Error("unsupported"));
+    mockFloatingPlayback(request);
+    render(<MinimizePlayer />);
+    fireEvent.click(screen.getByRole("button", { name: "تصغير الشاشة" }));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "تكبير الشاشة" }));
+    expect(screen.getByRole("button", { name: "تصغير الشاشة" })).toBeTruthy();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("broadcast sound controls", () => {  it("unmutes and plays visitor audio directly after their click", async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);

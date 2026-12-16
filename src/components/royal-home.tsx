@@ -162,15 +162,27 @@ export function RoyalHome({ preview }: { preview?: RoyalConfig }) {
     return () => window.clearInterval(timer);
   }, [playing, activeSection?.href]);
   const minimizePlayer = async () => {
+    const next = !stageMinimized;
+    setStageMinimized(next);
     const video = stageRef.current?.querySelector("video");
-    if (video && !stageMinimized && document.pictureInPictureEnabled) {
-      try { await video.requestPictureInPicture(); return; } catch { /* Inline fallback for unsupported sources. */ }
-    }
     if (document.pictureInPictureElement) {
       try { await document.exitPictureInPicture(); } catch { /* Keep inline controls available. */ }
+    } else if (video && next && document.pictureInPictureEnabled) {
+      try { await video.requestPictureInPicture(); } catch { /* Inline fallback for unsupported sources. */ }
     }
-    setStageMinimized(value => !value);
   };
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const enter = () => setStageMinimized(true);
+    const leave = () => setStageMinimized(false);
+    stage.addEventListener("enterpictureinpicture", enter, true);
+    stage.addEventListener("leavepictureinpicture", leave, true);
+    return () => {
+      stage.removeEventListener("enterpictureinpicture", enter, true);
+      stage.removeEventListener("leavepictureinpicture", leave, true);
+    };
+  }, []);
   const toggleMute = () => {
     const next = !muted;
     const video = stageRef.current?.querySelector("video");

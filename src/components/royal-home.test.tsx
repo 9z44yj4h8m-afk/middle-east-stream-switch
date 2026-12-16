@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, cleanup } from "@testing-library/react";
+import { fireEvent, render, screen, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultRoyalConfig } from "@/lib/royal-config";
 
@@ -18,6 +18,28 @@ import { RoyalHome } from "@/components/royal-home";
 afterEach(cleanup);
 
 describe("royal room inline playback", () => {
+  it("keeps restore available after successful floating playback in the owner preview", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(document, "pictureInPictureEnabled");
+    Object.defineProperty(document, "pictureInPictureEnabled", { configurable: true, value: true });
+    try {
+      const { container } = render(<RoyalHome />);
+      const stage = container.querySelector(".player");
+      if (!stage) throw new Error("Missing preview stage");
+      const video = document.createElement("video");
+      const request = vi.fn().mockResolvedValue({});
+      video.requestPictureInPicture = request;
+      stage.appendChild(video);
+      fireEvent.click(screen.getByRole("button", { name: "تصغير الشاشة" }));
+      await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+      expect(screen.getByRole("button", { name: "إعادة العرض" })).toBeTruthy();
+      fireEvent(video, new Event("leavepictureinpicture"));
+      expect(screen.getByRole("button", { name: "تصغير الشاشة" })).toBeTruthy();
+    } finally {
+      if (descriptor) Object.defineProperty(document, "pictureInPictureEnabled", descriptor);
+      else Reflect.deleteProperty(document, "pictureInPictureEnabled");
+    }
+  });
+
   it("opens the live viewer in the stage without navigating when no fallback channel is configured", () => {
     render(<RoyalHome />);
     fireEvent.click(screen.getByRole("button", { name: "تشغيل البث المباشر" }));

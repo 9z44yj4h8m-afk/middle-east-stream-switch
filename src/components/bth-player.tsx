@@ -330,16 +330,32 @@ export function BthPlayer({
     setMutedState(nextMuted);
   };
 
+  useEffect(() => {
+    const video = videoRef.current as FloatingVideoEl | null;
+    if (!video) return;
+    const enter = () => onMinimizedChange(true);
+    const leave = () => onMinimizedChange(false);
+    const syncPresentation = () => onMinimizedChange(video.webkitPresentationMode === "picture-in-picture");
+    video.addEventListener("enterpictureinpicture", enter);
+    video.addEventListener("leavepictureinpicture", leave);
+    video.addEventListener("webkitpresentationmodechanged", syncPresentation);
+    return () => {
+      video.removeEventListener("enterpictureinpicture", enter);
+      video.removeEventListener("leavepictureinpicture", leave);
+      video.removeEventListener("webkitpresentationmodechanged", syncPresentation);
+    };
+  }, [mediaStream, stream, onMinimizedChange]);
+
   const handlePiP = () => {
     setNotice("");
+    onMinimizedChange(!minimized);
     const canNativePip = Boolean((mediaStream || stream?.kind === "video") && videoRef.current && pipReady);
     if (canNativePip && videoRef.current) {
-      void toggleFloatingVideo(videoRef.current as FloatingVideoEl, document).catch(() => {
-        onMinimizedChange(!minimized);
-      });
-      return;
+      const video = videoRef.current as FloatingVideoEl;
+      const isFloating = document.pictureInPictureElement === video || video.webkitPresentationMode === "picture-in-picture";
+      if (minimized && !isFloating) return;
+      void toggleFloatingVideo(video, document).catch(() => { /* retain in-page minimization when native PiP is unavailable */ });
     }
-    onMinimizedChange(!minimized);
   };
 
   useImperativeHandle(ref, () => ({ toggleMinimize: handlePiP }), [mediaStream, stream, pipReady, minimized]);
