@@ -1,10 +1,31 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   clearStaleRouterReloadKeys,
+  clearModuleReloadUrl,
+  getModuleReloadUrl,
   isModuleLoadError,
   isNetworkLoadError,
   tryRecoverModuleLoadError,
 } from "./module-reload";
+
+describe("fresh module document", () => {
+  it("changes the document URL while preserving the page, filters and invite", () => {
+    const url = new URL(getModuleReloadUrl("https://almoghani.net/call?kind=video#room:invite", 12345));
+    expect(url.pathname).toBe("/call");
+    expect(url.searchParams.get("kind")).toBe("video");
+    expect(url.hash).toBe("#room:invite");
+    expect(url.searchParams.get("_almoghani_reload")).toBe("12345");
+    expect(getModuleReloadUrl(url.href, 12346)).not.toBe(url.href);
+  });
+
+  it("removes only the recovery marker after success without losing history state", () => {
+    window.history.replaceState({ saved: "keep" }, "", "/call?kind=video&_almoghani_reload=12345#room:invite");
+    clearModuleReloadUrl();
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe("/call?kind=video#room:invite");
+    expect(window.history.state).toEqual({ saved: "keep" });
+    window.history.replaceState(null, "", "/");
+  });
+});
 
 function createMemoryStorage() {
   const map = new Map<string, string>();

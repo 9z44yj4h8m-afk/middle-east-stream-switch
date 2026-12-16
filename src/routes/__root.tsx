@@ -17,8 +17,10 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import {
   clearStaleRouterReloadKeys,
+  clearModuleReloadUrl,
   isModuleLoadError,
   isNetworkLoadError,
+  reloadFreshModules,
   tryRecoverModuleLoadError,
 } from "@/lib/module-reload";
 import { MemberProvider } from "@/components/member-provider";
@@ -78,7 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
     if (
       moduleLoadFailed &&
-      tryRecoverModuleLoadError(window.location.pathname, () => window.location.reload())
+      tryRecoverModuleLoadError(window.location.pathname, reloadFreshModules)
     ) {
       setRecovering(true);
       return;
@@ -118,7 +120,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             type="button"
             onClick={() => {
               if (moduleLoadFailed) {
-                window.location.reload();
+                reloadFreshModules();
                 return;
               }
               resetQueryErrors();
@@ -252,8 +254,9 @@ function RootComponent() {
 
   useEffect(() => {
     const onPreloadError = (event: Event) => {
-      event.preventDefault();
-      tryRecoverModuleLoadError(window.location.pathname, () => window.location.reload());
+      if (tryRecoverModuleLoadError(window.location.pathname, reloadFreshModules)) {
+        event.preventDefault();
+      }
     };
     window.addEventListener("vite:preloadError", onPreloadError);
     // TanStack Router stores a permanent sessionStorage flag on Safari's generic
@@ -261,6 +264,7 @@ function RootComponent() {
     // so future deploys/rebuilds can recover instead of throwing a blank-screen error.
     const cleanupTimer = window.setTimeout(() => {
       clearStaleRouterReloadKeys();
+      clearModuleReloadUrl();
     }, 3000);
     return () => {
       window.removeEventListener("vite:preloadError", onPreloadError);

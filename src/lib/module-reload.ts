@@ -1,6 +1,27 @@
 const RELOAD_COOLDOWN_MS = 15_000;
 const RELOAD_KEY_PREFIX = "almoghani-module-reload:";
 const TANSTACK_RELOAD_PREFIX = "tanstack_router_reload:";
+const MODULE_RELOAD_PARAM = "_almoghani_reload";
+
+// A plain reload can reuse an old document whose split-module URLs no longer exist.
+export function getModuleReloadUrl(href: string, now = Date.now()): string {
+  const url = new URL(href);
+  url.searchParams.set(MODULE_RELOAD_PARAM, String(now));
+  return url.href;
+}
+
+export function reloadFreshModules(): void {
+  if (typeof window === "undefined") return;
+  window.location.replace(getModuleReloadUrl(window.location.href));
+}
+
+export function clearModuleReloadUrl(): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(MODULE_RELOAD_PARAM)) return;
+  url.searchParams.delete(MODULE_RELOAD_PARAM);
+  window.history.replaceState(window.history.state, "", url.href);
+}
 
 const MODULE_LOAD_PATTERNS = [
   "importing a module script failed",
