@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { RawHtmlPage } from "@/components/raw-html-page";
+import { beinPaletteCss } from "@/lib/bein-palette";
+import { defaultRoyalConfig } from "@/lib/royal-config";
+import { royalConfigQuery } from "@/lib/royal-config-query";
 
 export const Route = createFileRoute("/bein")({
   staticData: { sitemap: true },
@@ -20,6 +24,8 @@ export const Route = createFileRoute("/bein")({
     ],
   }),
   component: function BeinPage() {
-    return <RawHtmlPage src="/bein.html" title="مشغل البث المباشر" />;
+    const { data } = useQuery(royalConfigQuery);
+    const paletteCss = beinPaletteCss((data ?? defaultRoyalConfig).theme);
+    return <RawHtmlPage src="/bein.html" title="مشغل البث المباشر" paletteCss={paletteCss} />;
   },
 });
