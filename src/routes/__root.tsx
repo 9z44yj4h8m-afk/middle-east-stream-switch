@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { BroadcastHeader, BroadcastFooter } from "@/components/broadcast-shell";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import {
@@ -18,6 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import {
   clearStaleRouterReloadKeys,
   isModuleLoadError,
+  isNetworkLoadError,
   tryRecoverModuleLoadError,
 } from "@/lib/module-reload";
 import { MemberProvider } from "@/components/member-provider";
@@ -59,8 +60,20 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const { reset: resetQueryErrors } = useQueryErrorResetBoundary();
+  const networkLoadFailed = isNetworkLoadError(error);
   const moduleLoadFailed = isModuleLoadError(error);
   const [recovering, setRecovering] = useState(moduleLoadFailed);
+
+  useEffect(() => {
+    if (!networkLoadFailed) return;
+    const recover = () => {
+      resetQueryErrors();
+      void router.invalidate({ sync: true }).then(reset).catch(() => {});
+    };
+    window.addEventListener("online", recover);
+    return () => window.removeEventListener("online", recover);
+  }, [networkLoadFailed, resetQueryErrors, router, reset]);
 
   useEffect(() => {
     if (
@@ -98,7 +111,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           {moduleLoadFailed
             ? "تغيّرت ملفات الصفحة بعد تحديث جديد. اضغط تحديث الصفحة لإعادة التحميل."
-            : "حدث خطأ أثناء فتح الصفحة. يمكنك إعادة المحاولة أو العودة للرئيسية."}
+            : networkLoadFailed ? "تعذّر الاتصال مؤقتًا. تأكد من اتصال الإنترنت ثم اضغط إعادة المحاولة." : "حدث خطأ أثناء فتح الصفحة. يمكنك إعادة المحاولة أو العودة للرئيسية."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -108,8 +121,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
                 window.location.reload();
                 return;
               }
-              router.invalidate();
-              reset();
+              resetQueryErrors();
+              void router.invalidate({ sync: true }).then(reset).catch(() => {});
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >

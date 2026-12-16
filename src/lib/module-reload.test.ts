@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   clearStaleRouterReloadKeys,
   isModuleLoadError,
+  isNetworkLoadError,
   tryRecoverModuleLoadError,
 } from "./module-reload";
 
@@ -44,6 +45,16 @@ describe("isModuleLoadError", () => {
     expect(isModuleLoadError(new Error("Network timeout"))).toBe(false);
     expect(isModuleLoadError(new TypeError("Cannot read properties of undefined"))).toBe(false);
     expect(isModuleLoadError(null)).toBe(false);
+  });
+});
+
+describe("network load failures", () => {
+  it("recognizes the reported Safari failure without treating it as a module update", () => {
+    expect(isNetworkLoadError(new TypeError("Load failed"))).toBe(true);
+    expect(isNetworkLoadError(new TypeError("Failed to fetch"))).toBe(true);
+    expect(isModuleLoadError(new TypeError("Load failed"))).toBe(false);
+    expect(isNetworkLoadError(new Error("Permission denied"))).toBe(false);
+    expect(isNetworkLoadError(new TypeError("Failed to fetch dynamically imported module"))).toBe(false);
   });
 });
 

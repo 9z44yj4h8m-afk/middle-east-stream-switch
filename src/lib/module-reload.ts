@@ -33,6 +33,11 @@ export function isModuleLoadError(error: unknown): boolean {
   return MODULE_LOAD_PATTERNS.some((pattern) => text.includes(pattern));
 }
 
+export function isNetworkLoadError(error: unknown): boolean {
+  const text = extractMessage(error).toLowerCase();
+  return /\b(load failed|failed to fetch|networkerror|network request failed)\b/.test(text) && !isModuleLoadError(error);
+}
+
 export function tryRecoverModuleLoadError(
   pathname: string,
   reload: () => void,
