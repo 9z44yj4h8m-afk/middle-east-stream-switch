@@ -1,7 +1,12 @@
-import { useMemo } from "react";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { CalendarDays, Radio, Trophy } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CalendarDays, Lock, Play, Radio, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { getSportWatchState, unlockSportWatch } from "@/lib/sport-watch.functions";
+import { canWatchMatch, watchDestination } from "@/lib/sport-watch";
 
 import { SPORTS, type SportId } from "@/lib/sport-catalog";
 import { LEAGUES } from "@/lib/sport-catalog";
@@ -38,6 +43,12 @@ const TABS: { id: ScheduleTab; label: string }[] = [
 
 const sportRoute = getRouteApi("/sport");
 
+const watchStateQuery = queryOptions({
+  queryKey: ["sport-page", "watch-state"],
+  queryFn: () => getSportWatchState(),
+  staleTime: 5 * 60_000,
+});
+
 export function SportSchedulePage({ sport }: { sport?: SportId }) {
   const { tab: requestedTab } = sportRoute.useSearch();
   const navigate = sportRoute.useNavigate();
@@ -70,6 +81,45 @@ export function SportSchedulePage({ sport }: { sport?: SportId }) {
   const sportInfo = sport ? SPORTS.find((item) => item.id === sport) : undefined;
 
   const liveNow = useMemo(() => scheduleMatches(pool, "in"), [pool]);
+
+  const queryClient = useQueryClient();
+  const { data: watchState } = useQuery(watchStateQuery);
+  const unlock = useServerFn(unlockSportWatch);
+  const [pending, setPending] = useState<Match | null>(null);
+  const [pin, setPin] = useState("");
+  const [pinError, setPinError] = useState("");
+
+  const openChannel = (match: Match) => void navigate(watchDestination(match.channel));
+  const unlockMutation = useMutation({
+    mutationFn: (value: string) => unlock({ data: { pin: value } }),
+    onSuccess: (result) => {
+      if (!result.ok) {
+        setPinError("الرقم السري غير صحيح.");
+        setPin("");
+        return;
+      }
+      queryClient.setQueryData(watchStateQuery.queryKey, { unlocked: true });
+      const match = pending;
+      setPending(null);
+      if (match) openChannel(match);
+    },
+    onError: () => setPinError("تعذر التحقق الآن. حاول مرة أخرى."),
+  });
+  const requestWatch = (match: Match) => {
+    if (watchState?.unlocked) {
+      openChannel(match);
+      return;
+    }
+    setPin("");
+    setPinError("");
+    setPending(match);
+  };
+  const submitPin = (event: FormEvent) => {
+    event.preventDefault();
+    if (!pin.trim() || unlockMutation.isPending) return;
+    setPinError("");
+    unlockMutation.mutate(pin);
+  };
 
   return (
     <div dir="rtl" className="sport-schedule min-h-screen bg-background text-foreground">
@@ -142,7 +192,7 @@ export function SportSchedulePage({ sport }: { sport?: SportId }) {
                 </h2>
                 <div className="divide-y divide-border">
                   {group.items.map((match) => (
-                    <MatchRow key={match.id} match={match} />
+                    <MatchRow key={match.id} match={match} onWatch={requestWatch} />
                   ))}
                 </div>
               </section>
@@ -154,6 +204,37 @@ export function SportSchedulePage({ sport }: { sport?: SportId }) {
           المصدر: ESPN • تحديث تلقائي كل دقيقة • التوقيت: السعودية
         </p>
       </main>
+
+      <Dialog open={pending !== null} onOpenChange={(open) => { if (!open) setPending(null); }}>
+        <DialogContent dir="rtl" className="max-w-sm">
+          <DialogHeader className="text-right sm:text-right">
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="size-5 text-primary" aria-hidden="true" />
+              الرقم السري للمشاهدة
+            </DialogTitle>
+            <DialogDescription>أدخل الرقم السري لفتح القناة الناقلة.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={submitPin} className="grid gap-3">
+            <Input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              dir="ltr"
+              maxLength={32}
+              aria-label="الرقم السري"
+              aria-invalid={pinError ? true : undefined}
+              value={pin}
+              onChange={(event) => setPin(event.target.value)}
+              className="text-center text-lg tracking-[0.4em]"
+            />
+            {pinError && <p role="alert" className="text-sm font-bold text-destructive">{pinError}</p>}
+            <Button type="submit" disabled={!pin.trim() || unlockMutation.isPending}>
+              {unlockMutation.isPending ? "جارٍ التحقق…" : "فتح القناة"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -192,7 +273,7 @@ function LiveTicker({ items }: { items: Match[] }) {
   );
 }
 
-function MatchRow({ match }: { match: Match }) {
+function MatchRow({ match, onWatch }: { match: Match; onWatch: (match: Match) => void }) {
   const date = new Date(match.date);
 
   return (
@@ -221,6 +302,19 @@ function MatchRow({ match }: { match: Match }) {
         <div className="flex min-w-0 items-center text-sm font-bold sm:text-base" dir="ltr">
           <span className="truncate">{match.name}</span>
         </div>
+      )}
+
+      {canWatchMatch(match.state) && (
+        <Button
+          type="button"
+          size="sm"
+          variant={match.state === "in" ? "default" : "outline"}
+          onClick={() => onWatch(match)}
+          className="col-span-2 justify-self-stretch sm:justify-self-end"
+        >
+          <Play className="size-4" aria-hidden="true" />
+          {match.state === "in" ? "شاهد المباراة" : "القناة الناقلة"}
+        </Button>
       )}
     </article>
   );
