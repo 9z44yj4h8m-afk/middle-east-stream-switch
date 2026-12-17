@@ -50,6 +50,7 @@ import { Route as ScheduleAdminRouteImport } from './routes/schedule-admin'
 import { Route as SectionsRouteImport } from './routes/sections'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SmsRouteImport } from './routes/sms'
+import { Route as SportRouteImport } from './routes/sport'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as UnlockRouteImport } from './routes/unlock'
@@ -282,6 +283,11 @@ const SmsRoute = SmsRouteImport.update({
   path: '/sms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SportRoute = SportRouteImport.update({
+  id: '/sport',
+  path: '/sport',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
   id: '/subscription',
   path: '/subscription',
@@ -457,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
+  '/sport': typeof SportRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -526,6 +533,7 @@ export interface FileRoutesByTo {
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
+  '/sport': typeof SportRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -596,6 +604,7 @@ export interface FileRoutesById {
   '/sections': typeof SectionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
+  '/sport': typeof SportRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -667,6 +676,7 @@ export interface FileRouteTypes {
     | '/sections'
     | '/sitemap.xml'
     | '/sms'
+    | '/sport'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -736,6 +746,7 @@ export interface FileRouteTypes {
     | '/sections'
     | '/sitemap.xml'
     | '/sms'
+    | '/sport'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -805,6 +816,7 @@ export interface FileRouteTypes {
     | '/sections'
     | '/sitemap.xml'
     | '/sms'
+    | '/sport'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -875,6 +887,7 @@ export interface RootRouteChildren {
   SectionsRoute: typeof SectionsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SmsRoute: typeof SmsRoute
+  SportRoute: typeof SportRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TemplatesRoute: typeof TemplatesRoute
   UnlockRoute: typeof UnlockRoute
@@ -1192,6 +1205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SmsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sport': {
+      id: '/sport'
+      path: '/sport'
+      fullPath: '/sport'
+      preLoaderRoute: typeof SportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subscription': {
       id: '/subscription'
       path: '/subscription'
@@ -1419,6 +1439,7 @@ const rootRouteChildren: RootRouteChildren = {
   SectionsRoute: SectionsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SmsRoute: SmsRoute,
+  SportRoute: SportRoute,
   SubscriptionRoute: SubscriptionRoute,
   TemplatesRoute: TemplatesRoute,
   UnlockRoute: UnlockRoute,

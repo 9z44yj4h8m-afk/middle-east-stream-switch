@@ -36,5 +36,39 @@
     "inline_playback": "/ai content rendered and read from its frame without homepage navigation",
     "controls": "170px minimize, language toggle, copy confirmation and protected admin destinations checked",
     "source_runtime": "Not imported; existing site services retained"
+  },
+  "sports_page_import": {
+    "source": "https://live-sports-almoghani.lovable.app/",
+    "destination": "/sport",
+    "scope": "Published root match schedule only; preserve target homepage, authentication and administration",
+    "capabilities": [
+      {
+        "capability": "Schedule UI and tabs",
+        "source": "LiveHome.tsx",
+        "outcome": "Copy schedule into isolated target page using saved homepage colors",
+        "status": "verified",
+        "next_action": "Publish to almoghani.net/sport"
+      },
+      {
+        "capability": "Live scores and Saudi times",
+        "source": "sports.functions.ts and schedule.ts",
+        "outcome": "Fetch ESPN directly; preserve status filtering and chronological ordering",
+        "status": "verified",
+        "next_action": "Publish to almoghani.net/sport"
+      },
+      {
+        "capability": "Source administration, users and channel viewing routes",
+        "source": "/admin, /sports, /sport/$sport",
+        "outcome": "Not part of requested root-page transfer; never overwrite target /admin or copy source accounts",
+        "status": "not_in_scope",
+        "next_action": null
+      }
+    ],
+    "verification": {
+      "preview": "1280x1800 and 440x956: 16 upcoming fixtures, completed fixtures, empty live state, URL tab persistence after reload, no horizontal overflow or page errors",
+      "tests": "Three status/order tests pass",
+      "data": "11 ESPN scoreboard endpoints, source bundled public leagues, no source database or accounts copied",
+      "cutover": "Pending publication; source project unchanged"
+    }
   }
 }
