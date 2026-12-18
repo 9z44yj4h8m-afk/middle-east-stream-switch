@@ -9,3 +9,4 @@
 - /call minimize always sets in-page minimized state and also tries native PiP of the remote video; leaving PiP restores inline, so restore works when PiP is refused.
 - /bein's static page receives the saved homepage palette via a same-origin style injected by RawHtmlPage (bein-palette); its own saved neon colors are overridden so it matches the rest of the site.
 - /Share carries the laser pointer over the same peer data channel as the screen status; pointer positions are normalized to the letterboxed picture (share-pointer.ts) so the dot follows the video on both devices, and stopping pointing clears it on the other side.
+- /Share shares screens both ways: the host offers first and the guest sends its own screen in a second offer once the connection is up, because a browser only binds a screen to the connection that offered it; the big frame always shows the other device (share-stage.ts) and your own screen stays in a small tile.
