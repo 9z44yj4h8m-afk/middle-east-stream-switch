@@ -6,6 +6,7 @@ import { exchangePrivateCall } from "@/lib/private-call.functions";
 import { newCallToken, readCallInvite, type CallSignal, type CallState, type CallInput } from "@/lib/private-call";
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
 import { replaceShareScreen, requestShareScreen } from "@/lib/share-media";
+import { shareScreenInvite } from "@/lib/share-invite";
 import "./screen-share.css";
 
 type Session = { id: string; invite: string; token: string; role: "host" | "guest" };
@@ -23,6 +24,8 @@ export function ScreenShare() {
   const [error, setError] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [inviteStatus, setInviteStatus] = useState("");
+  const [sendingInvite, setSendingInvite] = useState(false);
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const media = useRef<MediaStream | null>(null);
@@ -69,7 +72,7 @@ export function ScreenShare() {
   async function send(payload: CallSignal) { await request("signal", payload); }
   async function end(remoteEnd = false) {
     const current = session.current;
-    cleanup(); setActive(false); setInviteUrl(""); setStatus(remoteEnd ? "أنهى الطرف الآخر الجلسة." : "انتهت الجلسة.");
+    cleanup(); setActive(false); setInviteUrl(""); setInviteStatus(""); setStatus(remoteEnd ? "أنهى الطرف الآخر الجلسة." : "انتهت الجلسة.");
     if (current && !remoteEnd) try { await exchange({ data: { ...current, action: "end" } }); } catch { setError("توقفت المشاركة؛ تعذّر إبلاغ الطرف الآخر بسبب الشبكة."); }
   }
   async function processState(state: CallState, run: number) {
@@ -115,7 +118,7 @@ export function ScreenShare() {
     finally { setBusy(false); }
   }
   async function start() {
-    setBusy(true); setError(""); setCopied(false); cleanup(); const run = generation.current;
+    setBusy(true); setError(""); setCopied(false); setInviteStatus(""); cleanup(); const run = generation.current;
     let stream: MediaStream | null = null;
     try {
       if (!window.RTCPeerConnection) throw new Error("افتح الصفحة في متصفح حديث.");
@@ -171,6 +174,20 @@ export function ScreenShare() {
     if (active && remoteVideo.current && remote.current) { remoteVideo.current.srcObject = remote.current; void remoteVideo.current.play().catch(() => {}); }
   }, [active]);
   async function copy() { try { await navigator.clipboard.writeText(inviteUrl); setCopied(true); } catch { setError("انسخ الرابط من الخانة وأرسله للضيف."); } }
+  async function shareInvite() {
+    setSendingInvite(true); setInviteStatus("");
+    const run = generation.current;
+    try {
+      const result = await shareScreenInvite(inviteUrl, {
+        ...(navigator.share ? { share: navigator.share.bind(navigator) } : {}),
+        ...(navigator.clipboard?.writeText ? { copy: navigator.clipboard.writeText.bind(navigator.clipboard) } : {}),
+      });
+      if (generation.current !== run) return;
+      if (result === "shared") setInviteStatus("أُغلق اختيار التطبيق؛ تأكد من إرسال الدعوة للشخص المقصود داخل التطبيق.");
+      if (result === "copied") { setCopied(true); setInviteStatus("تم نسخ رابط الدعوة؛ الصقه في أي تطبيق وأرسله للضيف."); }
+      if (result === "manual") setInviteStatus("المشاركة المباشرة غير متاحة هنا؛ اضغط خانة الرابط وانسخه ثم أرسله من أي تطبيق.");
+    } finally { setSendingInvite(false); }
+  }
   return <main className="screen-share" dir="rtl">
     <header><div><p>ALMOGHANI · SHARE</p><h1>مشاركة الشاشة</h1></div><Link to="/">الرئيسية</Link></header>
     <p className="share-description">{invitation ? "أنت الضيف — تشاهد شاشة المضيف دون فتح كاميرتك أو ميكروفونك." : "أنت المضيف — اختر شاشة أو نافذة وأرسل رابط الدعوة لشخص واحد."}</p>
@@ -181,9 +198,10 @@ export function ScreenShare() {
     </section><p role="status">{status}</p><div className="share-actions">
       {!invitation && <Button variant="secondary" disabled={busy} onClick={() => sharing ? stopCapture() : void capture()}>{sharing ? "إيقاف المشاركة" : "استئناف المشاركة"}</Button>}
       <Button variant="destructive" onClick={() => void end()}>إنهاء الجلسة</Button>
-    </div>{inviteUrl && <section className="share-invite"><h2>دعوة الضيف</h2><input aria-label="رابط دعوة المشاهدة" value={inviteUrl} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} /><Button onClick={() => void copy()}>{copied ? "تم نسخ الرابط" : "نسخ الرابط"}</Button></section>}</>}
+    </div>{inviteUrl && <section className="share-invite"><h2>دعوة الضيف</h2><p>أرسل الرابط الكامل عبر أي تطبيق مراسلة. يمكن للضيف فتحه من هاتف أو جهاز آخر، وليس من تبويب على جهازك فقط.</p><input aria-label="رابط دعوة المشاهدة" value={inviteUrl} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} /><Button disabled={sendingInvite} onClick={() => void shareInvite()}>{sendingInvite ? "جارٍ فتح المشاركة…" : "مشاركة الرابط عبر التطبيقات"}</Button><Button variant="secondary" onClick={() => void copy()}>{copied ? "تم نسخ الرابط" : "نسخ الرابط"}</Button>{inviteStatus && <p role="status">{inviteStatus}</p>}</section>}</>}
     {!active && (status.startsWith("انته") || status === "أنهى الطرف الآخر الجلسة.") && <p role="status">{status}</p>}
     {error && <p role="alert" className="share-error">{error}</p>}
+    {invitation && <section className="share-help"><p>اضغط «انضمام للمشاهدة». إذا لم يعمل داخل تطبيق المراسلة، اختر «فتح في المتصفح» من قائمة التطبيق وافتح الرابط كاملًا في Safari أو Chrome.</p><Button asChild variant="secondary"><Link to="/Share" hash={`${invitation.id}:${invitation.invite}`} target="_blank" rel="noopener noreferrer" reloadDocument>فتح الدعوة في نافذة مستقلة</Link></Button></section>}
     {embedded && <section className="share-help"><p>إذا منعت المعاينة مشاركة الشاشة، افتح الصفحة في نافذة مستقلة.</p><Button asChild variant="secondary"><Link to="/Share" hash={invitation ? `${invitation.id}:${invitation.invite}` : ""} target="_blank" rel="noopener noreferrer" reloadDocument>فتح المشاركة في نافذة مستقلة</Link></Button></section>}
     <footer>يمكن للضيف المشاهدة من الجوال. بدء مشاركة الشاشة يحتاج متصفحًا يدعمها، غالبًا على الكمبيوتر. بعض الشبكات تمنع الاتصال المباشر.</footer>
   </main>;
