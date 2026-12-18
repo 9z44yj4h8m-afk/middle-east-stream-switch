@@ -7,6 +7,16 @@ import { newCallToken, readCallInvite, type CallSignal, type CallState, type Cal
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
 import { replaceShareScreen, requestShareScreen } from "@/lib/share-media";
 import { shareScreenInvite } from "@/lib/share-invite";
+import {
+  encodePointerMessage,
+  normalizedPointer,
+  parsePointerMessage,
+  pointerPixel,
+  videoContentBox,
+  type PointerBox,
+  type PointerMessage,
+} from "@/lib/share-pointer";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import "./screen-share.css";
 
 type Session = { id: string; invite: string; token: string; role: "host" | "guest" };
@@ -26,6 +36,9 @@ export function ScreenShare() {
   const [copied, setCopied] = useState(false);
   const [inviteStatus, setInviteStatus] = useState("");
   const [sendingInvite, setSendingInvite] = useState(false);
+  const [pointing, setPointing] = useState(false);
+  const [remotePoint, setRemotePoint] = useState<{ x: number; y: number } | null>(null);
+  const [contentBox, setContentBox] = useState<PointerBox>({ left: 0, top: 0, width: 0, height: 0 });
   const localVideo = useRef<HTMLVideoElement>(null);
   const remoteVideo = useRef<HTMLVideoElement>(null);
   const media = useRef<MediaStream | null>(null);
@@ -41,9 +54,26 @@ export function ScreenShare() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sharingRef = useRef(false);
   const connectedRef = useRef(false);
+  const screenFrame = useRef<HTMLElement>(null);
+  const contentBoxRef = useRef<PointerBox>({ left: 0, top: 0, width: 0, height: 0 });
+  const lastPointerSend = useRef(0);
+  const pointerHide = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => { setInvitation(readCallInvite(window.location.hash)); setEmbedded(window.self !== window.top); setReady(true); }, [href]);
-  function notifySharing() {
-    if (dataChannel.current?.readyState === "open") dataChannel.current.send(JSON.stringify({ sharing: sharingRef.current }));
+  function sendPointer(message: PointerMessage) {
+    const channel = dataChannel.current;
+    if (channel?.readyState !== "open") return;
+    channel.send(encodePointerMessage(message));
+  }
+  function notifySharing() { sendPointer({ kind: "sharing", sharing: sharingRef.current }); }
+  function clearPointerHide() { if (pointerHide.current) clearTimeout(pointerHide.current); pointerHide.current = null; }
+  function receivePointer(text: string) {
+    const message = parsePointerMessage(text);
+    if (!message) return;
+    if (message.kind === "sharing") { setSharing(message.sharing); return; }
+    if (message.kind === "pointer-off") { clearPointerHide(); setRemotePoint(null); return; }
+    setRemotePoint({ x: message.x, y: message.y });
+    clearPointerHide();
+    pointerHide.current = setTimeout(() => setRemotePoint(null), 4000);
   }
   function stopCapture() {
     media.current?.getTracks().forEach((t) => t.stop()); media.current = null;
@@ -59,6 +89,8 @@ export function ScreenShare() {
     remote.current = null; if (remoteVideo.current) remoteVideo.current.srcObject = null;
     pendingIce.current = []; cursor.current = 0; offered.current = false;
     connectedRef.current = false; setConnected(false);
+    clearPointerHide(); setRemotePoint(null); setPointing(false);
+    contentBoxRef.current = { left: 0, top: 0, width: 0, height: 0 }; setContentBox(contentBoxRef.current);
   }
   useEffect(() => () => {
     const current = session.current; cleanup();
@@ -103,6 +135,42 @@ export function ScreenShare() {
     catch (e) { if (generation.current === run) setError(e instanceof Error ? e.message : "تعذّر الاتصال."); }
     if (generation.current === run && session.current) timer.current = setTimeout(() => void poll(run), connectedRef.current ? 3000 : 1000);
   }
+  function measure() {
+    const frame = screenFrame.current;
+    const video = (invitation ? remoteVideo : localVideo).current;
+    if (!frame || !video) return;
+    const outer = frame.getBoundingClientRect();
+    const inner = video.getBoundingClientRect();
+    const picture = videoContentBox({ width: video.videoWidth, height: video.videoHeight }, { width: inner.width, height: inner.height });
+    const size = { width: picture.width, height: picture.height };
+    // Sending compares against pointer events, which are viewport coordinates;
+    // painting the dot needs coordinates inside the frame itself.
+    contentBoxRef.current = { left: inner.left + picture.left, top: inner.top + picture.top, ...size };
+    setContentBox({ left: inner.left - outer.left + picture.left, top: inner.top - outer.top + picture.top, ...size });
+  }
+  function sendPointerFromEvent(event: ReactPointerEvent<HTMLElement>) {
+    if (!pointing) return;
+    const position = normalizedPointer(contentBoxRef.current, event.clientX, event.clientY);
+    if (!position) return;
+    const now = Date.now();
+    if (now - lastPointerSend.current < 40) return;
+    lastPointerSend.current = now;
+    sendPointer({ kind: "pointer", x: position.x, y: position.y });
+  }
+  function togglePointing() {
+    const next = !pointing;
+    setPointing(next);
+    if (!next) sendPointer({ kind: "pointer-off" });
+  }
+  useEffect(() => {
+    if (!active) return;
+    measure();
+    const frame = screenFrame.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [active, sharing]);
   async function capture() {
     setBusy(true); setError(""); const run = generation.current;
     try {
@@ -136,13 +204,14 @@ export function ScreenShare() {
         sender.current = pc.addTransceiver(track, { direction: "sendonly", streams: [stream] }).sender;
         track.onended = stopCapture;
         const dc = pc.createDataChannel("screen-status"); dataChannel.current = dc; dc.onopen = notifySharing;
+        dc.onmessage = (message) => { if (generation.current === run && typeof message.data === "string") receivePointer(message.data); };
       } else {
         pc.addTransceiver("video", { direction: "recvonly" });
         pc.ondatachannel = (event) => {
           const dc = event.channel; dataChannel.current = dc;
           dc.onmessage = (message) => {
-            if (generation.current !== run || typeof message.data !== "string" || message.data.length > 100) return;
-            try { const value: unknown = JSON.parse(message.data); if (typeof value === "object" && value !== null && "sharing" in value && typeof value.sharing === "boolean") setSharing(value.sharing); } catch { /* ignore invalid status */ }
+            if (generation.current !== run || typeof message.data !== "string") return;
+            receivePointer(message.data);
           };
         };
       }
@@ -188,17 +257,28 @@ export function ScreenShare() {
       if (result === "manual") setInviteStatus("المشاركة المباشرة غير متاحة هنا؛ اضغط خانة الرابط وانسخه ثم أرسله من أي تطبيق.");
     } finally { setSendingInvite(false); }
   }
+  const laser = remotePoint ? pointerPixel(contentBox, remotePoint.x, remotePoint.y) : null;
   return <main className="screen-share" dir="rtl">
     <header><div><p>ALMOGHANI · SHARE</p><h1>مشاركة الشاشة</h1></div><Link to="/">الرئيسية</Link></header>
     <p className="share-description">{invitation ? "أنت الضيف — تشاهد شاشة المضيف دون فتح كاميرتك أو ميكروفونك." : "أنت المضيف — اختر شاشة أو نافذة وأرسل رابط الدعوة لشخص واحد."}</p>
     {!active && <section className="share-welcome"><h2>{invitation ? "لديك دعوة مشاهدة" : "شاشتك تجمعكما، أينما كنتما"}</h2><p>مشاركة مباشرة بين جهازين، دون تسجيل الشاشة أو منح التحكم بالجهاز.</p><Button disabled={!ready || busy} onClick={() => void start()}>{busy ? "جارٍ التجهيز…" : invitation ? "انضمام للمشاهدة" : "بدء مشاركة الشاشة"}</Button><p>رابط خاص لشخصين، صالح لساعتين. أرسله للشخص المقصود فقط.</p></section>}
-    {active && <><section className="share-screen" aria-label={invitation ? "شاشة المضيف" : "شاشتك المشتركة"}>
-      {invitation ? <video ref={remoteVideo} autoPlay muted playsInline aria-label="فيديو شاشة المضيف" /> : <video ref={localVideo} autoPlay muted playsInline aria-label="معاينة شاشتك" />}
+    {active && <><section
+      className={`share-screen${pointing ? " is-pointing" : ""}`}
+      aria-label={invitation ? "شاشة المضيف" : "شاشتك المشتركة"}
+      ref={screenFrame}
+      onPointerMove={sendPointerFromEvent}
+      onPointerDown={sendPointerFromEvent}
+      onPointerLeave={() => { if (pointing) sendPointer({ kind: "pointer-off" }); }}
+    >
+      {invitation ? <video ref={remoteVideo} autoPlay muted playsInline aria-label="فيديو شاشة المضيف" onLoadedMetadata={measure} /> : <video ref={localVideo} autoPlay muted playsInline aria-label="معاينة شاشتك" onLoadedMetadata={measure} />}
       {!sharing && <div className="share-placeholder">{invitation ? "المضيف أوقف مشاركة الشاشة؛ بانتظار استئنافها." : "المشاركة متوقفة؛ يمكنك استئنافها."}</div>}
+      {laser && <span className="share-laser" aria-hidden="true" style={{ left: laser.left, top: laser.top }} />}
     </section><p role="status">{status}</p><div className="share-actions">
       {!invitation && <Button variant="secondary" disabled={busy} onClick={() => sharing ? stopCapture() : void capture()}>{sharing ? "إيقاف المشاركة" : "استئناف المشاركة"}</Button>}
+      <Button variant={pointing ? "default" : "secondary"} aria-pressed={pointing} onClick={togglePointing}>{pointing ? "إيقاف التأشير" : "وضع التأشير"}</Button>
       <Button variant="destructive" onClick={() => void end()}>إنهاء الجلسة</Button>
-    </div>{inviteUrl && <section className="share-invite"><h2>دعوة الضيف</h2><p>أرسل الرابط الكامل عبر أي تطبيق مراسلة. يمكن للضيف فتحه من هاتف أو جهاز آخر، وليس من تبويب على جهازك فقط.</p><input aria-label="رابط دعوة المشاهدة" value={inviteUrl} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} /><Button disabled={sendingInvite} onClick={() => void shareInvite()}>{sendingInvite ? "جارٍ فتح المشاركة…" : "مشاركة الرابط عبر التطبيقات"}</Button><Button variant="secondary" onClick={() => void copy()}>{copied ? "تم نسخ الرابط" : "نسخ الرابط"}</Button>{inviteStatus && <p role="status">{inviteStatus}</p>}</section>}</>}
+    </div>{pointing && <p className="share-pointer-hint">حرّك إصبعك أو الماوس على الشاشة؛ سيظهر المؤشر الأحمر للطرف الآخر في نفس اللحظة.</p>}
+    {inviteUrl && <section className="share-invite"><h2>دعوة الضيف</h2><p>أرسل الرابط الكامل عبر أي تطبيق مراسلة. يمكن للضيف فتحه من هاتف أو جهاز آخر، وليس من تبويب على جهازك فقط.</p><input aria-label="رابط دعوة المشاهدة" value={inviteUrl} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} /><Button disabled={sendingInvite} onClick={() => void shareInvite()}>{sendingInvite ? "جارٍ فتح المشاركة…" : "مشاركة الرابط عبر التطبيقات"}</Button><Button variant="secondary" onClick={() => void copy()}>{copied ? "تم نسخ الرابط" : "نسخ الرابط"}</Button>{inviteStatus && <p role="status">{inviteStatus}</p>}</section>}</>}
     {!active && (status.startsWith("انته") || status === "أنهى الطرف الآخر الجلسة.") && <p role="status">{status}</p>}
     {error && <p role="alert" className="share-error">{error}</p>}
     {invitation && <section className="share-help"><p>اضغط «انضمام للمشاهدة». إذا لم يعمل داخل تطبيق المراسلة، اختر «فتح في المتصفح» من قائمة التطبيق وافتح الرابط كاملًا في Safari أو Chrome.</p><Button asChild variant="secondary"><Link to="/Share" hash={`${invitation.id}:${invitation.invite}`} target="_blank" rel="noopener noreferrer" reloadDocument>فتح الدعوة في نافذة مستقلة</Link></Button></section>}
