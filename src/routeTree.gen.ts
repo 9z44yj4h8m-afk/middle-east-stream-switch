@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R100RouteImport } from './routes/100'
 import { Route as R22RouteImport } from './routes/22'
+import { Route as ShareRouteImport } from './routes/Share'
 import { Route as ARouteImport } from './routes/a'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminChatRouteImport } from './routes/admin-chat'
@@ -91,6 +92,11 @@ const R100Route = R100RouteImport.update({
 const R22Route = R22RouteImport.update({
   id: '/22',
   path: '/22',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareRoute = ShareRouteImport.update({
+  id: '/Share',
+  path: '/Share',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ARoute = ARouteImport.update({
@@ -425,6 +431,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/100': typeof R100Route
   '/22': typeof R22Route
+  '/Share': typeof ShareRoute
   '/a': typeof ARoute
   '/admin': typeof AdminRoute
   '/admin-chat': typeof AdminChatRoute
@@ -495,6 +502,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/100': typeof R100Route
   '/22': typeof R22Route
+  '/Share': typeof ShareRoute
   '/a': typeof ARoute
   '/admin': typeof AdminRoute
   '/admin-chat': typeof AdminChatRoute
@@ -566,6 +574,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/100': typeof R100Route
   '/22': typeof R22Route
+  '/Share': typeof ShareRoute
   '/a': typeof ARoute
   '/admin': typeof AdminRoute
   '/admin-chat': typeof AdminChatRoute
@@ -638,6 +647,7 @@ export interface FileRouteTypes {
     | '/'
     | '/100'
     | '/22'
+    | '/Share'
     | '/a'
     | '/admin'
     | '/admin-chat'
@@ -708,6 +718,7 @@ export interface FileRouteTypes {
     | '/'
     | '/100'
     | '/22'
+    | '/Share'
     | '/a'
     | '/admin'
     | '/admin-chat'
@@ -778,6 +789,7 @@ export interface FileRouteTypes {
     | '/'
     | '/100'
     | '/22'
+    | '/Share'
     | '/a'
     | '/admin'
     | '/admin-chat'
@@ -849,6 +861,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R100Route: typeof R100Route
   R22Route: typeof R22Route
+  ShareRoute: typeof ShareRoute
   ARoute: typeof ARoute
   AdminRoute: typeof AdminRoute
   AdminChatRoute: typeof AdminChatRoute
@@ -937,6 +950,13 @@ declare module '@tanstack/react-router' {
       path: '/22'
       fullPath: '/22'
       preLoaderRoute: typeof R22RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/Share': {
+      id: '/Share'
+      path: '/Share'
+      fullPath: '/Share'
+      preLoaderRoute: typeof ShareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/a': {
@@ -1401,6 +1421,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R100Route: R100Route,
   R22Route: R22Route,
+  ShareRoute: ShareRoute,
   ARoute: ARoute,
   AdminRoute: AdminRoute,
   AdminChatRoute: AdminChatRoute,

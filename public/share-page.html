@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🖥️ نظام التحكم عن بُعد — ملف واحد</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { background:linear-gradient(135deg,#0f172a,#1e293b); color:#e2e8f0; min-height:100vh; padding:16px; }
+  h1 { text-align:center; font-size:1.3rem; color:#38bdf8; margin-bottom:12px; }
+
+  .tabs { display:flex; justify-content:center; gap:8px; margin-bottom:16px; }
+  .tab { padding:10px 20px; border:1px solid #334155; background:#1e293b; color:#94a3b8;
+         border-radius:8px; cursor:pointer; transition:.2s; font-weight:600; }
+  .tab.active { background:#0ea5e9; color:#fff; border-color:#0ea5e9; }
+
+  .panel { display:none; max-width:1200px; margin:0 auto; }
+  .panel.active { display:block; }
+
+  .layout { display:grid; grid-template-columns:1fr 340px; gap:16px; }
+  @media (max-width:900px){ .layout{grid-template-columns:1fr;} }
+
+  .screen-box { position:relative; background:#000; border-radius:12px;
+                overflow:hidden; border:2px solid #334155; aspect-ratio:16/9; }
+  .screen-box video { width:100%; height:100%; object-fit:contain; display:block; background:#000; }
+  .placeholder { position:absolute; inset:0; display:flex; flex-direction:column;
+                 align-items:center; justify-content:center; color:#64748b; gap:8px; }
+  .placeholder .icon { font-size:3rem; }
+
+  .side { display:flex; flex-direction:column; gap:12px; }
+  .card { background:#1e293b; border:1px solid #334155; border-radius:10px; padding:14px; }
+  .card h3 { font-size:.95rem; color:#38bdf8; margin-bottom:10px; }
+  input { width:100%; padding:10px; margin:5px 0; background:#0f172a;
+          border:1px solid #334155; border-radius:8px; color:#e2e8f0; font-size:1rem; }
+  button { background:#0ea5e9; color:#fff; border:none; border-radius:8px;
+           padding:10px 16px; cursor:pointer; font-size:.9rem; font-weight:600;
+           transition:.2s; width:100%; }
+  button:hover:not(:disabled){ background:#0284c7; }
+  button:disabled { background:#334155; color:#64748b; cursor:not-allowed; }
+  button.danger { background:#ef4444; } button.danger:hover{ background:#dc2626; }
+  button.success{ background:#22c55e; } button.success:hover{ background:#16a34a; }
+
+  .status-line { display:flex; justify-content:space-between; font-size:.85rem;
+                 padding:6px 0; border-bottom:1px dashed #334155; }
+  .status-line:last-child { border-bottom:none; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%;
+         margin-left:6px; background:#64748b; }
+  .dot.on { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+  .dot.off { background:#ef4444; }
+
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.75);
+                   display:none; align-items:center; justify-content:center; z-index:100; }
+  .modal-overlay.show { display:flex; }
+  .modal { background:#1e293b; border:1px solid #334155; border-radius:14px;
+           padding:24px; max-width:420px; width:90%; }
+  .modal h2 { color:#f59e0b; font-size:1.1rem; margin-bottom:12px; }
+  .perm-list { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .perm-chip { background:#0f172a; border:1px solid #334155; padding:6px 12px;
+               border-radius:20px; font-size:.85rem; }
+  .duration-row { display:flex; gap:6px; margin:12px 0; }
+  .duration-row button { flex:1; padding:8px; background:#0f172a; border:1px solid #334155; }
+  .duration-row button.sel { background:#0ea5e9; border-color:#0ea5e9; }
+  .modal-actions { display:flex; gap:10px; margin-top:16px; }
+
+  .control-banner { position:fixed; top:12px; left:50%; transform:translateX(-50%);
+                    background:linear-gradient(90deg,#dc2626,#f59e0b);
+                    padding:10px 20px; border-radius:30px; color:#fff; font-weight:700;
+                    display:none; align-items:center; gap:14px; z-index:99;
+                    box-shadow:0 8px 30px rgba(220,38,38,.5); }
+  .control-banner.show { display:flex; }
+  .control-banner button { padding:5px 14px; background:#fff; color:#dc2626;
+                           width:auto; font-size:.85rem; border-radius:20px; }
+
+  .remote-cursor { position:absolute; width:16px; height:16px; pointer-events:none;
+                   z-index:50; display:none; transition:transform .05s linear; }
+  .remote-cursor::before { content:"👆"; font-size:22px; position:absolute; top:-16px; right:-8px; }
+  .remote-cursor.show { display:block; }
+
+  .log { background:#0f172a; border-radius:8px; padding:10px; font-family:monospace;
+         font-size:.75rem; color:#94a3b8; max-height:160px; overflow-y:auto;
+         direction:ltr; text-align:left; }
+  .log div { padding:2px 0; border-bottom:1px dashed #1e293b; }
+  .log .ok { color:#22c55e; } .log .warn { color:#f59e0b; } .log .info { color:#38bdf8; }
+
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<h1>🖥️ نظام التحكم عن بُعد — نسخة الملف الواحد</h1>
+
+<div class="tabs">
+  <button class="tab active" data-tab="host">🎯 المضيف (Host)</button>
+  <button class="tab" data-tab="guest">👤 الضيف (Guest)</button>
+</div>
+
+<!-- ═══════════════ المضيف ═══════════════ -->
+<div class="panel active" id="hostPanel">
+  <div class="layout">
+    <div>
+      <div class="screen-box">
+        <video id="hostVideo" autoplay muted playsinline></video>
+        <div class="placeholder" id="hostPlaceholder">
+          <div class="icon">📺</div>
+          <div>لم تبدأ المشاركة بعد</div>
+        </div>
+        <div class="remote-cursor" id="remoteCursor"></div>
+      </div>
+      <p style="text-align:center;margin-top:8px;color:#64748b;font-size:.8rem;">
+        هذه شاشتك — سيظهر المؤشر 👆 عند تنشيط الطرف الآخر
+      </p>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>🎬 الجلسة</h3>
+        <button id="startShareBtn" class="success">▶️ بدء مشاركة الشاشة</button>
+        <button id="stopShareBtn" class="danger hidden" style="margin-top:8px;">⏹️ إيقاف المشاركة</button>
+      </div>
+
+      <div class="card">
+        <h3>📊 الحالة</h3>
+        <div class="status-line"><span>الاتصال</span><span><span class="dot on" id="hostConnDot"></span><span id="hostConnTxt">متصل</span></span></div>
+        <div class="status-line"><span>مشاركة الشاشة</span><span><span class="dot" id="hostShareDot"></span><span id="hostShareTxt">متوقفة</span></span></div>
+        <div class="status-line"><span>التحكم</span><span><span class="dot" id="hostCtrlDot"></span><span id="hostCtrlTxt">لا يوجد</span></span></div>
+        <div class="status-line"><span>الصلاحيات</span><span id="hostPermsTxt">—</span></div>
+        <div class="status-line"><span>الوقت المتبقي</span><span id="hostTimerTxt">—</span></div>
+      </div>
+
+      <div class="card">
+        <h3>📝 السجل</h3>
+        <div class="log" id="hostLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ الضيف ═══════════════ -->
+<div class="panel" id="guestPanel">
+  <div class="layout">
+    <div>
+      <div class="screen-box" id="guestScreenBox">
+        <video id="guestVideo" autoplay playsinline tabindex="0"></video>
+        <div class="placeholder" id="guestPlaceholder">
+          <div class="icon">👁️</div>
+          <div>بانتظار مشاركة الشاشة...</div>
+        </div>
+      </div>
+      <p style="text-align:center;margin-top:8px;color:#64748b;font-size:.8rem;">
+        انقر داخل الفيديو ثم حرّك الماوس/اكتب بعد الموافقة
+      </p>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>🎮 التحكم</h3>
+        <button id="requestControlBtn" disabled>🖱️ طلب التحكم</button>
+        <button id="releaseControlBtn" class="danger hidden" style="margin-top:8px;">🔓 إلغاء التحكم</button>
+      </div>
+
+      <div class="card">
+        <h3>📊 الحالة</h3>
+        <div class="status-line"><span>الاتصال</span><span><span class="dot on" id="guestConnDot"></span><span id="guestConnTxt">متصل</span></span></div>
+        <div class="status-line"><span>الفيديو</span><span><span class="dot" id="guestViewDot"></span><span id="guestViewTxt">لا</span></span></div>
+        <div class="status-line"><span>التحكم</span><span><span class="dot" id="guestCtrlDot"></span><span id="guestCtrlTxt">غير مفعّل</span></span></div>
+        <div class="status-line"><span>الوقت المتبقي</span><span id="guestTimerTxt">—</span></div>
+      </div>
+
+      <div class="card">
+        <h3>📝 السجل</h3>
+        <div class="log" id="guestLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal الموافقة -->
+<div class="modal-overlay" id="consentModal">
+  <div class="modal">
+    <h2>⚠️ طلب تحكم جديد</h2>
+    <p>الطرف الآخر يطلب التحكم بشاشتك.</p>
+    <div class="perm-list">
+      <span class="perm-chip">🖱️ الماوس</span>
+      <span class="perm-chip">⌨️ لوحة المفاتيح</span>
+    </div>
+    <p style="font-size:.85rem;color:#94a3b8;">مدة التحكم المؤقت:</p>
+    <div class="duration-row" id="durationRow">
+      <button data-min="5">5 د</button>
+      <button data-min="15" class="sel">15 د</button>
+      <button data-min="30">30 د</button>
+    </div>
+    <div class="modal-actions">
+      <button id="approveBtn" class="success">✅ السماح</button>
+      <button id="denyBtn" class="danger">❌ رفض</button>
+    </div>
+  </div>
+</div>
+
+<!-- شريط التحكم النشط -->
+<div class="control-banner" id="controlBanner">
+  <span>🟢 الضيف يتحكم الآن</span>
+  <span id="bannerTimer">00:00</span>
+  <button id="bannerStop">إيقاف (Esc)</button>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   🎯 كل شيء في مكان واحد — BroadcastChannel للاتصال
+   ═══════════════════════════════════════════════════════════════ */
+const channel = new BroadcastChannel('remote-control-single-file');
+const myId = Math.random().toString(36).slice(2, 8);
+
+const $ = id => document.getElementById(id);
+const state = {
+  sharing: false,
+  stream: null,
+  controlGranted: false,
+  controlExpiresAt: 0,
+  controlTimer: null,
+  pendingDuration: 15
+};
+
+/* ─────────── أدوات ─────────── */
+const fmt = ms => {
+  if (ms <= 0) return '00:00';
+  const s = Math.floor(ms/1000);
+  return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+};
+function log(which, msg, type='info') {
+  const box = $(which + 'Log');
+  const div = document.createElement('div');
+  div.innerHTML = `<span style="color:#475569">[${new Date().toLocaleTimeString('en-GB')}]</span> <span class="${type}">${msg}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function setDot(id, on) { $(id).className = 'dot ' + (on ? 'on' : 'off'); }
+
+/* ═══════════════════════════════════════════════════════
+   التبديل بين التبويبات
+   ═══════════════════════════════════════════════════════ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $(tab.dataset.tab + 'Panel').classList.add('active');
+  };
+});
+
+/* ═══════════════════════════════════════════════════════
+   🎥 المضيف: مشاركة الشاشة
+   ═══════════════════════════════════════════════════════ */
+$('startShareBtn').onclick = async () => {
+  try {
+    state.stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { cursor: 'always' }, audio: false
+    });
+    state.sharing = true;
+    $('hostVideo').srcObject = state.stream;
+    $('hostPlaceholder').classList.add('hidden');
+    $('startShareBtn').classList.add('hidden');
+    $('stopShareBtn').classList.remove('hidden');
+    setDot('hostShareDot', true); $('hostShareTxt').textContent = 'نشطة';
+    log('host','🎬 بدأت مشاركة الشاشة','ok');
+
+    state.stream.getVideoTracks()[0].onended = () => stopSharing();
+    channel.postMessage({ type:'share_started', from: myId });
+  } catch(e) {
+    log('host','❌ فشل: ' + e.message, 'warn');
+  }
+};
+
+$('stopShareBtn').onclick = () => stopSharing();
+function stopSharing() {
+  if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+  state.sharing = false;
+  $('hostVideo').srcObject = null;
+  $('hostPlaceholder').classList.remove('hidden');
+  $('startShareBtn').classList.remove('hidden');
+  $('stopShareBtn').classList.add('hidden');
+  setDot('hostShareDot', false); $('hostShareTxt').textContent = 'متوقفة';
+  log('host','⏹️ توقفت المشاركة','warn');
+  channel.postMessage({ type:'share_stopped', from: myId });
+  revokeControl('المضيف أوقف المشاركة');
+}
+
+/* ═══════════════════════════════════════════════════════
+   👤 الضيف: استقبال إشارة بدء المشاركة
+   ═══════════════════════════════════════════════════════ */
+function guestOnShareStarted() {
+  $('guestPlaceholder').innerHTML = '<div class="icon">🎥</div><div>يُبَث الآن — انقر داخل الفيديو لتفعيل الطلب</div>';
+  $('requestControlBtn').disabled = false;
+  setDot('guestViewDot', true); $('guestViewTxt').textContent = 'نعم';
+  log('guest','🎥 بدأ البث','ok');
+}
+function guestOnShareStopped() {
+  $('guestPlaceholder').innerHTML = '<div class="icon">👁️</div><div>بانتظار مشاركة الشاشة...</div>';
+  setDot('guestViewDot', false); $('guestViewTxt').textContent = 'لا';
+  $('requestControlBtn').disabled = true;
+  log('guest','⏹️ توقف البث','warn');
+  if (state.controlGranted) endGuestControl('المضيف أوقف المشاركة');
+}
+
+/* ═══════════════════════════════════════════════════════
+   🖱️ الضيف: طلب التحكم
+   ═══════════════════════════════════════════════════════ */
+$('requestControlBtn').onclick = () => {
+  log('guest','📨 أرسل طلب تحكم...');
+  $('requestControlBtn').disabled = true;
+  channel.postMessage({ type:'control_request', from: myId });
+};
+
+/* ═══════════════════════════════════════════════════════
+   🛡️ المضيف: استقبال الطلب
+   ═══════════════════════════════════════════════════════ */
+let consentOpen = false;
+function hostOnControlRequest() {
+  if (!state.sharing) {
+    channel.postMessage({ type:'control_denied', from: myId, reason:'المضيف لا يشارك حالياً' });
+    return;
+  }
+  if (consentOpen) return;
+  consentOpen = true;
+  $('consentModal').classList.add('show');
+  log('host','⚠️ طلب تحكم وارد','warn');
+}
+
+document.querySelectorAll('#durationRow button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#durationRow button').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    state.pendingDuration = +b.dataset.min;
+  };
+});
+
+$('approveBtn').onclick = () => {
+  $('consentModal').classList.remove('show');
+  consentOpen = false;
+  grantControl(state.pendingDuration);
+};
+$('denyBtn').onclick = () => {
+  $('consentModal').classList.remove('show');
+  consentOpen = false;
+  log('host','❌ رفضت الطلب','warn');
+  channel.postMessage({ type:'control_denied', from: myId, reason:'رفض المضيف' });
+};
+
+/* ═══════════════════════════════════════════════════════
+   ✅ منح التحكم (المضيف)
+   ═══════════════════════════════════════════════════════ */
+function grantControl(minutes) {
+  state.controlGranted = true;
+  state.controlExpiresAt = Date.now() + minutes * 60000;
+  setDot('hostCtrlDot', true); $('hostCtrlTxt').textContent = 'نشط';
+  $('hostPermsTxt').textContent = '🖱️ + ⌨️';
+  log('host', `✅ منحت التحكم ${minutes} دقيقة`,'ok');
+  channel.postMessage({
+    type:'control_granted', from: myId, minutes, expiresAt: state.controlExpiresAt
+  });
+  $('controlBanner').classList.add('show');
+  startTimer('host');
+}
+
+function revokeControl(reason) {
+  if (!state.controlGranted) return;
+  state.controlGranted = false;
+  clearInterval(state.controlTimer);
+  setDot('hostCtrlDot', false); $('hostCtrlTxt').textContent = 'لا يوجد';
+  $('hostPermsTxt').textContent = '—';
+  $('hostTimerTxt').textContent = '—';
+  $('controlBanner').classList.remove('show');
+  $('remoteCursor').classList.remove('show');
+  log('host','🔒 إلغاء التحكم: ' + reason,'warn');
+  channel.postMessage({ type:'control_revoked', from: myId, reason });
+}
+
+function startTimer(who) {
+  clearInterval(state.controlTimer);
+  state.controlTimer = setInterval(() => {
+    const left = state.controlExpiresAt - Date.now();
+    const txt = fmt(Math.max(0, left));
+    if (who === 'host') $('hostTimerTxt').textContent = txt;
+    else $('guestTimerTxt').textContent = txt;
+    $('bannerTimer').textContent = txt;
+    if (left <= 0) {
+      if (who === 'host') revokeControl('انتهاء المدة');
+      else endGuestControl('انتهاء المدة');
+    }
+  }, 250);
+}
+
+/* ═══════════════════════════════════════════════════════
+   🎮 الضيف: استقبال القرارات
+   ═══════════════════════════════════════════════════════ */
+function guestOnGranted(msg) {
+  state.controlGranted = true;
+  state.controlExpiresAt = msg.expiresAt;
+  setDot('guestCtrlDot', true); $('guestCtrlTxt').textContent = 'مفعّل';
+  $('requestControlBtn').classList.add('hidden');
+  $('releaseControlBtn').classList.remove('hidden');
+  log('guest', `✅ منحوك التحكم ${msg.minutes} دقيقة`,'ok');
+  startTimer('guest');
+  $('guestVideo').focus();
+}
+function guestOnDenied(msg) {
+  $('requestControlBtn').disabled = false;
+  log('guest','❌ ' + (msg.reason || 'مرفوض'),'warn');
+}
+function guestOnRevoked(msg) {
+  endGuestControl('ألغاه المضيف: ' + (msg.reason || ''));
+}
+function endGuestControl(reason) {
+  state.controlGranted = false;
+  clearInterval(state.controlTimer);
+  setDot('guestCtrlDot', false); $('guestCtrlTxt').textContent = 'غير مفعّل';
+  $('requestControlBtn').classList.remove('hidden');
+  $('requestControlBtn').disabled = false;
+  $('releaseControlBtn').classList.add('hidden');
+  $('guestTimerTxt').textContent = '—';
+  log('guest','🔒 ' + reason,'warn');
+}
+
+$('releaseControlBtn').onclick = () => {
+  channel.postMessage({ type:'control_release', from: myId });
+  endGuestControl('ألغيته بنفسك');
+};
+$('bannerStop').onclick = () => revokeControl('إيقاف فوري');
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && state.controlGranted) revokeControl('Esc');
+});
+
+/* ═══════════════════════════════════════════════════════
+   🖱️ الضيف: إرسال أحداث الإدخال
+   ═══════════════════════════════════════════════════════ */
+const gv = $('guestVideo');
+let lastMove = 0;
+
+gv.addEventListener('mousemove', e => {
+  if (!state.controlGranted) return;
+  const now = Date.now(); if (now - lastMove < 30) return; lastMove = now;
+  const r = gv.getBoundingClientRect();
+  channel.postMessage({
+    type:'input', from: myId,
+    event:{ kind:'mousemove', x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height }
+  });
+});
+gv.addEventListener('mousedown', e => {
+  if (!state.controlGranted) return;
+  channel.postMessage({ type:'input', from: myId, event:{ kind:'mousedown', button:e.button } });
+});
+gv.addEventListener('mouseup', e => {
+  if (!state.controlGranted) return;
+  channel.postMessage({ type:'input', from: myId, event:{ kind:'mouseup', button:e.button } });
+});
+gv.addEventListener('keydown', e => {
+  if (!state.controlGranted) return;
+  e.preventDefault();
+  channel.postMessage({ type:'input', from: myId,
+    event:{ kind:'keydown', code:e.code, key:e.key } });
+});
+
+/* ═══════════════════════════════════════════════════════
+   🎯 المضيف: استقبال الإدخال
+   ═══════════════════════════════════════════════════════ */
+function hostOnInput(msg) {
+  if (!state.controlGranted) return;
+  if (Date.now() > state.controlExpiresAt) { revokeControl('انتهاء المدة'); return; }
+  const ev = msg.event;
+  if (ev.kind === 'mousemove') {
+    const box = document.querySelector('#hostPanel .screen-box');
+    const cur = $('remoteCursor');
+    cur.classList.add('show');
+    cur.style.transform = `translate(${ev.x*box.clientWidth}px, ${ev.y*box.clientHeight}px)`;
+  } else {
+    log('host', `🖱️ حدث بعيد: ${ev.kind} ${ev.key || ev.button || ''}`);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   📡 موجّه الرسائل
+   ═══════════════════════════════════════════════════════ */
+channel.onmessage = e => {
+  const msg = e.data;
+  if (!msg || msg.from === myId) return;
+  switch (msg.type) {
+    case 'share_started': guestOnShareStarted(); break;
+    case 'share_stopped': guestOnShareStopped(); break;
+    case 'control_request': hostOnControlRequest(msg); break;
+    case 'control_granted': guestOnGranted(msg); break;
+    case 'control_denied': guestOnDenied(msg); break;
+    case 'control_revoked': guestOnRevoked(msg); break;
+    case 'control_release': if (state.controlGranted) revokeControl('ألغاه الطرف الآخر'); break;
+    case 'input': hostOnInput(msg); break;
+  }
+};
+
+/* ─────────── رسائل ترحيب ─────────── */
+log('host','🚀 جاهز — ابدأ مشاركة الشاشة');
+log('guest','🚀 جاهز — انتظر بدء المشاركة ثم اضغط "طلب التحكم"');
+</script>
+</body>
+</html>
