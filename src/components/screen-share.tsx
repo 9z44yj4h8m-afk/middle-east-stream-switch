@@ -7,6 +7,8 @@ import { newCallToken, readCallInvite, type CallSignal, type CallState, type Cal
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
 import { replaceShareScreen, requestShareScreen } from "@/lib/share-media";
 import { shareScreenInvite } from "@/lib/share-invite";
+import { closeSharePip, openSharePip } from "@/lib/share-pip";
+import { Maximize2, PictureInPicture2 } from "lucide-react";
 import {
   encodePointerMessage,
   normalizedPointer,
@@ -37,6 +39,8 @@ export function ScreenShare() {
   const [inviteStatus, setInviteStatus] = useState("");
   const [sendingInvite, setSendingInvite] = useState(false);
   const [pointing, setPointing] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  const [pipMessage, setPipMessage] = useState("");
   const [remotePoint, setRemotePoint] = useState<{ x: number; y: number } | null>(null);
   const [contentBox, setContentBox] = useState<PointerBox>({ left: 0, top: 0, width: 0, height: 0 });
   const localVideo = useRef<HTMLVideoElement>(null);
@@ -82,6 +86,8 @@ export function ScreenShare() {
     if (sender.current) void sender.current.replaceTrack(null).catch(() => {});
   }
   function cleanup() {
+    void closeSharePip((invitation ? remoteVideo : localVideo).current, document);
+    setMinimized(false); setPipMessage("");
     generation.current++;
     if (timer.current) clearTimeout(timer.current);
     stopCapture(); peer.current?.close(); peer.current = null;
@@ -162,6 +168,38 @@ export function ScreenShare() {
     setPointing(next);
     if (!next) sendPointer({ kind: "pointer-off" });
   }
+  async function toggleMinimize() {
+    const video = (invitation ? remoteVideo : localVideo).current;
+    if (minimized) {
+      setMinimized(false); setPipMessage("");
+      await closeSharePip(video, document);
+      return;
+    }
+    setMinimized(true);
+    const run = generation.current;
+    const opened = await openSharePip(video, document);
+    if (generation.current !== run) { await closeSharePip(video, document); return; }
+    setPipMessage(opened ? "فُتحت صورة داخل صورة؛ المشاركة مستمرة. مؤشر الليزر يظهر داخل الصفحة فقط." : "المتصفح لم يفتح صورة داخل صورة؛ صغّرنا الشاشة داخل الصفحة والمشاركة مستمرة.");
+  }
+  useEffect(() => {
+    if (!active) return;
+    const video = (invitation ? remoteVideo : localVideo).current;
+    if (!video) return;
+    const restore = () => { setMinimized(false); setPipMessage(""); };
+    const entered = () => setMinimized(true);
+    const presentation = () => {
+      const mode = (video as HTMLVideoElement & { webkitPresentationMode?: string }).webkitPresentationMode;
+      if (mode === "picture-in-picture") entered(); else restore();
+    };
+    video.addEventListener("enterpictureinpicture", entered);
+    video.addEventListener("leavepictureinpicture", restore);
+    video.addEventListener("webkitpresentationmodechanged", presentation);
+    return () => {
+      video.removeEventListener("enterpictureinpicture", entered);
+      video.removeEventListener("leavepictureinpicture", restore);
+      video.removeEventListener("webkitpresentationmodechanged", presentation);
+    };
+  }, [active, invitation]);
   useEffect(() => {
     if (!active) return;
     measure();
@@ -263,7 +301,7 @@ export function ScreenShare() {
     <p className="share-description">{invitation ? "أنت الضيف — تشاهد شاشة المضيف دون فتح كاميرتك أو ميكروفونك." : "أنت المضيف — اختر شاشة أو نافذة وأرسل رابط الدعوة لشخص واحد."}</p>
     {!active && <section className="share-welcome"><h2>{invitation ? "لديك دعوة مشاهدة" : "شاشتك تجمعكما، أينما كنتما"}</h2><p>مشاركة مباشرة بين جهازين، دون تسجيل الشاشة أو منح التحكم بالجهاز.</p><Button disabled={!ready || busy} onClick={() => void start()}>{busy ? "جارٍ التجهيز…" : invitation ? "انضمام للمشاهدة" : "بدء مشاركة الشاشة"}</Button><p>رابط خاص لشخصين، صالح لساعتين. أرسله للشخص المقصود فقط.</p></section>}
     {active && <><section
-      className={`share-screen${pointing ? " is-pointing" : ""}`}
+      className={`share-screen${pointing ? " is-pointing" : ""}${minimized ? " is-minimized" : ""}`}
       aria-label={invitation ? "شاشة المضيف" : "شاشتك المشتركة"}
       ref={screenFrame}
       onPointerMove={sendPointerFromEvent}
@@ -273,11 +311,13 @@ export function ScreenShare() {
       {invitation ? <video ref={remoteVideo} autoPlay muted playsInline aria-label="فيديو شاشة المضيف" onLoadedMetadata={measure} /> : <video ref={localVideo} autoPlay muted playsInline aria-label="معاينة شاشتك" onLoadedMetadata={measure} />}
       {!sharing && <div className="share-placeholder">{invitation ? "المضيف أوقف مشاركة الشاشة؛ بانتظار استئنافها." : "المشاركة متوقفة؛ يمكنك استئنافها."}</div>}
       {laser && <span className="share-laser" aria-hidden="true" style={{ left: laser.left, top: laser.top }} />}
+      {minimized && <Button className="share-restore" variant="secondary" aria-label="تكبير الشاشة المصغرة" onClick={() => void toggleMinimize()}><Maximize2 aria-hidden="true" /></Button>}
     </section><p role="status">{status}</p><div className="share-actions">
       {!invitation && <Button variant="secondary" disabled={busy} onClick={() => sharing ? stopCapture() : void capture()}>{sharing ? "إيقاف المشاركة" : "استئناف المشاركة"}</Button>}
       <Button variant={pointing ? "default" : "secondary"} aria-pressed={pointing} onClick={togglePointing}>{pointing ? "إيقاف التأشير" : "وضع التأشير"}</Button>
+      <Button variant="secondary" aria-pressed={minimized} onClick={() => void toggleMinimize()}>{minimized ? <Maximize2 aria-hidden="true" /> : <PictureInPicture2 aria-hidden="true" />}{minimized ? "تكبير الشاشة" : "تصغير الشاشة — صورة داخل صورة"}</Button>
       <Button variant="destructive" onClick={() => void end()}>إنهاء الجلسة</Button>
-    </div>{pointing && <p className="share-pointer-hint">حرّك إصبعك أو الماوس على الشاشة؛ سيظهر المؤشر الأحمر للطرف الآخر في نفس اللحظة.</p>}
+    </div>{pipMessage && <p role="status" className="share-pointer-hint">{pipMessage}</p>}{pointing && <p className="share-pointer-hint">حرّك إصبعك أو الماوس على الشاشة؛ سيظهر المؤشر الأحمر للطرف الآخر في نفس اللحظة.</p>}
     {inviteUrl && <section className="share-invite"><h2>دعوة الضيف</h2><p>أرسل الرابط الكامل عبر أي تطبيق مراسلة. يمكن للضيف فتحه من هاتف أو جهاز آخر، وليس من تبويب على جهازك فقط.</p><input aria-label="رابط دعوة المشاهدة" value={inviteUrl} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} /><Button disabled={sendingInvite} onClick={() => void shareInvite()}>{sendingInvite ? "جارٍ فتح المشاركة…" : "مشاركة الرابط عبر التطبيقات"}</Button><Button variant="secondary" onClick={() => void copy()}>{copied ? "تم نسخ الرابط" : "نسخ الرابط"}</Button>{inviteStatus && <p role="status">{inviteStatus}</p>}</section>}</>}
     {!active && (status.startsWith("انته") || status === "أنهى الطرف الآخر الجلسة.") && <p role="status">{status}</p>}
     {error && <p role="alert" className="share-error">{error}</p>}
