@@ -4507,5 +4507,21 @@
   "يحتوي ZIP على مسار ملف غير صالح.": "ZIP contains an invalid file path.",
   "حجم ملفات المشروع بعد فك الضغط يجب ألا يتجاوز 500 كيلوبايت.": "Extracted project files must not exceed 500 KB.",
   "المشروع يدعم حتى 60 ملفًا نصيًا.": "The project supports up to 60 text files.",
-  "لا يحتوي ZIP على ملفات موقع نصية مدعومة.": "ZIP contains no supported text site files."
+  "لا يحتوي ZIP على ملفات موقع نصية مدعومة.": "ZIP contains no supported text site files.",
+  "شعار على بث الشاشة": "Logo on the broadcast screen",
+  "مكان الشعار": "Logo position",
+  "أعلى اليمين": "Top right",
+  "أعلى اليسار": "Top left",
+  "أسفل اليمين": "Bottom right",
+  "أسفل اليسار": "Bottom left",
+  "زوايا الشعار": "Logo corners",
+  "زوايا دائرية": "Rounded corners",
+  "زوايا حادة": "Square corners",
+  "زوايا دائرية كبيرة": "Large rounded corners",
+  "رفع صورة الشعار": "Upload logo image",
+  "حذف الشعار": "Remove logo",
+  "حفظ شعار البث": "Save broadcast logo",
+  "تم حفظ شعار البث.": "Broadcast logo saved.",
+  "اختر الصورة ومكانها من الاتجاهات الأربع، ثم احفظ لتظهر على شاشة البث للجميع.": "Choose an image and one of four corners, then save to show it on the broadcast screen.",
+  "الشعار يظهر داخل مشغّل الموقع؛ لا يُدمج في ملف الفيديو أو نافذة صورة داخل صورة.": "The logo appears in the site player; it is not embedded in the video file or native picture-in-picture window."
 }

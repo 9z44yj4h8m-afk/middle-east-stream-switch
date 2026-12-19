@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 import { AlertTriangle, Eye, Maximize, Maximize2, Minimize2, PictureInPicture2, Radio, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { BthLogoOverlay } from "./bth-logo";
 import { Button } from "@/components/ui/button";
 import {
   formatBthViewerCount,
@@ -473,6 +474,8 @@ export function BthPlayer({
             )}
           </div>
         )}
+
+        <BthLogoOverlay />
 
         {status === "error" && errorMsg && (
           <div className="bth-error-overlay" role="alert">

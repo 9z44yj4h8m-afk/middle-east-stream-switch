@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BthPlayer } from "./bth-player";
 
+vi.mock("./bth-logo", () => ({ BthLogoOverlay: () => null }));
+
 const pipEnabledDescriptor = Object.getOwnPropertyDescriptor(document, "pictureInPictureEnabled");
 const pipRequestDescriptor = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype, "requestPictureInPicture");
 afterEach(() => {

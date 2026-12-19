@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Code2, Copy, ExternalLink, Eye, LayoutDashboard, MonitorPlay, Radio, RefreshCw, ShieldCheck, Square } from "lucide-react";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
+import { BthLogoEditor } from "@/components/bth-logo";
 import { BthAppNameEditor } from "@/components/bth-app-name-editor";
 import { BthLabelsEditor } from "@/components/bth-labels-editor";
 import { BthSiteButtonsEditor } from "@/components/bth-site-buttons-editor";
@@ -269,6 +270,7 @@ function BthDashboardPage() {
           <BthSiteButtonsEditor config={platform} />
           <BthSiteButtonsEditor config={platform} group="bthExtraButtons" />
         </>}
+        <BthLogoEditor />
         <BthAppNameEditor appName={appName} onSaved={setAppName} />
 
         <p className="bth-dashboard-note">عدد المشاهدين يُحسب من المتصلين الفعليين بصفحة البث فقط، ولا يتضمن المالك أو الزيارات السابقة.</p>
