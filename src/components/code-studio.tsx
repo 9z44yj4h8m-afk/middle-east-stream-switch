@@ -9,11 +9,12 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bot, Copy, Download, Eye, FilePlus, FileText, Folder, FolderOpen, FolderPlus, Globe, Maximize2, Minimize2, Monitor, Moon, Pencil, Plus, Redo2, Save, Smartphone, Sun, Tablet, Trash2, Undo2, ZoomIn, ZoomOut, Code2 } from "lucide-react";
+import { Bot, Copy, Download, Upload, Eye, FilePlus, FileText, Folder, FolderOpen, FolderPlus, Globe, Maximize2, Minimize2, Monitor, Moon, Pencil, Plus, Redo2, Save, Smartphone, Sun, Tablet, Trash2, Undo2, ZoomIn, ZoomOut, Code2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { askCodeAssistant } from "@/lib/code-assistant.functions";
+import { importCodeZip, MAX_ZIP_BYTES, type ImportedCode } from "@/lib/code-zip";
 import { MAX_PROJECT_BYTES, addFile, addFolder, buildPreviewDocument, createHistory, createSlug, defaultProject, findEntry, languageOf, parseProject, projectBytes, projectTree, pushHistory, redoHistory, removePath, renamePath, undoHistory, updateFile, type CodeProject, type History } from "@/lib/code-project";
 import "./code-studio.css";
 
@@ -78,6 +79,9 @@ export default function CodeStudio() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [chat, setChat] = useState<ChatLine[]>([]);
   const [prompt, setPrompt] = useState("");
+  const zipInput = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const [imported, setImported] = useState<(ImportedCode & { name: string }) | null>(null);
   const lastEdit = useRef({ path: "", time: 0 });
 
   const project = history.present;
@@ -303,6 +307,30 @@ export default function CodeStudio() {
     downloadBlob(blob, `${(name.trim() || "project").replace(/[^\w\u0600-\u06FF-]+/g, "-")}.zip`);
   };
 
+  const readZip = async (upload: File) => {
+    setImporting(true);
+    try {
+      if (!/\.zip$/i.test(upload.name)) throw new Error("اختر ملفًا بصيغة ZIP.");
+      if (upload.size > MAX_ZIP_BYTES) throw new Error("حجم ZIP يجب ألا يتجاوز 2 ميجابايت.");
+      const result = await importCodeZip(await upload.arrayBuffer());
+      setImported({ ...result, name: upload.name.replace(/\.zip$/i, "").slice(0, 80) || "مشروعي" });
+    } catch (error) { toast.error(error instanceof Error ? error.message : "تعذر فتح ZIP."); }
+    finally { setImporting(false); }
+  };
+
+  const applyImport = () => {
+    if (!imported) return;
+    lastEdit.current.time = 0;
+    commit(imported.project);
+    setActive(findEntry(imported.project) ?? imported.project.files[0]?.path ?? "");
+    setName(imported.name);
+    setProjectId(null);
+    setSlug(null);
+    setPane("preview");
+    setImported(null);
+    toast.success("تم فتح المشروع من ZIP. يمكنك التراجع لاستعادة الملفات السابقة.");
+  };
+
   const ask = useServerFn(askCodeAssistant);
   const assistant = useMutation({
     mutationFn: (text: string) => ask({ data: { prompt: text, active, files: project.files } }),
@@ -356,6 +384,8 @@ export default function CodeStudio() {
           <button type="button" onClick={redo} disabled={history.future.length === 0}><Redo2 aria-hidden />إعادة</button>
           <button type="button" onClick={() => void save()} disabled={busy !== null}><Save aria-hidden />{busy === "save" ? "جارٍ الحفظ…" : "حفظ"}</button>
           <button type="button" onClick={() => void loadProjects()}><FolderOpen aria-hidden />مشاريعي</button>
+          <button type="button" onClick={() => zipInput.current?.click()} disabled={importing}><Upload aria-hidden />{importing ? "جارٍ فتح ZIP…" : "رفع ZIP"}</button>
+          <input ref={zipInput} hidden type="file" accept=".zip,application/zip" aria-label="ملف مشروع ZIP" onChange={(event) => { const upload = event.target.files?.[0]; event.target.value = ""; if (upload) void readZip(upload); }} />
           <button type="button" onClick={() => void exportZip()}><Download aria-hidden />تصدير ZIP</button>
           <button type="button" className="cs-accent" onClick={() => (slug ? setPublishOpen(true) : void publish())} disabled={busy !== null}><Globe aria-hidden />{busy === "publish" ? "جارٍ النشر…" : "نشر"}</button>
           <button type="button" onClick={() => setAssistantOpen(true)}><Bot aria-hidden />المساعد الذكي</button>
@@ -437,6 +467,24 @@ export default function CodeStudio() {
           <button type="button" className="cs-reload" onClick={() => setPreviewKey((value) => value + 1)}>إعادة تشغيل المعاينة</button>
         </section>
       </div>
+
+      <Dialog open={imported !== null} onOpenChange={(open) => !open && setImported(null)}>
+        <DialogContent dir="rtl">
+          <DialogHeader>
+            <DialogTitle>فتح مشروع ZIP</DialogTitle>
+            <DialogDescription>يفتح الملفات كمشروع جديد بدل الملفات الحالية، دون تغيير مشاريعك المحفوظة. يمكنك التراجع بعد الفتح.</DialogDescription>
+          </DialogHeader>
+          <div className="cs-form">
+            <strong data-no-translate>{imported?.name}</strong>
+            <p>يدعم ملفات HTML وCSS وJavaScript والملفات النصية، حتى 60 ملفًا و500 كيلوبايت بعد فك الضغط.</p>
+            <p>الصور والملفات غير المدعومة والمكتبات والملفات المخفية لا تُستورد. مشاريع React أو Next.js لا تُشغّل هنا مباشرة.</p>
+            <output aria-label="عدد الملفات المستوردة">{imported?.project.files.length ?? 0}</output>
+            {!!imported?.skipped && <p>ملفات لم تُستورد: <span>{imported.skipped}</span></p>}
+            <button type="button" onClick={applyImport}>فتح الملفات والمعاينة</button>
+            <button type="button" onClick={() => setImported(null)}>إلغاء</button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={nameDialog !== null} onOpenChange={(open) => !open && setNameDialog(null)}>
         <DialogContent dir="rtl">
