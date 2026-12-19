@@ -5,6 +5,7 @@ import { siteShellModeQuery } from "@/lib/royal-config-query";
 import { defaultRoyalConfig } from "@/lib/royal-config";
 import { aleemPaletteCss } from "./palette";
 import documentHtml from "./document.html?raw";
+import { siteLanguageFrameScript } from "@/lib/site-language-dom";
 import { clearAleemBookingLog, lockAleemPanel, saveAleemSiteState, submitAleemBooking, unlockAleemPanel } from "./gate.functions";
 import { ALEEM_MAX_STATE_LENGTH, encodeAleemState, isAleemClearBookings, isAleemLock, readAleemBooking, readAleemSaveRequest, readAleemUnlock } from "./storage";
 
@@ -33,7 +34,7 @@ export function AleemPage({
   useEffect(() => {
     const bootstrap = `<script>window.aleemInitialState=${encodeAleemState(initialStateRef.current)};window.aleemInitialPanel=${encodeAleemState(initialPanelRef.current)};window.aleemInitialBookings=${encodeAleemState(JSON.stringify(initialBookingsRef.current))};</script>`;
     const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; frame-src https://www.openstreetmap.org; connect-src 'none'; form-action 'none'; base-uri 'none'">`;
-    setDocument(documentHtml.replace("<head>", `<head>${policy}${bootstrap}`).replace("</head>", `<style>${paletteCss}</style></head>`));
+    setDocument(documentHtml.replace("<head>", `<head>${policy}${bootstrap}`).replace("</head>", `<style>${paletteCss}</style></head>`).replace("</body>", `${siteLanguageFrameScript()}</body>`));
     const receive = (event: MessageEvent<unknown>) => {
       if (event.source !== frame.current?.contentWindow) return;
       const pin = readAleemUnlock(event.data);
@@ -98,5 +99,5 @@ export function AleemPage({
   }, [clearBookings, lockPanel, paletteCss, saveSiteState, sendBooking, unlockPanel]);
 
   if (!document) return <div className="fixed inset-0 flex items-center justify-center bg-background text-foreground" dir="rtl">جارٍ فتح عليم…</div>;
-  return <iframe ref={frame} title="شركة عليم العقارية" srcDoc={document} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" className="fixed inset-0 z-40 h-dvh w-full border-0 bg-background" />;
+  return <iframe ref={frame} data-site-language-frame="true" title="شركة عليم العقارية" srcDoc={document} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads" className="fixed inset-0 z-40 h-dvh w-full border-0 bg-background" />;
 }

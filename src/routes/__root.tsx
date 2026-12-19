@@ -35,6 +35,7 @@ import { getGateStatus } from "@/lib/site-gate.functions";
 import { redirect } from "@tanstack/react-router";
 import { royalConfigQuery, siteShellModeQuery } from "@/lib/royal-config-query";
 import { defaultRoyalConfig, resolveRouteBrand } from "@/lib/royal-config";
+import { SiteLanguageControl } from "@/components/site-language-control";
 
 let gateUnlocked = false;
 
@@ -203,7 +204,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               url: "https://almoghani.net",
               name: "المغني لايف",
               alternateName: ["ALMOGHANI LIVE", "almoghani.net"],
-              inLanguage: "ar",
+              inLanguage: ["ar", "en"],
               publisher: { "@id": "https://almoghani.net/#organization" },
             },
           ],
@@ -275,6 +276,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SiteLanguageControl />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <MemberProvider><SiteDesignStyle /><SiteLiveHeadSync /><SiteContentUpdates />{embeddedChat ? <Outlet /> : <><div className="broadcast-app"><BroadcastHeader /><div className="broadcast-content"><Outlet /></div><MobileBottomNav /><BroadcastFooter /></div><IosInstallBanner /></>}<BthFloatingDock /><Toaster position="top-center" dir="rtl" /></MemberProvider>
     </QueryClientProvider>

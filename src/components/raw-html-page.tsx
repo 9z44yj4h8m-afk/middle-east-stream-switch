@@ -20,7 +20,7 @@ export function RawHtmlPage({ src, title, paletteCss }: { src: string; title: st
       src={src}
       title={title}
       onLoad={applyPalette}
-      className="fixed inset-0 h-full w-full border-0 bg-background"
+      className="site-language-static-frame fixed inset-0 h-full w-full border-0 bg-background"
       style={{ height: "100dvh" }}
     />
   );

@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture
+- Translate UI locally; preserve user input and active media.
 - Use site-palette for all page colors from the saved homepage theme; preserve page layout, typography, media and status colors.
 - /admin reuses protected editors; a public revision counter refreshes content without private row events.
 - AI chat attachments share browser-safe validation and picker; send bounded inline images/PDF/text only to the authenticated AI endpoint, never persist attachment bytes in history, to protect privacy and storage.
