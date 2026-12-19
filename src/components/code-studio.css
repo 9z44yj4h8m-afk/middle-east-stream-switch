@@ -1,0 +1,66 @@
+.code-studio{--cs-bg:var(--site-bg);--cs-panel:var(--site-panel);--cs-text:var(--site-text);--cs-muted:var(--site-muted);--cs-border:var(--site-border);--cs-primary:var(--site-primary);--cs-on-primary:#fff;height:calc(100dvh - 40px);min-height:480px;display:flex;flex-direction:column;background:var(--cs-bg);color:var(--cs-text);font-size:14px}
+.code-studio[data-theme=light]{--cs-bg:#f6f2f3;--cs-panel:#fff;--cs-text:#22121a;--cs-muted:#6d5a62;--cs-border:#dccfd4}
+.code-studio button,.cs-form button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--cs-border,var(--border));border-radius:10px;background:var(--cs-panel,var(--card));color:inherit;font-weight:600;font-size:13px;white-space:nowrap;cursor:pointer}
+.code-studio button:disabled,.cs-form button:disabled{opacity:.45;cursor:not-allowed}
+.code-studio button svg{width:16px;height:16px;flex:none}
+.code-studio :is(button,input,a):focus-visible,.cs-form :is(button,input,textarea,a):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.code-studio .cs-accent,.code-studio button[aria-pressed=true]{background:var(--cs-primary);border-color:var(--cs-primary);color:var(--cs-on-primary)}
+.code-studio .cs-icon{min-height:32px;width:32px;padding:0;flex:none}
+.cs-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--cs-border)}
+.cs-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:none}
+.cs-brand svg{width:22px;height:22px;color:var(--cs-primary);flex:none}
+.cs-brand h1{font-size:17px;font-weight:800;white-space:nowrap}
+.cs-name{width:150px;min-width:0;height:36px;padding:0 10px;border:1px solid var(--cs-border);border-radius:10px;background:var(--cs-panel);color:inherit}
+.cs-tools{display:flex;gap:8px;overflow-x:auto;min-width:0;flex:1;justify-content:flex-start;padding-bottom:2px;scrollbar-width:thin}
+.cs-tabs{display:none}
+.cs-body{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1fr)}
+.code-studio.is-wide .cs-body{grid-template-columns:minmax(0,1fr)}
+.code-studio.is-wide :is(.cs-files,.cs-editor){display:none}
+.cs-files,.cs-editor,.cs-preview{min-width:0;min-height:0;display:flex;flex-direction:column;border-inline-end:1px solid var(--cs-border)}
+.cs-preview{border-inline-end:0}
+.cs-pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 10px;border-bottom:1px solid var(--cs-border);background:var(--cs-panel)}
+.cs-pane-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cs-pane-head span{display:flex;align-items:center;gap:4px;flex:none}
+.cs-pane-head output{min-width:42px;text-align:center;font-size:12px;color:var(--cs-muted)}
+.cs-files ul{flex:1;overflow:auto;padding:6px;display:grid;gap:2px;align-content:start}
+.cs-files li{display:flex;align-items:center;gap:2px;border-radius:8px;padding-inline-end:4px}
+.cs-files li.is-active{background:color-mix(in srgb,var(--cs-primary) 22%,transparent)}
+.cs-files .cs-file{flex:1;min-width:0;justify-content:flex-start;border:0;background:transparent;font-weight:500;padding:6px 4px;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.cs-files .cs-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-files .cs-file svg{width:15px;height:15px;flex:none;color:var(--cs-muted)}
+.cs-files li .cs-icon{border:0;background:transparent;width:28px;min-height:28px;color:var(--cs-muted)}
+.cs-hint{padding:10px;font-size:12px;color:var(--cs-muted);border-top:1px solid var(--cs-border)}
+.cs-code{flex:1;min-height:0;overflow:hidden}
+.cs-code>div,.cs-code .cm-editor{height:100%}
+.cs-code .cm-editor{font-size:14px}
+.cs-empty{padding:32px;text-align:center;color:var(--cs-muted)}
+.cs-stage{flex:1;min-height:0;overflow:auto;background:color-mix(in srgb,var(--cs-text) 8%,var(--cs-bg));display:flex}
+.cs-frame{flex:none;overflow:hidden;background:#fff;margin:0 auto}
+.cs-frame:not([data-device=desktop]){margin:16px auto;border:1px solid var(--cs-border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cs-frame iframe{display:block;border:0;background:#fff;transform-origin:0 0}
+.code-studio .cs-reload{margin:8px;align-self:center}
+.cs-form{display:grid;gap:12px;font-size:14px;line-height:1.8}
+.cs-form :is(input,textarea){width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--foreground);font-size:14px}
+.cs-form .cs-link{color:var(--site-secondary);text-decoration:underline;font-weight:700}
+.cs-form .cs-danger{border-color:var(--destructive);color:var(--destructive)}
+.cs-projects{display:grid;gap:8px;max-height:45dvh;overflow:auto}
+.cs-projects li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.cs-projects .cs-project{display:grid;justify-items:start;gap:2px;height:auto;padding:10px 12px;white-space:normal;text-align:start}
+.cs-projects .cs-project b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cs-projects small{color:var(--muted-foreground);font-weight:400}
+.cs-projects .cs-icon{width:40px;padding:0}
+.cs-projects .cs-icon svg{width:16px;height:16px}
+.cs-chat{max-height:38dvh;min-height:90px;overflow:auto;display:grid;gap:8px;align-content:start;padding:10px;border:1px solid var(--border);border-radius:10px;color:var(--muted-foreground)}
+.cs-chat p{white-space:pre-wrap;overflow-wrap:anywhere}
+.cs-chat .cs-line-user{color:var(--foreground);font-weight:700}
+.cs-chat .cs-line-assistant{color:var(--foreground)}
+@media(max-width:900px){
+.cs-top{flex-direction:column;align-items:stretch;gap:8px;padding:8px 10px}
+.cs-name{flex:1;width:auto}
+.cs-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px;border-bottom:1px solid var(--cs-border)}
+.cs-body{grid-template-columns:minmax(0,1fr)}
+.cs-files,.cs-editor,.cs-preview{display:none;border-inline-end:0}
+.code-studio[data-pane=files] .cs-files,.code-studio[data-pane=code] .cs-editor,.code-studio[data-pane=preview] .cs-preview{display:flex}
+.code-studio.is-wide :is(.cs-top,.cs-tabs){display:none}
+.code-studio.is-wide .cs-preview{display:flex}
+}

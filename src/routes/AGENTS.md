@@ -1,1 +1,2 @@
 - Short links: owner-only /links uses admin-RLS short_links; public /s/$code resolves via security-definer resolve_short_link so visitors never list links.
+- /code keeps project logic (files, preview bundling, undo history) in src/lib/code-project.ts; member pages publish as one bundled HTML read through a security-definer RPC and served at /w/$slug under a CSP sandbox, so member-written scripts never share the site's origin, cookies or project list.

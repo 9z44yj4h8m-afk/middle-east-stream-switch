@@ -333,6 +333,43 @@ export type Database = {
         }
         Relationships: []
       }
+      code_projects: {
+        Row: {
+          created_at: string
+          files: NonNullable<Json>
+          id: string
+          name: string
+          published_at: string | null
+          published_html: string | null
+          published_slug: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          files: NonNullable<Json>
+          id?: string
+          name: string
+          published_at?: string | null
+          published_html?: string | null
+          published_slug?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          files?: NonNullable<Json>
+          id?: string
+          name?: string
+          published_at?: string | null
+          published_html?: string | null
+          published_slug?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       custom_channels: {
         Row: {
           category: string
@@ -700,6 +737,7 @@ export type Database = {
           room_id: string
         }[]
       }
+      get_published_code_site: { Args: { _slug: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

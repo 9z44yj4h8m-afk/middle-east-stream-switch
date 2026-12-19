@@ -31,6 +31,7 @@ import { Route as BthEmbedRouteImport } from './routes/bth-embed'
 import { Route as BthPrivateEmbedRouteImport } from './routes/bth-private-embed'
 import { Route as CallRouteImport } from './routes/call'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as CodeRouteImport } from './routes/code'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
 import { Route as DesignsRouteImport } from './routes/designs'
@@ -63,6 +64,7 @@ import { Route as ChannelsSectionRouteImport } from './routes/channels.$section'
 import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
 import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
 import { Route as SCodeRouteImport } from './routes/s.$code'
+import { Route as WSlugRouteImport } from './routes/w.$slug'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
 import { Route as ApiPublicAiVideoRouteImport } from './routes/api/public/ai-video'
@@ -187,6 +189,11 @@ const CallRoute = CallRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeRoute = CodeRouteImport.update({
+  id: '/code',
+  path: '/code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -350,6 +357,11 @@ const SCodeRoute = SCodeRouteImport.update({
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WSlugRoute = WSlugRouteImport.update({
+  id: '/w/$slug',
+  path: '/w/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAiChatRoute = ApiPublicAiChatRouteImport.update({
   id: '/api/public/ai-chat',
   path: '/api/public/ai-chat',
@@ -450,6 +462,7 @@ export interface FileRoutesByFullPath {
   '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
+  '/code': typeof CodeRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -481,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
+  '/w/$slug': typeof WSlugRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -521,6 +535,7 @@ export interface FileRoutesByTo {
   '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
+  '/code': typeof CodeRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -552,6 +567,7 @@ export interface FileRoutesByTo {
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
+  '/w/$slug': typeof WSlugRoute
   '/featured': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -593,6 +609,7 @@ export interface FileRoutesById {
   '/bth-private-embed': typeof BthPrivateEmbedRoute
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
+  '/code': typeof CodeRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -624,6 +641,7 @@ export interface FileRoutesById {
   '/channels/$section': typeof ChannelsSectionRoute
   '/featured/$channel': typeof FeaturedChannelRoute
   '/s/$code': typeof SCodeRoute
+  '/w/$slug': typeof WSlugRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -666,6 +684,7 @@ export interface FileRouteTypes {
     | '/bth-private-embed'
     | '/call'
     | '/chat'
+    | '/code'
     | '/contact'
     | '/control'
     | '/designs'
@@ -697,6 +716,7 @@ export interface FileRouteTypes {
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
+    | '/w/$slug'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -737,6 +757,7 @@ export interface FileRouteTypes {
     | '/bth-private-embed'
     | '/call'
     | '/chat'
+    | '/code'
     | '/contact'
     | '/control'
     | '/designs'
@@ -768,6 +789,7 @@ export interface FileRouteTypes {
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
+    | '/w/$slug'
     | '/featured'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -808,6 +830,7 @@ export interface FileRouteTypes {
     | '/bth-private-embed'
     | '/call'
     | '/chat'
+    | '/code'
     | '/contact'
     | '/control'
     | '/designs'
@@ -839,6 +862,7 @@ export interface FileRouteTypes {
     | '/channels/$section'
     | '/featured/$channel'
     | '/s/$code'
+    | '/w/$slug'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -880,6 +904,7 @@ export interface RootRouteChildren {
   BthPrivateEmbedRoute: typeof BthPrivateEmbedRoute
   CallRoute: typeof CallRoute
   ChatRoute: typeof ChatRoute
+  CodeRoute: typeof CodeRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
   DesignsRoute: typeof DesignsRoute
@@ -911,6 +936,7 @@ export interface RootRouteChildren {
   ChannelsSectionRoute: typeof ChannelsSectionRoute
   FeaturedChannelRoute: typeof FeaturedChannelRoute
   SCodeRoute: typeof SCodeRoute
+  WSlugRoute: typeof WSlugRoute
   FeaturedIndexRoute: typeof FeaturedIndexRoute
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
@@ -1083,6 +1109,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code': {
+      id: '/code'
+      path: '/code'
+      fullPath: '/code'
+      preLoaderRoute: typeof CodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1309,6 +1342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/w/$slug': {
+      id: '/w/$slug'
+      path: '/w/$slug'
+      fullPath: '/w/$slug'
+      preLoaderRoute: typeof WSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ai-chat': {
       id: '/api/public/ai-chat'
       path: '/api/public/ai-chat'
@@ -1440,6 +1480,7 @@ const rootRouteChildren: RootRouteChildren = {
   BthPrivateEmbedRoute: BthPrivateEmbedRoute,
   CallRoute: CallRoute,
   ChatRoute: ChatRoute,
+  CodeRoute: CodeRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,
   DesignsRoute: DesignsRoute,
@@ -1471,6 +1512,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChannelsSectionRoute: ChannelsSectionRoute,
   FeaturedChannelRoute: FeaturedChannelRoute,
   SCodeRoute: SCodeRoute,
+  WSlugRoute: WSlugRoute,
   FeaturedIndexRoute: FeaturedIndexRoute,
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,

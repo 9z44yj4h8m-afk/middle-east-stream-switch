@@ -106,6 +106,20 @@
       "when": 1797422516536,
       "tag": "0014_lock_private_call_table_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797640912662,
+      "tag": "0015_create_code_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797641044558,
+      "tag": "0016_code_projects_policy_speed",
+      "breakpoints": true
     }
   ]
 }
