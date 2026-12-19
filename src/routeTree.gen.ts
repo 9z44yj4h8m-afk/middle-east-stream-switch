@@ -32,6 +32,7 @@ import { Route as BthPrivateEmbedRouteImport } from './routes/bth-private-embed'
 import { Route as CallRouteImport } from './routes/call'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CodeRouteImport } from './routes/code'
+import { Route as CodeRequestsRouteImport } from './routes/code-requests'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
 import { Route as DesignsRouteImport } from './routes/designs'
@@ -194,6 +195,11 @@ const ChatRoute = ChatRouteImport.update({
 const CodeRoute = CodeRouteImport.update({
   id: '/code',
   path: '/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeRequestsRoute = CodeRequestsRouteImport.update({
+  id: '/code-requests',
+  path: '/code-requests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -463,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/code': typeof CodeRoute
+  '/code-requests': typeof CodeRequestsRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/code': typeof CodeRoute
+  '/code-requests': typeof CodeRequestsRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -610,6 +618,7 @@ export interface FileRoutesById {
   '/call': typeof CallRoute
   '/chat': typeof ChatRoute
   '/code': typeof CodeRoute
+  '/code-requests': typeof CodeRequestsRoute
   '/contact': typeof ContactRoute
   '/control': typeof ControlRoute
   '/designs': typeof DesignsRoute
@@ -685,6 +694,7 @@ export interface FileRouteTypes {
     | '/call'
     | '/chat'
     | '/code'
+    | '/code-requests'
     | '/contact'
     | '/control'
     | '/designs'
@@ -758,6 +768,7 @@ export interface FileRouteTypes {
     | '/call'
     | '/chat'
     | '/code'
+    | '/code-requests'
     | '/contact'
     | '/control'
     | '/designs'
@@ -831,6 +842,7 @@ export interface FileRouteTypes {
     | '/call'
     | '/chat'
     | '/code'
+    | '/code-requests'
     | '/contact'
     | '/control'
     | '/designs'
@@ -905,6 +917,7 @@ export interface RootRouteChildren {
   CallRoute: typeof CallRoute
   ChatRoute: typeof ChatRoute
   CodeRoute: typeof CodeRoute
+  CodeRequestsRoute: typeof CodeRequestsRoute
   ContactRoute: typeof ContactRoute
   ControlRoute: typeof ControlRoute
   DesignsRoute: typeof DesignsRoute
@@ -1116,6 +1129,13 @@ declare module '@tanstack/react-router' {
       path: '/code'
       fullPath: '/code'
       preLoaderRoute: typeof CodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code-requests': {
+      id: '/code-requests'
+      path: '/code-requests'
+      fullPath: '/code-requests'
+      preLoaderRoute: typeof CodeRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -1481,6 +1501,7 @@ const rootRouteChildren: RootRouteChildren = {
   CallRoute: CallRoute,
   ChatRoute: ChatRoute,
   CodeRoute: CodeRoute,
+  CodeRequestsRoute: CodeRequestsRoute,
   ContactRoute: ContactRoute,
   ControlRoute: ControlRoute,
   DesignsRoute: DesignsRoute,

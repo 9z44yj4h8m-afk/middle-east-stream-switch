@@ -1,5 +1,6 @@
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { Suspense, lazy } from "react";
+import { CodeAccessGate } from "@/components/code-access-gate";
 
 const CodeStudio = lazy(() => import("@/components/code-studio"));
 const loading = <div dir="rtl" className="grid min-h-[60dvh] place-items-center text-muted-foreground">جارٍ فتح محرر الأكواد…</div>;
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/code")({
   component: () => (
     <ClientOnly fallback={loading}>
       <Suspense fallback={loading}>
-        <CodeStudio />
+        <CodeAccessGate><CodeStudio /></CodeAccessGate>
       </Suspense>
     </ClientOnly>
   ),

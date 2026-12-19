@@ -333,6 +333,37 @@ export type Database = {
         }
         Relationships: []
       }
+      code_access_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decision_hash: string
+          device_hash: string
+          email: string
+          id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decision_hash: string
+          device_hash: string
+          email: string
+          id?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decision_hash?: string
+          device_hash?: string
+          email?: string
+          id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       code_projects: {
         Row: {
           created_at: string

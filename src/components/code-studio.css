@@ -64,3 +64,16 @@
 .code-studio.is-wide :is(.cs-top,.cs-tabs){display:none}
 .code-studio.is-wide .cs-preview{display:flex}
 }
+.cs-gate{min-height:100dvh;display:grid;align-content:start;justify-items:center;gap:18px;padding:64px 16px 32px;background:var(--background);color:var(--foreground)}
+.cs-gate header{width:min(100%,460px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cs-gate h1{font-size:22px;font-weight:800}
+.cs-gate header a{color:var(--site-secondary);text-decoration:underline;font-weight:700}
+.cs-gate-card{width:min(100%,460px);display:grid;gap:10px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--card-foreground);line-height:1.8}
+.cs-gate-card h2{font-size:17px;font-weight:800}
+.cs-gate-card small{color:var(--muted-foreground)}
+.cs-gate-card strong{overflow-wrap:anywhere}
+.cs-form .cs-gate-primary{background:var(--site-primary,var(--primary));border-color:var(--site-primary,var(--primary));color:#fff}
+.cs-gate-error{color:var(--destructive);font-weight:700}
+.cs-form .cs-trap{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0}
+.cs-requests{width:min(100%,460px);display:grid;gap:12px}
+.cs-form.cs-request-actions{grid-template-columns:1fr 1fr}
