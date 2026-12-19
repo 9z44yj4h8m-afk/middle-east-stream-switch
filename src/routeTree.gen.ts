@@ -45,6 +45,7 @@ import { Route as ManageChannelsRouteImport } from './routes/manage-channels'
 import { Route as MicRouteImport } from './routes/mic'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MyAccountRouteImport } from './routes/my-account'
+import { Route as PanelRouteImport } from './routes/panel'
 import { Route as PlatformAdminRouteImport } from './routes/platform-admin'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as QuranRouteImport } from './routes/quran'
@@ -260,6 +261,11 @@ const MoviesRoute = MoviesRouteImport.update({
 const MyAccountRoute = MyAccountRouteImport.update({
   id: '/my-account',
   path: '/my-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanelRoute = PanelRouteImport.update({
+  id: '/panel',
+  path: '/panel',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformAdminRoute = PlatformAdminRouteImport.update({
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
@@ -556,6 +563,7 @@ export interface FileRoutesByTo {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
@@ -631,6 +639,7 @@ export interface FileRoutesById {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
@@ -707,6 +716,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/panel'
     | '/platform-admin'
     | '/portal'
     | '/quran'
@@ -781,6 +791,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/panel'
     | '/platform-admin'
     | '/portal'
     | '/quran'
@@ -855,6 +866,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/panel'
     | '/platform-admin'
     | '/portal'
     | '/quran'
@@ -930,6 +942,7 @@ export interface RootRouteChildren {
   MicRoute: typeof MicRoute
   MoviesRoute: typeof MoviesRoute
   MyAccountRoute: typeof MyAccountRoute
+  PanelRoute: typeof PanelRoute
   PlatformAdminRoute: typeof PlatformAdminRoute
   PortalRoute: typeof PortalRoute
   QuranRoute: typeof QuranRoute
@@ -1220,6 +1233,13 @@ declare module '@tanstack/react-router' {
       path: '/my-account'
       fullPath: '/my-account'
       preLoaderRoute: typeof MyAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/panel': {
+      id: '/panel'
+      path: '/panel'
+      fullPath: '/panel'
+      preLoaderRoute: typeof PanelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/platform-admin': {
@@ -1514,6 +1534,7 @@ const rootRouteChildren: RootRouteChildren = {
   MicRoute: MicRoute,
   MoviesRoute: MoviesRoute,
   MyAccountRoute: MyAccountRoute,
+  PanelRoute: PanelRoute,
   PlatformAdminRoute: PlatformAdminRoute,
   PortalRoute: PortalRoute,
   QuranRoute: QuranRoute,

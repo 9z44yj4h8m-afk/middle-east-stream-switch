@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المواقع والتطبيقات | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=El+Messiri:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Rubik:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        html, body { max-width: 100%; overflow-x: hidden; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .touch-scroll { -webkit-overflow-scrolling: touch; }
+        @media (max-width: 640px) {
+            input[type="text"], input[type="number"], input[type="color"], select, textarea { font-size: 16px !important; }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .tab-btn.active {
+            background-color: #eef2ff;
+            color: #4f46e5;
+            border-inline-start: 4px solid #4f46e5;
+            font-weight: 700;
+        }
+        html[dir="rtl"] aside#sidebar { right: 0; left: auto; border-left: 1px solid #e2e8f0; border-right: none; }
+        html[dir="rtl"] aside#sidebar.sidebar-closed { transform: translateX(100%); }
+        html[dir="ltr"] aside#sidebar { left: 0; right: auto; border-right: 1px solid #e2e8f0; border-left: none; }
+        html[dir="ltr"] aside#sidebar.sidebar-closed { transform: translateX(-100%); }
+        @media (min-width: 1024px) { aside#sidebar.sidebar-closed { transform: translateX(0) !important; } }
+
+        body.dark-mode { background-color: #0b1120; color: #f1f5f9; }
+        body.dark-mode header,
+        body.dark-mode aside#sidebar,
+        body.dark-mode #mobileSwitcherBar,
+        body.dark-mode #editorPanel .card-box,
+        body.dark-mode #previewPanelHeader,
+        body.dark-mode #welcomeModal > div {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode #editorPanel { background-color: #0b1120 !important; }
+        body.dark-mode #previewPanel { background-color: #111827 !important; }
+        body.dark-mode #editorPanel .sub-box,
+        body.dark-mode #mobileSwitcherInner,
+        body.dark-mode aside#sidebar .sidebar-footer {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="number"],
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-900, body.dark-mode .text-slate-800 { color: #f8fafc !important; }
+        body.dark-mode .text-slate-700, body.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+        body.dark-mode .text-slate-500, body.dark-mode .text-slate-400 { color: #94a3b8 !important; }
+        body.dark-mode .border-slate-200,
+        body.dark-mode .border-slate-100,
+        body.dark-mode .border-slate-300 { border-color: #334155 !important; }
+        body.dark-mode .tab-btn:hover { background-color: #1e293b !important; }
+        body.dark-mode .tab-btn.active { background-color: rgba(79, 70, 229, 0.22) !important; color: #a5b4fc !important; }
+        body.dark-mode #viewEditorBtn.active-mobile-btn,
+        body.dark-mode #viewPreviewBtn.active-mobile-btn { background-color: #0f172a !important; color: #a5b4fc !important; }
+
+        @keyframes slideInUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInUp 0.25s ease-out forwards; }
+
+        /* Broadcast Logo Overlay */
+        #broadcastLogoOverlay {
+            position: absolute;
+            pointer-events: none;
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+        #broadcastLogoOverlay img {
+            object-fit: contain;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* Neon Glowing Swatches */
+        .neon-swatch {
+            position: relative;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .neon-swatch:hover { transform: scale(1.08); }
+        .neon-swatch.selected { outline: 3px solid #4f46e5; outline-offset: 2px; }
+
+        /* Neon Colors */
+        .neon-black-gloss {
+            background: radial-gradient(circle at 30% 30%, #3a3a3a 0%, #000 60%, #000 100%);
+            box-shadow: 0 0 12px rgba(255,255,255,0.35), inset 0 0 10px rgba(255,255,255,0.15);
+        }
+        .neon-gold-gloss {
+            background: linear-gradient(135deg, #fff2a8 0%, #ffd700 45%, #b8860b 100%);
+            box-shadow: 0 0 14px rgba(255,215,0,0.75), inset 0 0 8px rgba(255,255,255,0.55);
+        }
+        .neon-silver-gloss {
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 50%, #808080 100%);
+            box-shadow: 0 0 14px rgba(220,220,220,0.8), inset 0 0 8px rgba(255,255,255,0.6);
+        }
+        .neon-cyan-gloss {
+            background: linear-gradient(135deg, #a5f3fc 0%, #06b6d4 50%, #0e7490 100%);
+            box-shadow: 0 0 14px rgba(6,182,212,0.8), inset 0 0 8px rgba(255,255,255,0.5);
+        }
+        .neon-magenta-gloss {
+            background: linear-gradient(135deg, #f9a8d4 0%, #ec4899 50%, #831843 100%);
+            box-shadow: 0 0 14px rgba(236,72,153,0.8), inset 0 0 8px rgba(255,255,255,0.5);
+        }
+        .neon-lime-gloss {
+            background: linear-gradient(135deg, #d9f99d 0%, #84cc16 50%, #365314 100%);
+            box-shadow: 0 0 14px rgba(132,204,22,0.8), inset 0 0 8px rgba(255,255,255,0.5);
+        }
+        .neon-purple-gloss {
+            background: linear-gradient(135deg, #d8b4fe 0%, #a855f7 50%, #4c1d95 100%);
+            box-shadow: 0 0 14px rgba(168,85,247,0.8), inset 0 0 8px rgba(255,255,255,0.5);
+        }
+        .neon-orange-gloss {
+            background: linear-gradient(135deg, #fed7aa 0%, #f97316 50%, #7c2d12 100%);
+            box-shadow: 0 0 14px rgba(249,115,22,0.8), inset 0 0 8px rgba(255,255,255,0.5);
+        }
+
+        /* Rain overlay (subtle) */
+        .rain-overlay {
+            position: relative;
+        }
+        .rain-overlay::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 100%),
+                repeating-linear-gradient(105deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 14px);
+            background-size: 100% 100%, 100% 100%;
+            opacity: 0.55;
+            mix-blend-mode: screen;
+            animation: rainDrop 1.2s linear infinite;
+        }
+        @keyframes rainDrop {
+            0%   { background-position: 0 0, 0 0; }
+            100% { background-position: 0 0, 0 80px; }
+        }
+
+        /* Template thumbnails */
+        .template-card {
+            cursor: pointer;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .template-card:hover { border-color: #4f46e5; transform: translateY(-2px); }
+        .template-card .tpl-preview {
+            height: 90px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark-mode #panelsBar { background-color: #0f172a !important; border-color: #1e293b !important; }
+        body.dark-mode .panel-chip:not(.panel-chip-active) { background-color: #1e293b !important; border-color: #334155 !important; color: #cbd5e1 !important; }
+        body.dark-mode .page-link-btn:hover { background-color: #1e293b !important; }
+        #panelsScroller { scrollbar-width: none; }
+        #panelsScroller::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between shadow-sm z-30 shrink-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 shrink-0" aria-label="Menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200 shrink-0">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 id="headerBrandTitle" class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 leading-tight truncate">منصة التحكم الشاملة</h1>
+                <p id="headerBrandSub" class="text-[11px] sm:text-xs text-slate-500 hidden sm:block truncate">إدارة المواقع والتطبيقات مع معاينة حية فورية</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span id="saveIndicator" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="saveIndicatorText">محفوظ تلقائياً</span>
+            </span>
+
+            <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl border border-indigo-200 transition active:scale-95">
+                <i data-lucide="languages" class="w-4 h-4"></i>
+                <span id="langToggleLabel">EN</span>
+            </button>
+
+            <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="flex items-center justify-center p-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition active:scale-95" title="Dark/Light">
+                <i id="themeToggleIcon" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="resetAllSettings()" class="flex items-center gap-1 px-2.5 sm:px-3 py-2 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-200 transition active:scale-95">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span id="btnResetLabel" class="hidden sm:inline">إعادة تعيين</span>
+            </button>
+
+            <button type="button" onclick="saveToLocalStorage(true)" class="flex items-center gap-1 px-3 sm:px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-200 transition active:scale-95">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="btnSaveLabel" class="hidden sm:inline">حفظ</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="panelsBar" class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 z-20">
+        <div id="panelsScroller" class="flex items-center gap-2 overflow-x-auto touch-scroll">
+            <div id="panelsList" class="flex items-center gap-2"></div>
+            <button type="button" onclick="addPanel()" class="shrink-0 flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-dashed border-indigo-300 transition active:scale-95">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span id="btnAddPanelLabel">لوحة جديدة</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobileSwitcherBar" class="xl:hidden bg-white border-b border-slate-200 px-3 py-2 shrink-0 z-20">
+        <div id="mobileSwitcherInner" class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button id="viewEditorBtn" type="button" onclick="switchMobileView('editor')" class="active-mobile-btn flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-sm transition active:scale-[0.98]">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+                <span id="viewEditorLabel">لوحة الإعدادات</span>
+            </button>
+            <button id="viewPreviewBtn" type="button" onclick="switchMobileView('preview')" class="flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold text-slate-600 transition active:scale-[0.98]">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span id="viewPreviewLabel">المعاينة الحية</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="flex-1 flex overflow-hidden relative w-full">
+
+        <aside id="sidebar" class="sidebar-closed fixed inset-y-0 z-40 w-64 bg-white lg:static transition-transform duration-300 flex flex-col shrink-0 shadow-xl lg:shadow-none">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between lg:hidden">
+                <span id="sidebarMobileTitle" class="font-bold text-slate-800">أقسام اللوحة</span>
+                <button type="button" onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-2.5 space-y-1 touch-scroll">
+                <button type="button" onclick="switchTab('general')" class="tab-btn active w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="general">
+                    <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">الهوية والإعدادات</span>
+                </button>
+                <button type="button" onclick="switchTab('typography')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="typography">
+                    <i data-lucide="type" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">الخطوط والتنسيق</span>
+                </button>
+                <button type="button" onclick="switchTab('ads-banners')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="ads-banners">
+                    <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">الإعلانات والبنرات والهيدر</span>
+                </button>
+                <button type="button" onclick="switchTab('nav-buttons')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="nav-buttons">
+                    <i data-lucide="mouse-pointer-click" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">الأزرار العلوية والسفلية</span>
+                </button>
+                <button type="button" onclick="switchTab('sections')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="sections">
+                    <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">الأقسام والأزرار</span>
+                </button>
+                <button type="button" onclick="switchTab('floating')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="floating">
+                    <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">العناصر العائمة والترحيب</span>
+                </button>
+                <button type="button" onclick="switchTab('media')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="media">
+                    <i data-lucide="image" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">مكتبة الوسائط</span>
+                </button>
+                <button type="button" onclick="switchTab('templates')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="templates">
+                    <i data-lucide="layout-template" class="w-4 h-4 shrink-0"></i>
+                    <span class="tab-label truncate">قوالب التصميم</span>
+                </button>
+                <button type="button" onclick="switchTab('broadcast')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="broadcast">
+                    <i data-lucide="radio" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                    <span class="tab-label truncate">البث</span>
+                    <span id="sidebarLiveDot" class="hidden ms-auto w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                </button>
+                <button type="button" onclick="switchTab('workspace')" class="tab-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition" data-tab="workspace">
+                    <i data-lucide="pencil-ruler" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                    <span class="tab-label truncate">إعدادات اللوحة والأسماء</span>
+                </button>
+                <div class="mx-5 mt-3 pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                    <span id="pageLinksTitle" class="text-[11px] font-extrabold text-slate-400">صفحات اللوحة</span>
+                    <button type="button" onclick="switchTab('workspace')" class="text-[11px] font-bold text-indigo-600 hover:underline" id="pageLinksEditBtn">تعديل</button>
+                </div>
+                <div id="pageLinksNav" class="space-y-1 pb-2"></div>
+            </nav>
+            <div class="sidebar-footer p-3.5 border-t border-slate-100 bg-slate-50">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="sidebarFooterText">المعاينة الحية نشطة</span>
+                </div>
+            </div>
+        </aside>
+
+        <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+        <main class="flex-1 flex overflow-hidden w-full">
+
+            <section id="editorPanel" class="w-full xl:w-[46%] h-full overflow-y-auto touch-scroll p-3 sm:p-5 bg-slate-50/70 space-y-5 pb-16 xl:pb-6">
+
+                <div id="tab-general" class="tab-content space-y-4">
+                    <div>
+                        <h2 id="headingGeneral" class="text-lg sm:text-xl font-bold text-slate-900">الهوية والإعدادات العامة</h2>
+                        <p id="subGeneral" class="text-xs sm:text-sm text-slate-500">تحكم في عنوان الموقع، الشعار، اللون الأساسي، والخلفية.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <label id="lblSiteTitle" for="siteTitleInput" class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="globe" class="w-4 h-4 text-indigo-600"></i>
+                            عنوان الموقع / التطبيق
+                        </label>
+                        <input type="text" id="siteTitleInput" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 id="lblLogo" class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                            شعار الموقع (Logo)
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div id="logoPreviewBox" class="sub-box w-20 h-20 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden">
+                                <span class="text-xs text-slate-400">—</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs sm:text-sm font-bold transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span id="lblUploadLogo">رفع صورة الشعار</span>
+                                    <input type="file" id="logoUploadInput" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" onclick="deleteLogo()" class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    <span id="lblDeleteLogo">حذف الشعار</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- App Image Section (NEW) -->
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-indigo-600"></i>
+                            صورة التطبيق (App Image)
+                        </h3>
+                        <p class="text-xs text-slate-500">صورة تظهر عند إضافة الموقع كتطبيق من المتصفح (Add to Home Screen).</p>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div id="appImagePreviewBox" class="sub-box w-20 h-20 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden">
+                                <span class="text-xs text-slate-400">—</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs sm:text-sm font-bold transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span>رفع صورة التطبيق</span>
+                                    <input type="file" id="appImageUploadInput" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" onclick="deleteAppImage()" class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    حذف الصورة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 id="lblColors" class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="palette" class="w-4 h-4 text-indigo-600"></i>
+                            ألوان التصميم
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                                <label id="lblPrimaryColor" for="primaryColorInput" class="text-xs sm:text-sm font-semibold">اللون الأساسي</label>
+                                <input type="color" id="primaryColorInput" class="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent">
+                            </div>
+                            <div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                                <label id="lblSecondaryColor" for="secondaryColorInput" class="text-xs sm:text-sm font-semibold">اللون الثانوي</label>
+                                <input type="color" id="secondaryColorInput" class="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent">
+                            </div>
+                        </div>
+
+                        <!-- Neon Glossy Palette -->
+                        <div class="pt-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-2">ألوان نيون لامعة جاهزة</label>
+                            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                                <button type="button" title="أسود لامع" onclick="applyNeon('primary','#000000','#000000')" class="neon-swatch neon-black-gloss h-10"></button>
+                                <button type="button" title="ذهبي لامع" onclick="applyNeon('primary','#ffd700','#b8860b')" class="neon-swatch neon-gold-gloss h-10"></button>
+                                <button type="button" title="فضي لامع" onclick="applyNeon('primary','#c0c0c0','#808080')" class="neon-swatch neon-silver-gloss h-10"></button>
+                                <button type="button" title="سماوي نيون" onclick="applyNeon('primary','#06b6d4','#0e7490')" class="neon-swatch neon-cyan-gloss h-10"></button>
+                                <button type="button" title="وردي نيون" onclick="applyNeon('primary','#ec4899','#831843')" class="neon-swatch neon-magenta-gloss h-10"></button>
+                                <button type="button" title="ليموني نيون" onclick="applyNeon('primary','#84cc16','#365314')" class="neon-swatch neon-lime-gloss h-10"></button>
+                                <button type="button" title="بنفسجي نيون" onclick="applyNeon('primary','#a855f7','#4c1d95')" class="neon-swatch neon-purple-gloss h-10"></button>
+                                <button type="button" title="برتقالي نيون" onclick="applyNeon('primary','#f97316','#7c2d12')" class="neon-swatch neon-orange-gloss h-10"></button>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-2">اضغط على أي لون لتطبيقه كـ "اللون الأساسي" مع توهج نيون.</p>
+                        </div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 id="lblBg" class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="wallpaper" class="w-4 h-4 text-indigo-600"></i>
+                            خلفية الموقع
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setBgType('color')" id="bgBtnColor" class="px-4 py-2 rounded-xl text-xs font-bold border transition">لون ثابت</button>
+                            <button type="button" onclick="setBgType('gradient')" id="bgBtnGradient" class="px-4 py-2 rounded-xl text-xs font-bold border transition">تدرج لوني</button>
+                            <button type="button" onclick="setBgType('image')" id="bgBtnImage" class="px-4 py-2 rounded-xl text-xs font-bold border transition">صورة</button>
+                            <button type="button" onclick="setBgType('rain')" id="bgBtnRain" class="px-4 py-2 rounded-xl text-xs font-bold border transition">ممطرة باهتة</button>
+                        </div>
+
+                        <div id="bgColorControls" class="sub-box flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <span id="lblBgSolid" class="text-xs sm:text-sm font-semibold">لون الخلفية</span>
+                            <input type="color" id="bgColorInput" class="w-10 h-10 rounded-lg cursor-pointer">
+                        </div>
+
+                        <div id="bgGradientControls" class="sub-box hidden grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <span id="lblGradStart" class="text-xs font-semibold">بداية</span>
+                                <input type="color" id="bgGradStartInput" class="w-8 h-8 rounded cursor-pointer">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span id="lblGradEnd" class="text-xs font-semibold">نهاية</span>
+                                <input type="color" id="bgGradEndInput" class="w-8 h-8 rounded cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div id="bgImageControls" class="hidden flex flex-wrap items-center gap-3">
+                            <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs sm:text-sm font-bold transition">
+                                <i data-lucide="image-plus" class="w-4 h-4"></i>
+                                <span id="lblUploadBg">رفع صورة خلفية</span>
+                                <input type="file" id="bgImageUploadInput" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" onclick="deleteBgImage()" class="px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition">حذف</button>
+                        </div>
+
+                        <div id="bgRainControls" class="hidden sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                            <p class="text-xs font-semibold text-slate-700">خلفية ممطرة باهتة — تُطبق طبقة مطر خفيفة فوق الخلفية.</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold">شدة المطر</span>
+                                <span id="rainIntensityVal" class="text-xs font-mono">0.55</span>
+                            </div>
+                            <input type="range" id="rainIntensityInput" min="0.2" max="1" step="0.05" value="0.55" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-typography" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 id="headingFonts" class="text-lg sm:text-xl font-bold text-slate-900">الخطوط والتنسيق (10 خطوط)</h2>
+                        <p id="subFonts" class="text-xs sm:text-sm text-slate-500">اختر خطاً عربياً وتحكم في اللون والحجم والتنسيق والمحاذاة.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                        <div>
+                            <label id="lblFontFamily" for="fontFamilySelect" class="block text-sm font-bold text-slate-800 mb-2">نوع الخط</label>
+                            <select id="fontFamilySelect" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold bg-white">
+                                <option value="'Cairo', sans-serif">1. Cairo (كايرو)</option>
+                                <option value="'Tajawal', sans-serif">2. Tajawal (تجوال)</option>
+                                <option value="'Almarai', sans-serif">3. Almarai (المراعي)</option>
+                                <option value="'IBM Plex Sans Arabic', sans-serif">4. IBM Plex Sans Arabic</option>
+                                <option value="'Noto Kufi Arabic', sans-serif">5. Noto Kufi Arabic (كوفي)</option>
+                                <option value="'Changa', sans-serif">6. Changa (شانجا)</option>
+                                <option value="'Readex Pro', sans-serif">7. Readex Pro (ريدكس برو)</option>
+                                <option value="'Rubik', sans-serif">8. Rubik (روبيك)</option>
+                                <option value="'Alexandria', sans-serif">9. Alexandria (الإسكندرية)</option>
+                                <option value="'El Messiri', sans-serif">10. El Messiri (المسيري)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
+                                <label id="lblFontColor" for="fontColorInput" class="text-xs sm:text-sm font-semibold">لون الخط</label>
+                                <input type="color" id="fontColorInput" class="w-10 h-10 rounded-lg cursor-pointer">
+                            </div>
+                            <div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-center gap-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span id="lblFontSize">حجم الخط</span>
+                                    <span id="fontSizeVal">16px</span>
+                                </div>
+                                <input type="range" id="fontSizeInput" min="12" max="24" value="16" class="w-full accent-indigo-600">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label id="lblFmt" class="block text-sm font-bold text-slate-800 mb-2">التنسيق</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="toggleFormat('bold')" id="fmtBold" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-sm transition">B</button>
+                                <button type="button" onclick="toggleFormat('italic')" id="fmtItalic" class="px-4 py-2 rounded-xl border border-slate-300 italic text-sm transition">I</button>
+                                <button type="button" onclick="toggleFormat('underline')" id="fmtUnderline" class="px-4 py-2 rounded-xl border border-slate-300 underline text-sm transition">U</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label id="lblAlign" class="block text-sm font-bold text-slate-800 mb-2">المحاذاة</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setTextAlign('right')" id="alignRight" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition">
+                                    <i data-lucide="align-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="setTextAlign('center')" id="alignCenter" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition">
+                                    <i data-lucide="align-center" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="setTextAlign('left')" id="alignLeft" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition">
+                                    <i data-lucide="align-left" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-ads-banners" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 id="headingAds" class="text-lg sm:text-xl font-bold text-slate-900">الإعلانات والبنرات والهيدر</h2>
+                        <p id="subAds" class="text-xs sm:text-sm text-slate-500">إضافة وتعديل وحذف شريط الهيدر والبنرات والإعلانات.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="panel-top" class="w-4 h-4 text-indigo-600"></i>
+                                <span id="lblHeaderBar">شريط الهيدر العلوي</span>
+                            </h3>
+                            <input type="checkbox" id="headerEnabledToggle" class="w-5 h-5 accent-indigo-600 cursor-pointer">
+                        </div>
+                        <input type="text" id="headerTextInput" placeholder="نص شريط الهيدر..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <label class="sub-box flex items-center justify-between text-xs sm:text-sm bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                            <span id="lblStickyHeader" class="font-semibold">تثبيت الهيدر عند التمرير</span>
+                            <input type="checkbox" id="headerStickyToggle" class="w-4 h-4 accent-indigo-600">
+                        </label>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="presentation" class="w-4 h-4 text-indigo-600"></i>
+                                <span id="lblBanners">البنرات الرئيسية (Hero Banners)</span>
+                            </h3>
+                            <button type="button" onclick="addBanner()" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span id="btnAddBanner">إضافة بنر</span>
+                            </button>
+                        </div>
+                        <div id="bannersList" class="space-y-3"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="megaphone" class="w-4 h-4 text-emerald-600"></i>
+                                <span id="lblAds">الإعلانات والتنبيهات</span>
+                            </h3>
+                            <button type="button" onclick="addAd()" class="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span id="btnAddAd">إضافة إعلان</span>
+                            </button>
+                        </div>
+                        <div id="adsList" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <div id="tab-nav-buttons" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 id="headingNavBtns" class="text-lg sm:text-xl font-bold text-slate-900">الأزرار العلوية والسفلية</h2>
+                        <p id="subNavBtns" class="text-xs sm:text-sm text-slate-500">تحكم في أزرار الشريط العلوي والتذييل السفلي.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="lblTopBtns" class="font-bold text-slate-800 text-sm">أزرار الجزء العلوي</h3>
+                            <button type="button" onclick="addNavButton('top')" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span id="btnAddTopBtn">إضافة زر</span>
+                            </button>
+                        </div>
+                        <div id="topButtonsList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="lblBottomBtns" class="font-bold text-slate-800 text-sm">أزرار الجزء السفلي (الفوتر)</h3>
+                            <button type="button" onclick="addNavButton('bottom')" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span id="btnAddBottomBtn">إضافة زر</span>
+                            </button>
+                        </div>
+                        <div id="bottomButtonsList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <div id="tab-sections" class="tab-content hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 id="headingSections" class="text-lg sm:text-xl font-bold text-slate-900">الأقسام والأزرار الديناميكية</h2>
+                            <p id="subSections" class="text-xs sm:text-sm text-slate-500">أضف عدداً غير محدود من الأقسام والأزرار داخل كل قسم.</p>
+                        </div>
+                        <button type="button" onclick="addSection()" class="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs sm:text-sm font-bold hover:bg-indigo-700 shadow-md transition">
+                            <i data-lucide="plus-square" class="w-4 h-4"></i>
+                            <span id="btnAddSection">إضافة قسم</span>
+                        </button>
+                    </div>
+                    <div id="sectionsList" class="space-y-4"></div>
+                </div>
+
+                <div id="tab-floating" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 id="headingFloating" class="text-lg sm:text-xl font-bold text-slate-900">العناصر العائمة والترحيب</h2>
+                        <p id="subFloating" class="text-xs sm:text-sm text-slate-500">العلامة العائمة، زر الواتساب، ورسالة الترحيب المنبثقة.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="award" class="w-4 h-4 text-indigo-600"></i>
+                                <span id="lblFloatBadge">العلامة العائمة</span>
+                            </h3>
+                            <input type="checkbox" id="floatingBadgeToggle" class="w-5 h-5 accent-indigo-600 cursor-pointer">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="floatingBadgeText" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                            <select id="floatingBadgePos" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                                <option value="right">أسفل اليمين / Bottom Right</option>
+                                <option value="left">أسفل اليسار / Bottom Left</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                                <span id="lblWhatsapp">زر الواتساب العائم</span>
+                            </h3>
+                            <input type="checkbox" id="whatsappToggle" class="w-5 h-5 accent-emerald-600 cursor-pointer">
+                        </div>
+                        <input type="text" id="whatsappPhone" dir="ltr" placeholder="966500000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" id="whatsappMsg" placeholder="رسالة واتساب تلقائية..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+                                <span id="lblWelcome">رسالة الترحيب للزائر</span>
+                            </h3>
+                            <input type="checkbox" id="welcomeToggle" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                        </div>
+                        <textarea id="welcomeText" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        <button type="button" onclick="showWelcomePreviewModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl text-xs sm:text-sm font-bold transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            <span id="btnPreviewWelcome">معاينة رسالة الترحيب</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-media" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 id="headingMedia" class="text-lg sm:text-xl font-bold text-slate-900">مكتبة الوسائط (صور / فيديو)</h2>
+                        <p id="subMedia" class="text-xs sm:text-sm text-slate-500">ارفع صورك ومقاطع الفيديو وعاينها أو احذفها بسهولة.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="lblImages" class="font-bold text-slate-800 text-sm">الصور</h3>
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span id="btnUploadImg">رفع صور</span>
+                                <input type="file" id="mediaImageUpload" accept="image/*" multiple class="hidden">
+                            </label>
+                        </div>
+                        <div id="mediaImagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="lblVideos" class="font-bold text-slate-800 text-sm">مقاطع الفيديو</h3>
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span id="btnUploadVid">رفع فيديو</span>
+                                <input type="file" id="mediaVideoUpload" accept="video/*" class="hidden">
+                            </label>
+                        </div>
+                        <div id="mediaVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Templates Tab (NEW) -->
+                <div id="tab-templates" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">قوالب التصميم الجاهزة</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">اختر قالباً جاهزاً لتطبيقه فوراً على موقعك (ألوان + خطوط + أزرار + خلفية).</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="template-card" onclick="applyTemplate('gold')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #000000, #b8860b, #ffd700);">
+                                <span>قالب ذهبي فاخر</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">ذهبي فاخر</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">أسود + ذهبي لامع — فخامة</p>
+                            </div>
+                        </div>
+
+                        <div class="template-card" onclick="applyTemplate('silver')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #0f172a, #c0c0c0, #ffffff);">
+                                <span style="color:#1e293b">قالب فضي أنيق</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">فضي أنيق</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">أزرق داكن + فضي لامع</p>
+                            </div>
+                        </div>
+
+                        <div class="template-card" onclick="applyTemplate('cyber')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #0a0a1f, #06b6d4, #ec4899);">
+                                <span>قالب سايبر نيون</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">سايبر نيون</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">سماوي + وردي نيون — مستقبلي</p>
+                            </div>
+                        </div>
+
+                        <div class="template-card" onclick="applyTemplate('rain')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #1e293b, #475569, #94a3b8);">
+                                <span>قالب ممطر هادئ</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">ممطر هادئ</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">خلفية ممطرة + أزرق رمادي</p>
+                            </div>
+                        </div>
+
+                        <div class="template-card" onclick="applyTemplate('purple')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #2e1065, #a855f7, #d8b4fe);">
+                                <span>قالب بنفسجي ملكي</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">بنفسجي ملكي</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">بنفسجي + لافندر لامع</p>
+                            </div>
+                        </div>
+
+                        <div class="template-card" onclick="applyTemplate('emerald')">
+                            <div class="tpl-preview" style="background: linear-gradient(135deg, #064e3b, #10b981, #d9f99d);">
+                                <span>قالب زمردي</span>
+                            </div>
+                            <div class="p-2.5 bg-white">
+                                <h4 class="text-xs font-bold text-slate-900">زمردي</h4>
+                                <p class="text-[10px] text-slate-500 mt-0.5">أخضر + ليموني نيون</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-broadcast" class="tab-content hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 id="headingBroadcast" class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="radio" class="w-5 h-5 text-rose-500"></i>
+                                البث ومشاركة الشاشة
+                            </h2>
+                            <p id="subBroadcast" class="text-xs sm:text-sm text-slate-500">راقب المشاركة مباشرة وتحكم في البث ووضع صورة داخل صورة.</p>
+                        </div>
+                        <span id="broadcastStatusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">
+                            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                            غير متصل
+                        </span>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl relative">
+                        <div class="absolute top-3 inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                            <div id="monitorLivePill" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow-lg">
+                                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                                <span id="monitorLiveText">مباشر الآن</span>
+                                <span id="broadcastTimer" class="font-mono bg-rose-800/70 px-1.5 py-0.5 rounded text-[11px]">00:00</span>
+                            </div>
+                            <div id="monitorViewersPill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-xs font-bold">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span id="broadcastViewerCount">1</span>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full aspect-video bg-slate-950 flex items-center justify-center">
+                            <video id="broadcastMonitorVideo" autoplay playsinline muted class="w-full h-full object-contain hidden"></video>
+                            <div id="broadcastLogoOverlay" class="hidden" style="top: 12px; right: 12px;">
+                                <img id="broadcastLogoImage" src="" alt="Broadcast Logo" style="width: 60px; height: 60px;">
+                            </div>
+                            <div id="broadcastIdlePlaceholder" class="flex flex-col items-center justify-center text-center p-6 space-y-2 text-slate-400">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400">
+                                    <i data-lucide="monitor-play" class="w-7 h-7"></i>
+                                </div>
+                                <p id="monitorIdleTitle" class="text-sm font-bold text-slate-200">شاشة العرض جاهزة</p>
+                                <p id="monitorIdleSub" class="text-xs text-slate-400">اضغط "بدء مشاركة الشاشة" للتحقق من العرض هنا</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <button id="btnScreenShare" type="button" onclick="toggleScreenShare()" class="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]">
+                                <i data-lucide="screen-share" class="w-4 h-4 shrink-0"></i>
+                                <span id="btnScreenShareText">بدء مشاركة الشاشة</span>
+                            </button>
+                            <button id="btnBroadcastLive" type="button" onclick="toggleBroadcastLive()" class="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]">
+                                <i data-lucide="radio" class="w-4 h-4 shrink-0"></i>
+                                <span id="btnBroadcastLiveText">بدء البث للجمهور</span>
+                            </button>
+                            <button id="btnPip" type="button" onclick="togglePictureInPicture()" class="flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]">
+                                <i data-lucide="picture-in-picture-2" class="w-4 h-4 shrink-0"></i>
+                                <span id="btnPipText">تصغير الشاشة (صورة داخل صورة)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i>
+                            شعار على بث الشاشة
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div id="broadcastLogoPreviewBox" class="sub-box w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden">
+                                <span class="text-xs text-slate-400">—</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-xl text-xs sm:text-sm font-bold transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span>رفع صورة الشعار</span>
+                                    <input type="file" id="broadcastLogoUpload" accept="image/*" class="hidden">
+                                </label>
+                                <button type="button" onclick="deleteBroadcastLogo()" class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    حذف الشعار
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">مكان الشعار</label>
+                                <select id="broadcastLogoPosition" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                                    <option value="top-right">أعلى اليمين</option>
+                                    <option value="top-left">أعلى اليسار</option>
+                                    <option value="bottom-right">أسفل اليمين</option>
+                                    <option value="bottom-left">أسفل اليسار</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">حجم الشعار: <span id="broadcastLogoSizeVal">60px</span></label>
+                                <input type="range" id="broadcastLogoSize" min="30" max="120" value="60" class="w-full accent-indigo-600">
+                            </div>
+                        </div>
+                        <div class="pt-1">
+                            <label class="block text-xs font-semibold mb-1">زوايا الشعار</label>
+                            <select id="broadcastLogoCorner" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none">
+                                <option value="rounded">زوايا دائرية</option>
+                                <option value="square">زوايا حادة</option>
+                                <option value="rounded-lg">زوايا دائرية كبيرة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-workspace" class="tab-content hidden space-y-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">إعدادات اللوحة والأسماء</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">غيّر عنوان اللوحة وأسماء القائمة، وأضف لوحات وأزرار تفتح صفحاتك.</p>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <label for="wsBrandTitle" class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="heading" class="w-4 h-4 text-indigo-600"></i>عنوان اللوحة</label>
+                        <input type="text" id="wsBrandTitle" maxlength="80" oninput="updateBrand('brandTitle', this.value)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                        <label for="wsBrandSub" class="font-bold text-slate-800 text-sm block">الوصف تحت العنوان</label>
+                        <input type="text" id="wsBrandSub" maxlength="140" oninput="updateBrand('brandSub', this.value)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="layout-panel-top" class="w-4 h-4 text-indigo-600"></i>اللوحات في الأعلى</h3>
+                            <button type="button" onclick="addPanel()" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition"><i data-lucide="plus" class="w-4 h-4"></i>إضافة لوحة</button>
+                        </div>
+                        <p class="text-xs text-slate-500">كل لوحة لها أزرارها وأقسامها وألوانها الخاصة. اضغط اسم اللوحة في الأعلى للدخول إليها.</p>
+                        <div id="panelsManager" class="space-y-2"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="panel-right" class="w-4 h-4 text-indigo-600"></i>أزرار القائمة التي تفتح صفحات</h3>
+                            <button type="button" onclick="addPageLink()" class="flex items-center gap-1 px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition"><i data-lucide="plus" class="w-4 h-4"></i>إضافة زر</button>
+                        </div>
+                        <p class="text-xs text-slate-500">هذه أزرار <b id="pageLinksPanelName"></b>. اكتب اسم الزر ورابط الصفحة، مثل <span dir="ltr" class="font-mono">/bth</span> أو <span dir="ltr" class="font-mono">https://almoghani.net</span>.</p>
+                        <div id="pageLinksManager" class="space-y-2"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-indigo-600"></i>أسماء أقسام القائمة</h3>
+                        <p class="text-xs text-slate-500">اترك الخانة فارغة ليرجع الاسم الأصلي.</p>
+                        <div id="tabNamesManager" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    </div>
+
+                    <div class="card-box bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2"><i data-lucide="send" class="w-4 h-4 text-indigo-600"></i>إرسال اللوحة بعد الانتهاء</h3>
+                        <p class="text-xs text-slate-500">نزّل ملف اللوحة وأرسله، وفيه كل اللوحات والأزرار والأقسام والأسماء.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="exportWorkspace()" class="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 transition"><i data-lucide="download" class="w-4 h-4"></i>تنزيل ملف اللوحة</button>
+                            <button type="button" onclick="copyWorkspace()" class="flex items-center gap-1.5 px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 border border-slate-200 transition"><i data-lucide="copy" class="w-4 h-4"></i>نسخ اللوحة</button>
+                            <label class="flex items-center gap-1.5 px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 border border-slate-200 transition cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i>فتح ملف لوحة<input type="file" id="workspaceImportInput" accept="application/json,.json" class="hidden"></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="previewPanel" class="hidden xl:flex xl:w-[54%] h-full flex-col bg-slate-200/80 border-s border-slate-200 overflow-hidden">
+                <div id="previewPanelHeader" class="bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="flex items-center gap-1.5 shrink-0">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </span>
+                        <div id="previewUrlBar" dir="ltr" class="sub-box flex-1 max-w-sm bg-slate-100 text-slate-500 text-xs px-3 py-1.5 rounded-lg border border-slate-200 truncate font-mono">
+                            https://my-site.com
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="devDesktop" type="button" onclick="setPreviewDevice('desktop')" class="p-2 rounded-lg bg-indigo-50 text-indigo-600 transition" title="Desktop">
+                            <i data-lucide="monitor" class="w-4 h-4"></i>
+                        </button>
+                        <button id="devMobile" type="button" onclick="setPreviewDevice('mobile')" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition" title="Mobile">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-auto touch-scroll p-3 sm:p-5 flex justify-center items-start">
+                    <div id="previewFrame" class="w-full max-w-full bg-white rounded-2xl shadow-2xl border border-slate-300/70 overflow-hidden relative transition-all duration-300 min-h-[540px] flex flex-col">
+                        <div id="liveSiteRoot" class="flex-1 flex flex-col relative min-h-[540px]"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="welcomeModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+                <i data-lucide="sparkles" class="w-8 h-8"></i>
+            </div>
+            <h3 id="welcomeModalTitle" class="text-xl font-extrabold text-slate-900">أهلاً بك!</h3>
+            <p id="welcomeModalText" class="text-slate-600 text-sm leading-relaxed"></p>
+            <button type="button" onclick="closeWelcomePreviewModal()" id="welcomeModalBtn" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">حسناً</button>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-4 start-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const defaultState = {
+                title: 'متجر وتطبيق الإبداع',
+                logo: '',
+                appImage: '',
+                primaryColor: '#4f46e5',
+                secondaryColor: '#06b6d4',
+                bgType: 'color',
+                bgColor: '#f8fafc',
+                bgGradStart: '#eef2ff',
+                bgGradEnd: '#e0f2fe',
+                bgImage: '',
+                rainIntensity: 0.55,
+                fontFamily: "'Cairo', sans-serif",
+                fontColor: '#1e293b',
+                fontSize: 16,
+                bold: false,
+                italic: false,
+                underline: false,
+                textAlign: 'right',
+                headerEnabled: true,
+                headerText: 'خصم خاص 25% لفترة محدودة على جميع باقات التصميم والتطوير!',
+                headerSticky: true,
+                banners: [
+                    {
+                        id: 1,
+                        headline: 'اصنع حضورك الرقمي باحترافية',
+                        subtitle: 'تصميم مواقع وتطبيقات عصرية سريعة ومتجاوبة مع جميع الشاشات',
+                        cta: 'ابدأ الآن',
+                        link: '#',
+                        image: ''
+                    }
+                ],
+                ads: [
+                    { id: 1, title: 'استشارة مجانية', text: 'تواصل معنا اليوم للحصول على تحليل شامل لمشروعك الرقمي.', active: true },
+                    { id: 2, title: 'دعم فني 24/7', text: 'فريقنا جاهز لمساعدتك وتنفيذ تعديلاتك في أي وقت.', active: true }
+                ],
+                topButtons: [
+                    { id: 1, label: 'الرئيسية', color: '#4f46e5', link: '#' },
+                    { id: 2, label: 'الخدمات', color: '#0f172a', link: '#' },
+                    { id: 3, label: 'تواصل معنا', color: '#06b6d4', link: '#' }
+                ],
+                bottomButtons: [
+                    { id: 1, label: 'سياسة الخصوصية', color: '#334155', link: '#' },
+                    { id: 2, label: 'الشروط والأحكام', color: '#334155', link: '#' },
+                    { id: 3, label: 'الدعم الفني', color: '#4f46e5', link: '#' }
+                ],
+                sections: [
+                    {
+                        id: 1,
+                        title: 'خدماتنا المميزة',
+                        desc: 'نوفر لك حلولاً متكاملة لبناء المواقع الإلكترونية، المتاجر، والتطبيقات الذكية بتجربة مستخدم سلسة وتصميم جذاب.',
+                        buttons: [
+                            { id: 101, label: 'طلب خدمة جديدة', color: '#4f46e5', link: '#' },
+                            { id: 102, label: 'معرض الأعمال', color: '#06b6d4', link: '#' }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: 'لماذا تختارنا؟',
+                        desc: 'سرعة عالية في التنفيذ، كود نظيف قابل للتطوير، وتوافق تام مع الهواتف الذكية ومحركات البحث.',
+                        buttons: [
+                            { id: 201, label: 'تعرف أكثر', color: '#0f172a', link: '#' }
+                        ]
+                    }
+                ],
+                floatingBadgeEnabled: true,
+                floatingBadgeText: 'موثوق 100%',
+                floatingBadgePos: 'right',
+                whatsappEnabled: true,
+                whatsappPhone: '966500000000',
+                whatsappMsg: 'مرحباً، أود الاستفسار عن خدماتكم',
+                welcomeEnabled: true,
+                welcomeText: 'أهلاً وسهلاً بك في موقعنا! يسعدنا زيارتك ويمكنك تصفح أحدث العروض والخدمات.',
+                mediaImages: [],
+                mediaVideos: [],
+                broadcastLogo: '',
+                broadcastLogoPosition: 'top-right',
+                broadcastLogoSize: 60,
+                broadcastLogoCorner: 'rounded'
+            };
+
+            const STORAGE_KEY = 'siteBuilderWorkspace_v1';
+            const TAB_KEYS = ['general', 'typography', 'ads-banners', 'nav-buttons', 'sections', 'floating', 'media', 'templates', 'broadcast', 'workspace'];
+
+            function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+            function cleanText(val, max) { return typeof val === 'string' ? val.slice(0, max) : ''; }
+
+            function normalizeState(parsed) {
+                if (!parsed || typeof parsed !== 'object') return clone(defaultState);
+                const merged = Object.assign({}, clone(defaultState), parsed);
+                merged.banners = Array.isArray(parsed.banners) ? parsed.banners : defaultState.banners.slice();
+                merged.ads = Array.isArray(parsed.ads) ? parsed.ads : defaultState.ads.slice();
+                merged.topButtons = Array.isArray(parsed.topButtons) ? parsed.topButtons : defaultState.topButtons.slice();
+                merged.bottomButtons = Array.isArray(parsed.bottomButtons) ? parsed.bottomButtons : defaultState.bottomButtons.slice();
+                merged.sections = Array.isArray(parsed.sections) ? parsed.sections : defaultState.sections.slice();
+                merged.mediaImages = Array.isArray(parsed.mediaImages) ? parsed.mediaImages : [];
+                merged.mediaVideos = [];
+                return merged;
+            }
+
+            function makePanel(id, name, links) {
+                const s = clone(defaultState);
+                s.title = name;
+                return { id: id, name: name, state: s, pageLinks: links.map(function (l, i) { return { id: i + 1, label: l[0], link: l[1] }; }) };
+            }
+
+            function defaultWorkspace() {
+                return {
+                    brandTitle: '',
+                    brandSub: '',
+                    tabNames: {},
+                    activeId: 1,
+                    panels: [
+                        makePanel(1, 'لوحة الرئيسية', [['الصفحة الرئيسية', '/'], ['لوحة الموقع', '/admin']]),
+                        makePanel(2, 'لوحة البث', [['صفحة البث', '/bth'], ['لوحة البث', '/bth-dashboard']]),
+                        makePanel(3, 'لوحة قنوات بي ان', [['صفحة قنوات بي ان', '/bein'], ['لوحة القنوات', '/control']])
+                    ]
+                };
+            }
+
+            // Returns null when the data holds no usable panel, so a bad file never wipes saved work.
+            function normalizeWorkspace(parsed) {
+                if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.panels)) return null;
+                const ws = { brandTitle: cleanText(parsed.brandTitle, 80), brandSub: cleanText(parsed.brandSub, 140), tabNames: {}, activeId: 0, panels: [] };
+                const names = parsed.tabNames && typeof parsed.tabNames === 'object' ? parsed.tabNames : {};
+                TAB_KEYS.forEach(function (k) { const v = cleanText(names[k], 60).trim(); if (v) ws.tabNames[k] = v; });
+                parsed.panels.forEach(function (p) {
+                    if (!p || typeof p !== 'object') return;
+                    const id = ws.panels.length + 1;
+                    const links = (Array.isArray(p.pageLinks) ? p.pageLinks : []).filter(function (l) { return l && typeof l === 'object'; });
+                    ws.panels.push({
+                        id: id,
+                        name: cleanText(p.name, 60) || 'لوحة',
+                        state: normalizeState(p.state),
+                        pageLinks: links.map(function (l, i) { return { id: i + 1, label: cleanText(l.label, 60), link: cleanText(l.link, 500) }; })
+                    });
+                    if (p.id === parsed.activeId) ws.activeId = id;
+                });
+                if (!ws.panels.length) return null;
+                if (!ws.activeId) ws.activeId = ws.panels[0].id;
+                return ws;
+            }
+
+            function loadWorkspace() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    return (raw && normalizeWorkspace(JSON.parse(raw))) || defaultWorkspace();
+                } catch (err) {
+                    return defaultWorkspace();
+                }
+            }
+
+            function serializeWorkspace() {
+                return JSON.stringify(Object.assign({}, workspace, {
+                    panels: workspace.panels.map(function (p) {
+                        return Object.assign({}, p, { state: Object.assign({}, p.state, { mediaVideos: [] }) });
+                    })
+                }));
+            }
+
+            let workspace = loadWorkspace();
+            function activePanel() {
+                return workspace.panels.find(function (p) { return p.id === workspace.activeId; }) || workspace.panels[0];
+            }
+            // `state` always points at the open panel's settings, so every existing editor writes into that panel.
+            let state = activePanel().state;
+            let appLang = 'ar';
+            let appTheme = 'light';
+            try {
+                appLang = localStorage.getItem('dashboardLang') === 'en' ? 'en' : 'ar';
+                appTheme = localStorage.getItem('dashboardTheme') === 'dark' ? 'dark' : 'light';
+            } catch (e) {}
+
+            let screenStream = null;
+            let isBroadcasting = false;
+            let broadcastSeconds = 0;
+            let broadcastTimerInterval = null;
+            let broadcastViewers = 14;
+
+            const i18n = {
+                ar: {
+                    langBtn: 'EN',
+                    brandTitle: 'منصة التحكم الشاملة',
+                    brandSub: 'إدارة المواقع والتطبيقات مع معاينة حية فورية',
+                    saved: 'محفوظ تلقائياً',
+                    reset: 'إعادة تعيين',
+                    save: 'حفظ',
+                    viewEditor: 'لوحة الإعدادات',
+                    viewPreview: 'المعاينة الحية',
+                    sidebarTitle: 'أقسام اللوحة',
+                    sidebarFooter: 'المعاينة الحية نشطة',
+                    tabs: {
+                        general: 'الهوية والإعدادات',
+                        typography: 'الخطوط والتنسيق',
+                        'ads-banners': 'الإعلانات والبنرات والهيدر',
+                        'nav-buttons': 'الأزرار العلوية والسفلية',
+                        sections: 'الأقسام والأزرار',
+                        floating: 'العناصر العائمة والترحيب',
+                        media: 'مكتبة الوسائط',
+                        templates: 'قوالب التصميم',
+                        broadcast: 'البث',
+                        workspace: 'إعدادات اللوحة والأسماء'
+                    },
+                    shareStart: 'بدء مشاركة الشاشة',
+                    shareStop: 'إيقاف المشاركة',
+                    liveStart: 'بدء البث للجمهور',
+                    liveStop: 'إنهاء البث',
+                    pipBtn: 'تصغير الشاشة (صورة داخل صورة)',
+                    liveNow: 'مباشر الآن',
+                    offline: 'غير متصل',
+                    sharing: 'جاري مشاركة الشاشة',
+                    liveBannerTitle: 'بث مباشر نشط الآن للجمهور',
+                    viewersWord: 'مشاهد',
+                    rights: 'جميع الحقوق محفوظة',
+                    welcomeTitle: 'أهلاً بك!',
+                    welcomeOk: 'حسناً',
+                    noItems: 'لا توجد عناصر حالياً'
+                },
+                en: {
+                    langBtn: 'عربي',
+                    brandTitle: 'Control Dashboard',
+                    brandSub: 'Manage websites & apps with instant live preview',
+                    saved: 'Auto-saved',
+                    reset: 'Reset',
+                    save: 'Save',
+                    viewEditor: 'Settings Panel',
+                    viewPreview: 'Live Preview',
+                    sidebarTitle: 'Menu',
+                    sidebarFooter: 'Live preview active',
+                    tabs: {
+                        general: 'Site Identity',
+                        typography: 'Fonts & Styling',
+                        'ads-banners': 'Ads, Banners & Header',
+                        'nav-buttons': 'Header & Footer Buttons',
+                        sections: 'Dynamic Sections',
+                        floating: 'Floating & Welcome',
+                        media: 'Media Library',
+                        templates: 'Design Templates',
+                        broadcast: 'Broadcast',
+                        workspace: 'Panel Settings & Names'
+                    },
+                    shareStart: 'Start Screen Share',
+                    shareStop: 'Stop Sharing',
+                    liveStart: 'Start Live Broadcast',
+                    liveStop: 'End Broadcast',
+                    pipBtn: 'Picture-in-Picture',
+                    liveNow: 'LIVE NOW',
+                    offline: 'Offline',
+                    sharing: 'Sharing Screen',
+                    liveBannerTitle: 'Live broadcast is active for audience',
+                    viewersWord: 'viewers',
+                    rights: 'All rights reserved',
+                    welcomeTitle: 'Welcome!',
+                    welcomeOk: 'Got it',
+                    noItems: 'No items yet'
+                }
+            };
+
+            function safeIcons() {
+                try {
+                    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                        window.lucide.createIcons();
+                    }
+                } catch (e) {}
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(msg, type) {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const toast = document.createElement('div');
+                const cls = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+                toast.className = cls + ' toast-enter px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-auto';
+                toast.innerHTML = '<i data-lucide="' + (type === 'error' ? 'alert-circle' : 'check-circle') + '" class="w-4 h-4 shrink-0"></i><span>' + escapeHtml(msg) + '</span>';
+                container.appendChild(toast);
+                safeIcons();
+                setTimeout(function () { toast.remove(); }, 2800);
+            }
+
+            function setText(id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            }
+
+            window.saveToLocalStorage = function (notify) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, serializeWorkspace());
+                    if (notify) showToast(appLang === 'ar' ? 'تم حفظ التغييرات بنجاح' : 'Changes saved successfully');
+                } catch (e) {
+                    if (notify) showToast(appLang === 'ar' ? 'حجم الملفات كبير للتخزين المحلي' : 'Storage limit reached', 'error');
+                }
+            };
+
+            window.resetAllSettings = function () {
+                const panel = activePanel();
+                if (!window.confirm(appLang === 'ar' ? 'إعادة تعيين «' + panel.name + '» فقط؟ بقية اللوحات لا تتغير.' : 'Reset "' + panel.name + '" only? Other panels stay unchanged.')) return;
+                state = clone(defaultState);
+                state.title = panel.name;
+                panel.state = state;
+                saveToLocalStorage();
+                syncInputsFromState();
+                showToast(appLang === 'ar' ? 'تمت إعادة تعيين هذه اللوحة' : 'This panel was reset');
+            };
+
+            function applyLanguageUI() {
+                const t = i18n[appLang];
+                document.documentElement.dir = appLang === 'ar' ? 'rtl' : 'ltr';
+                document.documentElement.lang = appLang;
+
+                setText('langToggleLabel', t.langBtn);
+                applyBrandUI();
+                setText('btnAddPanelLabel', appLang === 'ar' ? 'لوحة جديدة' : 'New panel');
+                setText('pageLinksTitle', appLang === 'ar' ? 'صفحات اللوحة' : 'Panel pages');
+                setText('pageLinksEditBtn', appLang === 'ar' ? 'تعديل' : 'Edit');
+                setText('saveIndicatorText', t.saved);
+                setText('btnResetLabel', t.reset);
+                setText('btnSaveLabel', t.save);
+                setText('viewEditorLabel', t.viewEditor);
+                setText('viewPreviewLabel', t.viewPreview);
+                setText('sidebarMobileTitle', t.sidebarTitle);
+                setText('sidebarFooterText', t.sidebarFooter);
+                setText('btnPipText', t.pipBtn);
+                setText('monitorLiveText', t.liveNow);
+                setText('welcomeModalTitle', t.welcomeTitle);
+                setText('welcomeModalBtn', t.welcomeOk);
+
+                applyTabLabels();
+                renderTabNamesManager();
+
+                updateBroadcastUI();
+                renderLivePreview();
+                safeIcons();
+            }
+
+            window.toggleLanguage = function () {
+                appLang = appLang === 'ar' ? 'en' : 'ar';
+                try { localStorage.setItem('dashboardLang', appLang); } catch (e) {}
+                applyLanguageUI();
+                showToast(appLang === 'ar' ? 'تم التبديل إلى العربية' : 'Switched to English');
+            };
+
+            function applyThemeUI() {
+                const isDark = appTheme === 'dark';
+                document.body.classList.toggle('dark-mode', isDark);
+                const icon = document.getElementById('themeToggleIcon');
+                if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                const btn = document.getElementById('themeToggleBtn');
+                if (btn) {
+                    btn.className = isDark
+                        ? 'flex items-center justify-center p-2 text-amber-300 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 transition active:scale-95'
+                        : 'flex items-center justify-center p-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl border border-slate-200 transition active:scale-95';
+                }
+                renderLivePreview();
+                safeIcons();
+            }
+
+            window.toggleTheme = function () {
+                appTheme = appTheme === 'light' ? 'dark' : 'light';
+                try { localStorage.setItem('dashboardTheme', appTheme); } catch (e) {}
+                applyThemeUI();
+                showToast(appTheme === 'dark' ? (appLang === 'ar' ? 'تم تفعيل الوضع الليلي' : 'Dark mode enabled') : (appLang === 'ar' ? 'تم تفعيل الوضع النهاري' : 'Light mode enabled'));
+            };
+
+            window.switchTab = function (tabId) {
+                document.querySelectorAll('.tab-content').forEach(function (el) { el.classList.add('hidden'); });
+                const target = document.getElementById('tab-' + tabId);
+                if (target) target.classList.remove('hidden');
+                document.querySelectorAll('.tab-btn').forEach(function (btn) { btn.classList.remove('active'); });
+                const activeBtn = document.querySelector('[data-tab="' + tabId + '"]');
+                if (activeBtn) activeBtn.classList.add('active');
+                if (window.innerWidth < 1024) toggleSidebar(true);
+            };
+
+            window.toggleSidebar = function (forceClose) {
+                const sb = document.getElementById('sidebar');
+                const bd = document.getElementById('sidebarBackdrop');
+                if (!sb || !bd) return;
+                if (forceClose === true) {
+                    sb.classList.add('sidebar-closed');
+                    bd.classList.add('hidden');
+                } else {
+                    sb.classList.toggle('sidebar-closed');
+                    bd.classList.toggle('hidden');
+                }
+            };
+
+            window.switchMobileView = function (view) {
+                const editor = document.getElementById('editorPanel');
+                const preview = document.getElementById('previewPanel');
+                const btnEd = document.getElementById('viewEditorBtn');
+                const btnPr = document.getElementById('viewPreviewBtn');
+                if (!editor || !preview) return;
+                if (view === 'editor') {
+                    editor.classList.remove('hidden');
+                    preview.classList.add('hidden');
+                    preview.classList.remove('flex');
+                    btnEd.className = 'active-mobile-btn flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-sm transition active:scale-[0.98]';
+                    btnPr.className = 'flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold text-slate-600 transition active:scale-[0.98]';
+                } else {
+                    editor.classList.add('hidden');
+                    preview.classList.remove('hidden');
+                    preview.classList.add('flex');
+                    btnPr.className = 'active-mobile-btn flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold bg-white text-indigo-600 shadow-sm transition active:scale-[0.98]';
+                    btnEd.className = 'flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold text-slate-600 transition active:scale-[0.98]';
+                    renderLivePreview();
+                }
+            };
+
+            window.setPreviewDevice = function (dev) {
+                const frame = document.getElementById('previewFrame');
+                const dBtn = document.getElementById('devDesktop');
+                const mBtn = document.getElementById('devMobile');
+                if (!frame) return;
+                if (dev === 'mobile') {
+                    frame.style.maxWidth = 'min(100%, 375px)';
+                    mBtn.className = 'p-2 rounded-lg bg-indigo-50 text-indigo-600 transition';
+                    dBtn.className = 'p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition';
+                } else {
+                    frame.style.maxWidth = '100%';
+                    dBtn.className = 'p-2 rounded-lg bg-indigo-50 text-indigo-600 transition';
+                    mBtn.className = 'p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition';
+                }
+            };
+
+            function syncInputsFromState() {
+                const setVal = function (id, val) { const el = document.getElementById(id); if (el) el.value = val; };
+                const setChk = function (id, val) { const el = document.getElementById(id); if (el) el.checked = !!val; };
+
+                setVal('siteTitleInput', state.title);
+                setVal('primaryColorInput', state.primaryColor);
+                setVal('secondaryColorInput', state.secondaryColor);
+                setVal('bgColorInput', state.bgColor);
+                setVal('bgGradStartInput', state.bgGradStart);
+                setVal('bgGradEndInput', state.bgGradEnd);
+                setVal('rainIntensityInput', state.rainIntensity);
+                setText('rainIntensityVal', state.rainIntensity);
+                setVal('fontFamilySelect', state.fontFamily);
+                setVal('fontColorInput', state.fontColor);
+                setVal('fontSizeInput', state.fontSize);
+                setText('fontSizeVal', state.fontSize + 'px');
+                setChk('headerEnabledToggle', state.headerEnabled);
+                setVal('headerTextInput', state.headerText);
+                setChk('headerStickyToggle', state.headerSticky);
+                setChk('floatingBadgeToggle', state.floatingBadgeEnabled);
+                setVal('floatingBadgeText', state.floatingBadgeText);
+                setVal('floatingBadgePos', state.floatingBadgePos);
+                setChk('whatsappToggle', state.whatsappEnabled);
+                setVal('whatsappPhone', state.whatsappPhone);
+                setVal('whatsappMsg', state.whatsappMsg);
+                setChk('welcomeToggle', state.welcomeEnabled);
+                setVal('welcomeText', state.welcomeText);
+                setVal('broadcastLogoPosition', state.broadcastLogoPosition);
+                setVal('broadcastLogoSize', state.broadcastLogoSize);
+                setVal('broadcastLogoCorner', state.broadcastLogoCorner);
+                setText('broadcastLogoSizeVal', state.broadcastLogoSize + 'px');
+
+                updateLogoPreviewBox();
+                updateAppImagePreviewBox();
+                updateBroadcastLogoPreviewBox();
+                updateBgButtonsUI();
+                updateFormatButtonsUI();
+                renderBannersManager();
+                renderAdsManager();
+                renderNavButtonsManager('top');
+                renderNavButtonsManager('bottom');
+                renderSectionsManager();
+                renderMediaGrids();
+                renderLivePreview();
+                applyFaviconAndAppIcon();
+            }
+
+            function updateLogoPreviewBox() {
+                const box = document.getElementById('logoPreviewBox');
+                if (!box) return;
+                box.innerHTML = state.logo
+                    ? '<img src="' + state.logo + '" class="w-full h-full object-contain p-1">'
+                    : '<span class="text-xs text-slate-400">—</span>';
+            }
+
+            function updateAppImagePreviewBox() {
+                const box = document.getElementById('appImagePreviewBox');
+                if (!box) return;
+                box.innerHTML = state.appImage
+                    ? '<img src="' + state.appImage + '" class="w-full h-full object-contain p-1">'
+                    : '<span class="text-xs text-slate-400">—</span>';
+            }
+
+            function updateBroadcastLogoPreviewBox() {
+                const box = document.getElementById('broadcastLogoPreviewBox');
+                if (!box) return;
+                box.innerHTML = state.broadcastLogo
+                    ? '<img src="' + state.broadcastLogo + '" class="w-full h-full object-contain p-1">'
+                    : '<span class="text-xs text-slate-400">—</span>';
+                updateBroadcastLogoOverlay();
+            }
+
+            function updateBroadcastLogoOverlay() {
+                const overlay = document.getElementById('broadcastLogoOverlay');
+                const img = document.getElementById('broadcastLogoImage');
+                if (!overlay || !img) return;
+                if (state.broadcastLogo) {
+                    img.src = state.broadcastLogo;
+                    overlay.classList.remove('hidden');
+                    const pos = state.broadcastLogoPosition;
+                    if (pos === 'top-right') { overlay.style.top='12px'; overlay.style.right='12px'; overlay.style.bottom=''; overlay.style.left=''; }
+                    else if (pos === 'top-left') { overlay.style.top='12px'; overlay.style.left='12px'; overlay.style.right=''; overlay.style.bottom=''; }
+                    else if (pos === 'bottom-right') { overlay.style.bottom='12px'; overlay.style.right='12px'; overlay.style.top=''; overlay.style.left=''; }
+                    else if (pos === 'bottom-left') { overlay.style.bottom='12px'; overlay.style.left='12px'; overlay.style.top=''; overlay.style.right=''; }
+                    img.style.width = state.broadcastLogoSize + 'px';
+                    img.style.height = state.broadcastLogoSize + 'px';
+                    img.style.borderRadius = state.broadcastLogoCorner === 'square' ? '0' : (state.broadcastLogoCorner === 'rounded' ? '8px' : '16px');
+                } else {
+                    overlay.classList.add('hidden');
+                }
+            }
+
+            // Apply favicon + app icon dynamically
+            function applyFaviconAndAppIcon() {
+                // Favicon
+                let fav = document.querySelector('link[rel="icon"]');
+                if (!fav) {
+                    fav = document.createElement('link');
+                    fav.rel = 'icon';
+                    document.head.appendChild(fav);
+                }
+                fav.href = state.appImage || state.logo || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>';
+
+                // Apple touch icon
+                let apple = document.querySelector('link[rel="apple-touch-icon"]');
+                if (!apple) {
+                    apple = document.createElement('link');
+                    apple.rel = 'apple-touch-icon';
+                    document.head.appendChild(apple);
+                }
+                if (state.appImage) apple.href = state.appImage;
+            }
+
+            window.deleteLogo = function () {
+                state.logo = '';
+                updateLogoPreviewBox();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+
+            window.deleteAppImage = function () {
+                state.appImage = '';
+                updateAppImagePreviewBox();
+                applyFaviconAndAppIcon();
+                saveToLocalStorage(false);
+            };
+
+            window.deleteBroadcastLogo = function () {
+                state.broadcastLogo = '';
+                updateBroadcastLogoPreviewBox();
+                saveToLocalStorage(false);
+            };
+
+            window.applyNeon = function (which, c1, c2) {
+                if (which === 'primary') {
+                    state.primaryColor = c1;
+                    state.secondaryColor = c2;
+                    const p = document.getElementById('primaryColorInput');
+                    const s = document.getElementById('secondaryColorInput');
+                    if (p) p.value = c1;
+                    if (s) s.value = c2;
+                    renderLivePreview();
+                    saveToLocalStorage(false);
+                    showToast(appLang === 'ar' ? 'تم تطبيق اللون اللامع' : 'Glossy color applied');
+                }
+            };
+
+            // Templates
+            window.applyTemplate = function (key) {
+                const templates = {
+                    gold: {
+                        title: 'متجر ذهبي فاخر',
+                        primaryColor: '#b8860b',
+                        secondaryColor: '#ffd700',
+                        bgType: 'gradient',
+                        bgGradStart: '#000000',
+                        bgGradEnd: '#3a2600',
+                        fontColor: '#ffe9a8',
+                        headerText: '✨ فخامة ذهبية — خصم 30% على جميع الباقات ✨',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'الرئيسية', color: '#b8860b', link: '#' },
+                            { id: 2, label: 'العروض', color: '#ffd700', link: '#' },
+                            { id: 3, label: 'تواصل', color: '#3a2600', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'خدمات فاخرة', desc: 'نقدم لك تجربة استثنائية بتفاصيل ذهبية.', buttons: [{ id: 101, label: 'اطلب الآن', color: '#b8860b', link: '#' }] }
+                        ]
+                    },
+                    silver: {
+                        title: 'موقع فضي أنيق',
+                        primaryColor: '#64748b',
+                        secondaryColor: '#c0c0c0',
+                        bgType: 'gradient',
+                        bgGradStart: '#0f172a',
+                        bgGradEnd: '#334155',
+                        fontColor: '#e2e8f0',
+                        headerText: '✨ تصميم فضي أنيق بلمسة عصرية ✨',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'الرئيسية', color: '#64748b', link: '#' },
+                            { id: 2, label: 'الخدمات', color: '#c0c0c0', link: '#' },
+                            { id: 3, label: 'تواصل', color: '#0f172a', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'حلول فضية', desc: 'تصميم نظيف وأنيق بلمسة فضية.', buttons: [{ id: 101, label: 'ابدأ', color: '#64748b', link: '#' }] }
+                        ]
+                    },
+                    cyber: {
+                        title: 'Cyber Neon',
+                        primaryColor: '#06b6d4',
+                        secondaryColor: '#ec4899',
+                        bgType: 'gradient',
+                        bgGradStart: '#0a0a1f',
+                        bgGradEnd: '#1a0f2e',
+                        fontColor: '#f0f9ff',
+                        headerText: '⚡ مستقبل رقمي — تجربة سايبر نيون ⚡',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'Home', color: '#06b6d4', link: '#' },
+                            { id: 2, label: 'Services', color: '#ec4899', link: '#' },
+                            { id: 3, label: 'Contact', color: '#1e1b4b', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'Cyber Solutions', desc: 'حلول رقمية مستقبلية بأسلوب سايبر نيون.', buttons: [{ id: 101, label: 'Launch', color: '#06b6d4', link: '#' }] }
+                        ]
+                    },
+                    rain: {
+                        title: 'ممطر هادئ',
+                        primaryColor: '#475569',
+                        secondaryColor: '#94a3b8',
+                        bgType: 'rain',
+                        bgGradStart: '#1e293b',
+                        bgGradEnd: '#475569',
+                        fontColor: '#e2e8f0',
+                        rainIntensity: 0.65,
+                        headerText: '☔ أجواء ممطرة هادئة وتصميم أنيق ☔',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'الرئيسية', color: '#475569', link: '#' },
+                            { id: 2, label: 'الخدمات', color: '#94a3b8', link: '#' },
+                            { id: 3, label: 'تواصل', color: '#1e293b', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'أجواء هادئة', desc: 'تصميم ممطر هادئ يمنحك تجربة مريحة.', buttons: [{ id: 101, label: 'اكتشف', color: '#475569', link: '#' }] }
+                        ]
+                    },
+                    purple: {
+                        title: 'ملكي بنفسجي',
+                        primaryColor: '#a855f7',
+                        secondaryColor: '#d8b4fe',
+                        bgType: 'gradient',
+                        bgGradStart: '#2e1065',
+                        bgGradEnd: '#1e1b4b',
+                        fontColor: '#f5f3ff',
+                        headerText: '👑 فخامة بنفسجية — تجربة ملكية 👑',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'الرئيسية', color: '#a855f7', link: '#' },
+                            { id: 2, label: 'الخدمات', color: '#d8b4fe', link: '#' },
+                            { id: 3, label: 'تواصل', color: '#2e1065', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'خدمات ملكية', desc: 'تجربة فاخرة بلمسة بنفسجية.', buttons: [{ id: 101, label: 'ابدأ', color: '#a855f7', link: '#' }] }
+                        ]
+                    },
+                    emerald: {
+                        title: 'زمردي طبيعي',
+                        primaryColor: '#10b981',
+                        secondaryColor: '#d9f99d',
+                        bgType: 'gradient',
+                        bgGradStart: '#064e3b',
+                        bgGradEnd: '#14532d',
+                        fontColor: '#f0fdf4',
+                        headerText: '🌿 طبيعي منعش — ألوان زمردية 🌿',
+                        headerEnabled: true,
+                        topButtons: [
+                            { id: 1, label: 'الرئيسية', color: '#10b981', link: '#' },
+                            { id: 2, label: 'الخدمات', color: '#d9f99d', link: '#' },
+                            { id: 3, label: 'تواصل', color: '#064e3b', link: '#' }
+                        ],
+                        sections: [
+                            { id: 1, title: 'حلول طبيعية', desc: 'تصميم منعش بألوان زمردية.', buttons: [{ id: 101, label: 'اكتشف', color: '#10b981', link: '#' }] }
+                        ]
+                    }
+                };
+                const tpl = templates[key];
+                if (!tpl) return;
+                Object.assign(state, tpl);
+                syncInputsFromState();
+                renderLivePreview();
+                saveToLocalStorage(false);
+                showToast(appLang === 'ar' ? 'تم تطبيق القالب بنجاح' : 'Template applied');
+            };
+
+            window.setBgType = function (type) {
+                state.bgType = type;
+                updateBgButtonsUI();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+
+            function updateBgButtonsUI() {
+                ['color', 'gradient', 'image', 'rain'].forEach(function (t) {
+                    const key = t.charAt(0).toUpperCase() + t.slice(1);
+                    const btn = document.getElementById('bgBtn' + key);
+                    const ctrl = document.getElementById('bg' + key + 'Controls');
+                    if (!btn || !ctrl) return;
+                    if (state.bgType === t) {
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border bg-indigo-600 text-white border-indigo-600 transition';
+                        ctrl.classList.remove('hidden');
+                    } else {
+                        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-300 transition';
+                        ctrl.classList.add('hidden');
+                    }
+                });
+            }
+
+            window.deleteBgImage = function () {
+                state.bgImage = '';
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+
+            window.toggleFormat = function (fmt) {
+                state[fmt] = !state[fmt];
+                updateFormatButtonsUI();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+
+            window.setTextAlign = function (align) {
+                state.textAlign = align;
+                updateFormatButtonsUI();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+
+            function updateFormatButtonsUI() {
+                const styleBtn = function (id, active) {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.className = active
+                        ? 'px-4 py-2 rounded-xl border border-indigo-600 bg-indigo-600 text-white text-sm font-bold transition'
+                        : 'px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm transition';
+                };
+                styleBtn('fmtBold', state.bold);
+                styleBtn('fmtItalic', state.italic);
+                styleBtn('fmtUnderline', state.underline);
+
+                ['right', 'center', 'left'].forEach(function (a) {
+                    const btn = document.getElementById('align' + a.charAt(0).toUpperCase() + a.slice(1));
+                    if (!btn) return;
+                    btn.className = state.textAlign === a
+                        ? 'flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-indigo-600 bg-indigo-600 text-white text-xs sm:text-sm font-semibold transition'
+                        : 'flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-600 text-xs sm:text-sm font-semibold transition';
+                });
+            }
+
+            window.addBanner = function () {
+                state.banners.push({ id: Date.now(), headline: 'عنوان البنر الجديد', subtitle: 'وصف مختصر يظهر أسفل العنوان', cta: 'اكتشف المزيد', link: '#', image: '' });
+                renderBannersManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.deleteBanner = function (id) {
+                state.banners = state.banners.filter(function (b) { return b.id !== id; });
+                renderBannersManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.updateBannerField = function (id, field, val) {
+                const b = state.banners.find(function (x) { return x.id === id; });
+                if (b) { b[field] = val; renderLivePreview(); saveToLocalStorage(false); }
+            };
+            window.uploadBannerImage = function (id, e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    updateBannerField(id, 'image', ev.target.result);
+                    renderBannersManager();
+                };
+                reader.readAsDataURL(file);
+            };
+            function renderBannersManager() {
+                const c = document.getElementById('bannersList');
+                if (!c) return;
+                if (!state.banners.length) { c.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">' + i18n[appLang].noItems + '</p>'; return; }
+                c.innerHTML = state.banners.map(function (b, i) {
+                    return '<div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">'
+                        + '<div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-500">#' + (i + 1) + '</span>'
+                        + '<button type="button" onclick="deleteBanner(' + b.id + ')" class="text-rose-600 p-1 hover:bg-rose-100 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>'
+                        + '<input type="text" value="' + escapeHtml(b.headline) + '" oninput="updateBannerField(' + b.id + ', \'headline\', this.value)" placeholder="عنوان البنر" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '<input type="text" value="' + escapeHtml(b.subtitle || '') + '" oninput="updateBannerField(' + b.id + ', \'subtitle\', this.value)" placeholder="وصف فرعي" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '<div class="flex flex-wrap items-center gap-2">'
+                        + '<input type="text" value="' + escapeHtml(b.cta) + '" oninput="updateBannerField(' + b.id + ', \'cta\', this.value)" placeholder="نص الزر" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '<label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-[11px] font-bold"><i data-lucide="image" class="w-3.5 h-3.5"></i> صورة<input type="file" accept="image/*" class="hidden" onchange="uploadBannerImage(' + b.id + ', event)"></label>'
+                        + '</div>'
+                        + '<div class="flex items-center gap-1.5">'
+                        + '<i data-lucide="link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>'
+                        + '<input type="text" dir="ltr" value="' + escapeHtml(b.link || '') + '" oninput="updateBannerField(' + b.id + ', \'link\', this.value)" placeholder="https://example.com" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white outline-none font-mono">'
+                        + '</div>'
+                        + '</div>';
+                }).join('');
+                safeIcons();
+            }
+
+            window.addAd = function () {
+                state.ads.push({ id: Date.now(), title: 'إعلان جديد', text: 'تفاصيل الإعلان تظهر هنا', active: true });
+                renderAdsManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.deleteAd = function (id) {
+                state.ads = state.ads.filter(function (a) { return a.id !== id; });
+                renderAdsManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.updateAdField = function (id, field, val) {
+                const a = state.ads.find(function (x) { return x.id === id; });
+                if (a) { a[field] = val; renderLivePreview(); saveToLocalStorage(false); }
+            };
+            function renderAdsManager() {
+                const c = document.getElementById('adsList');
+                if (!c) return;
+                if (!state.ads.length) { c.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">' + i18n[appLang].noItems + '</p>'; return; }
+                c.innerHTML = state.ads.map(function (a) {
+                    return '<div class="sub-box p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">'
+                        + '<div class="flex items-center justify-between"><label class="flex items-center gap-2 text-xs font-bold cursor-pointer"><input type="checkbox" ' + (a.active ? 'checked' : '') + ' onchange="updateAdField(' + a.id + ', \'active\', this.checked)" class="accent-emerald-600"> مفعل</label>'
+                        + '<button type="button" onclick="deleteAd(' + a.id + ')" class="text-rose-600 p-1 hover:bg-rose-100 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>'
+                        + '<input type="text" value="' + escapeHtml(a.title) + '" oninput="updateAdField(' + a.id + ', \'title\', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '<input type="text" value="' + escapeHtml(a.text) + '" oninput="updateAdField(' + a.id + ', \'text\', this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '</div>';
+                }).join('');
+                safeIcons();
+            }
+
+            window.addNavButton = function (pos) {
+                const key = pos === 'top' ? 'topButtons' : 'bottomButtons';
+                state[key].push({ id: Date.now(), label: pos === 'top' ? 'زر جديد' : 'رابط', color: state.primaryColor, link: '#' });
+                renderNavButtonsManager(pos);
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.deleteNavButton = function (pos, id) {
+                const key = pos === 'top' ? 'topButtons' : 'bottomButtons';
+                state[key] = state[key].filter(function (b) { return b.id !== id; });
+                renderNavButtonsManager(pos);
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.updateNavButton = function (pos, id, field, val) {
+                const key = pos === 'top' ? 'topButtons' : 'bottomButtons';
+                const b = state[key].find(function (x) { return x.id === id; });
+                if (b) { b[field] = val; renderLivePreview(); saveToLocalStorage(false); }
+            };
+            function renderNavButtonsManager(pos) {
+                const key = pos === 'top' ? 'topButtons' : 'bottomButtons';
+                const c = document.getElementById(pos + 'ButtonsList');
+                if (!c) return;
+                c.innerHTML = state[key].map(function (b) {
+                    return '<div class="sub-box p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">'
+                        + '<div class="flex items-center gap-2">'
+                        + '<input type="text" value="' + escapeHtml(b.label) + '" oninput="updateNavButton(\'' + pos + '\', ' + b.id + ', \'label\', this.value)" placeholder="نص الزر" class="flex-1 min-w-[90px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                        + '<input type="color" value="' + escapeHtml(b.color) + '" oninput="updateNavButton(\'' + pos + '\', ' + b.id + ', \'color\', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0">'
+                        + '<button type="button" onclick="deleteNavButton(\'' + pos + '\', ' + b.id + ')" class="text-rose-600 p-1.5 hover:bg-rose-100 rounded-lg shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
+                        + '</div>'
+                        + '<div class="flex items-center gap-1.5">'
+                        + '<i data-lucide="link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>'
+                        + '<input type="text" dir="ltr" value="' + escapeHtml(b.link || '') + '" oninput="updateNavButton(\'' + pos + '\', ' + b.id + ', \'link\', this.value)" placeholder="https://example.com" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white outline-none font-mono">'
+                        + '</div>'
+                        + '</div>';
+                }).join('');
+                safeIcons();
+            }
+
+            window.addSection = function () {
+                state.sections.push({
+                    id: Date.now(),
+                    title: 'قسم جديد',
+                    desc: 'وصف القسم يظهر هنا ويمكنك إضافة أزرار بداخله.',
+                    buttons: [{ id: Date.now() + 1, label: 'زر داخل القسم', color: state.primaryColor, link: '#' }]
+                });
+                renderSectionsManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.deleteSection = function (id) {
+                state.sections = state.sections.filter(function (s) { return s.id !== id; });
+                renderSectionsManager();
+                renderLivePreview();
+                saveToLocalStorage(false);
+            };
+            window.updateSectionField = function (id, field, val) {
+                const s = state.sections.find(function (x) { return x.id === id; });
+                if (s) { s[field] = val; renderLivePreview(); saveToLocalStorage(false); }
+            };
+            window.addButtonToSection = function (secId) {
+                const s = state.sections.find(function (x) { return x.id === secId; });
+                if (s) {
+                    s.buttons.push({ id: Date.now(), label: 'زر جديد', color: state.secondaryColor, link: '#' });
+                    renderSectionsManager();
+                    renderLivePreview();
+                    saveToLocalStorage(false);
+                }
+            };
+            window.deleteButtonFromSection = function (secId, btnId) {
+                const s = state.sections.find(function (x) { return x.id === secId; });
+                if (s) {
+                    s.buttons = s.buttons.filter(function (b) { return b.id !== btnId; });
+                    renderSectionsManager();
+                    renderLivePreview();
+                    saveToLocalStorage(false);
+                }
+            };
+            window.updateSectionButton = function (secId, btnId, field, val) {
+                const s = state.sections.find(function (x) { return x.id === secId; });
+                if (s) {
+                    const b = s.buttons.find(function (x) { return x.id === btnId; });
+                    if (b) { b[field] = val; renderLivePreview(); saveToLocalStorage(false); }
+                }
+            };
+            function renderSectionsManager() {
+                const c = document.getElementById('sectionsList');
+                if (!c) return;
+                c.innerHTML = state.sections.map(function (s, idx) {
+                    const btnsHtml = (s.buttons || []).map(function (b) {
+                        return '<div class="sub-box p-2 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">'
+                            + '<div class="flex items-center gap-2">'
+                            + '<input type="text" value="' + escapeHtml(b.label) + '" oninput="updateSectionButton(' + s.id + ', ' + b.id + ', \'label\', this.value)" placeholder="نص الزر" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white outline-none">'
+                            + '<input type="color" value="' + escapeHtml(b.color) + '" oninput="updateSectionButton(' + s.id + ', ' + b.id + ', \'color\', this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">'
+                            + '<button type="button" onclick="deleteButtonFromSection(' + s.id + ', ' + b.id + ')" class="text-rose-600 p-1 hover:bg-rose-100 rounded-lg"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>'
+                            + '</div>'
+                            + '<div class="flex items-center gap-1.5">'
+                            + '<i data-lucide="link" class="w-3 h-3 text-slate-400 shrink-0"></i>'
+                            + '<input type="text" dir="ltr" value="' + escapeHtml(b.link || '') + '" oninput="updateSectionButton(' + s.id + ', ' + b.id + ', \'link\', this.value)" placeholder="https://example.com" class="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 text-[11px] bg-white outline-none font-mono">'
+                            + '</div>'
+                            + '</div>';
+                    }).join('');
+                    return '<div class="card-box bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">'
+                        + '<div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="text-xs font-extrabold text-indigo-600">#' + (idx + 1) + '</span>'
+                        + '<button type="button" onclick="deleteSection(' + s.id + ')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i> حذف</button></div>'
+                        + '<input type="text" value="' + escapeHtml(s.title) + '" oninput="updateSectionField(' + s.id + ', \'title\', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold outline-none">'
+                        + '<textarea rows="2" oninput="updateSectionField(' + s.id + ', \'desc\', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none">' + escapeHtml(s.desc) + '</textarea>'
+                        + '<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-bold text-slate-600">الأزرار</span>'
+                        + '<button type="button" onclick="addButtonToSection(' + s.id + ')" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1 rounded-lg">+ إضافة زر</button></div>'
+                        + btnsHtml + '</div></div>';
+                }).join('');
+                safeIcons();
+            }
+
+            function renderMediaGrids() {
+                const imgGrid = document.getElementById('mediaImagesGrid');
+                if (imgGrid) {
+                    imgGrid.innerHTML = state.mediaImages.length
+                        ? state.mediaImages.map(function (src, i) {
+                            return '<div class="relative rounded-xl overflow-hidden border border-slate-200 h-24 bg-slate-100">'
+                                + '<img src="' + src + '" class="w-full h-full object-cover">'
+                                + '<button type="button" onclick="deleteMediaImage(' + i + ')" class="absolute top-1.5 end-1.5 bg-rose-600 text-white p-1 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>';
+                        }).join('')
+                        : '<p class="col-span-full text-xs text-slate-400 text-center py-3">' + i18n[appLang].noItems + '</p>';
+                }
+                const vidGrid = document.getElementById('mediaVideosGrid');
+                if (vidGrid) {
+                    vidGrid.innerHTML = state.mediaVideos.length
+                        ? state.mediaVideos.map(function (src, i) {
+                            return '<div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">'
+                                + '<video src="' + src + '" controls class="w-full h-36 object-cover"></video>'
+                                + '<button type="button" onclick="deleteMediaVideo(' + i + ')" class="absolute top-1.5 end-1.5 bg-rose-600 text-white p-1 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>';
+                        }).join('')
+                        : '<p class="col-span-full text-xs text-slate-400 text-center py-3">' + i18n[appLang].noItems + '</p>';
+                }
+                safeIcons();
+            }
+            window.deleteMediaImage = function (i) { state.mediaImages.splice(i, 1); renderMediaGrids(); saveToLocalStorage(false); };
+            window.deleteMediaVideo = function (i) { state.mediaVideos.splice(i, 1); renderMediaGrids(); };
+
+            function formatTime(secs) {
+                return String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+            }
+
+            function renderLivePreview() {
+                const root = document.getElementById('liveSiteRoot');
+                if (!root) return;
+                const t = i18n[appLang];
+                const isDark = appTheme === 'dark';
+                const slug = (state.title || 'my-site').replace(/\s+/g, '-').toLowerCase();
+                setText('previewUrlBar', 'https://' + slug + '.com');
+
+                let bgStyle = 'background-color:' + (isDark ? '#0f172a' : state.bgColor) + ';';
+                if (state.bgType === 'gradient') {
+                    bgStyle = isDark
+                        ? 'background: linear-gradient(135deg, #0f172a, #1e293b);'
+                        : 'background: linear-gradient(135deg, ' + state.bgGradStart + ', ' + state.bgGradEnd + ');';
+                } else if (state.bgType === 'image' && state.bgImage) {
+                    bgStyle = 'background:' + (isDark ? 'linear-gradient(rgba(15,23,42,0.78),rgba(15,23,42,0.78)),' : '') + 'url(\'' + state.bgImage + '\') center/cover no-repeat;';
+                } else if (state.bgType === 'rain') {
+                    bgStyle = 'background: linear-gradient(135deg, ' + state.bgGradStart + ', ' + state.bgGradEnd + ');';
+                }
+
+                const textStyle = 'font-family:' + state.fontFamily + ';'
+                    + 'color:' + (isDark ? '#f1f5f9' : state.fontColor) + ';'
+                    + 'font-size:' + state.fontSize + 'px;'
+                    + 'font-weight:' + (state.bold ? '800' : '400') + ';'
+                    + 'font-style:' + (state.italic ? 'italic' : 'normal') + ';'
+                    + 'text-decoration:' + (state.underline ? 'underline' : 'none') + ';'
+                    + 'text-align:' + state.textAlign + ';';
+
+                root.setAttribute('style', bgStyle + textStyle);
+
+                const activeAds = state.ads.filter(function (a) { return a.active; });
+                const alignJustify = state.textAlign === 'center' ? 'justify-center' : (state.textAlign === 'left' ? 'justify-end' : 'justify-start');
+                const rainClass = state.bgType === 'rain' ? ' rain-overlay' : '';
+
+                root.innerHTML = ''
+                    + (state.headerEnabled && state.headerText
+                        ? '<div class="' + (state.headerSticky ? 'sticky top-0 z-20' : '') + ' text-white text-xs py-2 px-4 text-center font-bold shadow-sm" style="background-color:' + state.primaryColor + ';">' + escapeHtml(state.headerText) + '</div>'
+                        : '')
+                    + '<div class="' + (isDark ? 'bg-slate-900/95 border-slate-800' : 'bg-white/95 border-slate-200') + ' border-b px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">'
+                    +   '<div class="flex items-center gap-2.5">'
+                    +     (state.logo
+                            ? '<img src="' + state.logo + '" class="w-9 h-9 rounded-lg object-contain border border-slate-200/60">'
+                            : '<div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-sm" style="background-color:' + state.primaryColor + ';">' + escapeHtml((state.title || 'م').charAt(0)) + '</div>')
+                    +     '<span class="font-extrabold text-base ' + (isDark ? 'text-white' : 'text-slate-900') + '">' + escapeHtml(state.title) + '</span>'
+                    +   '</div>'
+                    +   '<div class="flex flex-wrap items-center gap-1.5">'
+                    +     state.topButtons.map(function (b) {
+                            return '<a href="' + escapeHtml(b.link || '#') + '" target="_blank" class="px-3 py-1.5 rounded-lg text-white text-xs font-bold shadow-sm cursor-pointer inline-block" style="background-color:' + escapeHtml(b.color) + ';">' + escapeHtml(b.label) + '</a>';
+                          }).join('')
+                    +   '</div>'
+                    + '</div>'
+
+                    + '<div class="p-4 space-y-4 flex-1' + rainClass + '">'
+                    + state.banners.map(function (b) {
+                        const bBg = b.image
+                            ? 'linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.55)), url(\'' + b.image + '\') center/cover'
+                            : 'linear-gradient(135deg,' + state.primaryColor + ',' + state.secondaryColor + ')';
+                        return '<div class="rounded-2xl overflow-hidden shadow-md p-5 sm:p-6 text-white flex flex-col justify-center min-h-[140px]" style="background:' + bBg + ';">'
+                            + '<h3 class="text-lg font-extrabold">' + escapeHtml(b.headline) + '</h3>'
+                            + (b.subtitle ? '<p class="text-xs sm:text-sm opacity-90 mt-1.5">' + escapeHtml(b.subtitle) + '</p>' : '')
+                            + '<div class="mt-3"><a href="' + escapeHtml(b.link || '#') + '" target="_blank" class="inline-block px-4 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-bold shadow">' + escapeHtml(b.cta) + '</a></div>'
+                            + '</div>';
+                      }).join('')
+
+                    + (isBroadcasting
+                        ? '<div class="rounded-2xl bg-slate-900 text-white p-3.5 shadow-lg border border-rose-500/50 flex flex-wrap items-center justify-between gap-3">'
+                        +   '<div class="flex items-center gap-3">'
+                        +     '<div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center animate-pulse shrink-0"><i data-lucide="radio" class="w-4 h-4"></i></div>'
+                        +     '<div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-rose-600 text-[10px] font-extrabold">' + t.liveNow + '</span><span class="text-xs text-slate-300 font-mono">' + formatTime(broadcastSeconds) + '</span></div>'
+                        +     '<div class="font-bold text-xs sm:text-sm mt-0.5">' + t.liveBannerTitle + '</div></div>'
+                        +   '</div>'
+                        +   '<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-bold"><i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-400"></i><span>' + broadcastViewers + ' ' + t.viewersWord + '</span></div>'
+                        + '</div>'
+                        : '')
+
+                    + (activeAds.length
+                        ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">'
+                        + activeAds.map(function (a) {
+                            return '<div class="p-3.5 rounded-xl ' + (isDark ? 'bg-amber-950/40 border-amber-700/60' : 'bg-amber-50 border-amber-200') + ' border flex items-start gap-2.5">'
+                                + '<div class="p-2 rounded-lg bg-amber-400 text-white shrink-0"><i data-lucide="megaphone" class="w-4 h-4"></i></div>'
+                                + '<div><h4 class="font-bold text-xs ' + (isDark ? 'text-amber-200' : 'text-slate-900') + '">' + escapeHtml(a.title) + '</h4>'
+                                + '<p class="text-[11px] mt-0.5 ' + (isDark ? 'text-amber-100/80' : 'text-slate-600') + '">' + escapeHtml(a.text) + '</p></div></div>';
+                          }).join('')
+                        + '</div>'
+                        : '')
+
+                    + state.sections.map(function (s) {
+                        return '<div class="' + (isDark ? 'bg-slate-800/90 border-slate-700' : 'bg-white/95 border-slate-200') + ' rounded-2xl p-4 sm:p-5 shadow-sm border space-y-2.5">'
+                            + '<h3 class="font-extrabold text-base" style="color:' + (isDark ? '#a5b4fc' : state.primaryColor) + ';">' + escapeHtml(s.title) + '</h3>'
+                            + '<p class="text-sm opacity-90 leading-relaxed">' + escapeHtml(s.desc) + '</p>'
+                            + '<div class="flex flex-wrap gap-2 pt-1 ' + alignJustify + '">'
+                            + (s.buttons || []).map(function (b) {
+                                return '<a href="' + escapeHtml(b.link || '#') + '" target="_blank" class="px-4 py-2 rounded-xl text-white text-xs font-bold shadow-sm cursor-pointer inline-block" style="background-color:' + escapeHtml(b.color) + ';">' + escapeHtml(b.label) + '</a>';
+                              }).join('')
+                            + '</div></div>';
+                      }).join('')
+                    + '</div>'
+
+                    + '<footer class="bg-slate-900 text-white px-4 py-5 mt-2 flex flex-col items-center gap-3 text-center">'
+                    +   '<div class="flex flex-wrap justify-center gap-2">'
+                    +     state.bottomButtons.map(function (b) {
+                            return '<a href="' + escapeHtml(b.link || '#') + '" target="_blank" class="px-3 py-1 rounded-lg text-white text-xs font-bold cursor-pointer inline-block" style="background-color:' + escapeHtml(b.color) + ';">' + escapeHtml(b.label) + '</a>';
+                          }).join('')
+                    +   '</div>'
+                    +   '<p class="text-[11px] text-slate-400">' + t.rights + ' © ' + new Date().getFullYear() + ' - ' + escapeHtml(state.title) + '</p>'
+                    + '</footer>'
+
+                    + '<div class="sticky bottom-3 px-3 pb-3 pt-1 flex items-center justify-between pointer-events-none z-20 -mt-14">'
+                    +   '<div class="pointer-events-auto">'
+                    +     (state.floatingBadgeEnabled && state.floatingBadgePos === 'right'
+                            ? '<div class="px-3 py-1.5 rounded-full text-white text-xs font-bold shadow-lg flex items-center gap-1.5" style="background-color:' + state.primaryColor + ';"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>' + escapeHtml(state.floatingBadgeText) + '</span></div>'
+                            : (state.whatsappEnabled && state.floatingBadgePos === 'left'
+                                ? '<a href="https://wa.me/' + encodeURIComponent(state.whatsappPhone) + '?text=' + encodeURIComponent(state.whatsappMsg) + '" target="_blank" class="w-11 h-11 rounded-full bg-emerald-500 text-white shadow-xl flex items-center justify-center hover:scale-105 transition"><i data-lucide="message-circle" class="w-5 h-5"></i></a>'
+                                : ''))
+                    +   '</div>'
+                    +   '<div class="pointer-events-auto">'
+                    +     (state.floatingBadgeEnabled && state.floatingBadgePos === 'left'
+                            ? '<div class="px-3 py-1.5 rounded-full text-white text-xs font-bold shadow-lg flex items-center gap-1.5" style="background-color:' + state.primaryColor + ';"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>' + escapeHtml(state.floatingBadgeText) + '</span></div>'
+                            : (state.whatsappEnabled && state.floatingBadgePos === 'right'
+                                ? '<a href="https://wa.me/' + encodeURIComponent(state.whatsappPhone) + '?text=' + encodeURIComponent(state.whatsappMsg) + '" target="_blank" class="w-11 h-11 rounded-full bg-emerald-500 text-white shadow-xl flex items-center justify-center hover:scale-105 transition"><i data-lucide="message-circle" class="w-5 h-5"></i></a>'
+                                : ''))
+                    +   '</div>'
+                    + '</div>';
+
+                // Adjust rain intensity via CSS variable
+                if (state.bgType === 'rain') {
+                    const rainEl = root.querySelector('.rain-overlay');
+                    if (rainEl) {
+                        rainEl.style.setProperty('--rain-opacity', state.rainIntensity);
+                    }
+                }
+
+                safeIcons();
+            }
+
+            window.showWelcomePreviewModal = function () {
+                setText('welcomeModalText', state.welcomeText || '');
+                const modal = document.getElementById('welcomeModal');
+                if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            };
+            window.closeWelcomePreviewModal = function () {
+                const modal = document.getElementById('welcomeModal');
+                if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+            };
+
+            function updateBroadcastUI() {
+                const t = i18n[appLang];
+                const badge = document.getElementById('broadcastStatusBadge');
+                const dot = document.getElementById('sidebarLiveDot');
+                const livePill = document.getElementById('monitorLivePill');
+                const viewersPill = document.getElementById('monitorViewersPill');
+                const btnShare = document.getElementById('btnScreenShare');
+                const btnLive = document.getElementById('btnBroadcastLive');
+
+                if (isBroadcasting) {
+                    if (badge) { badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700'; badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600 animate-ping"></span> ' + t.liveNow; }
+                    if (dot) dot.classList.remove('hidden');
+                    if (livePill) { livePill.classList.remove('hidden'); livePill.classList.add('flex'); }
+                    if (viewersPill) { viewersPill.classList.remove('hidden'); viewersPill.classList.add('flex'); }
+                    if (btnLive) btnLive.className = 'flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]';
+                    setText('btnBroadcastLiveText', t.liveStop);
+                } else if (screenStream) {
+                    if (badge) { badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700'; badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span> ' + t.sharing; }
+                    if (dot) dot.classList.add('hidden');
+                    if (livePill) { livePill.classList.add('hidden'); livePill.classList.remove('flex'); }
+                    if (viewersPill) { viewersPill.classList.add('hidden'); viewersPill.classList.remove('flex'); }
+                    if (btnLive) btnLive.className = 'flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]';
+                    setText('btnBroadcastLiveText', t.liveStart);
+                } else {
+                    if (badge) { badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700'; badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-500"></span> ' + t.offline; }
+                    if (dot) dot.classList.add('hidden');
+                    if (livePill) { livePill.classList.add('hidden'); livePill.classList.remove('flex'); }
+                    if (viewersPill) { viewersPill.classList.add('hidden'); viewersPill.classList.remove('flex'); }
+                    if (btnLive) btnLive.className = 'flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]';
+                    setText('btnBroadcastLiveText', t.liveStart);
+                }
+
+                if (screenStream) {
+                    if (btnShare) btnShare.className = 'flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]';
+                    setText('btnScreenShareText', t.shareStop);
+                } else {
+                    if (btnShare) btnShare.className = 'flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md transition active:scale-[0.98]';
+                    setText('btnScreenShareText', t.shareStart);
+                }
+                safeIcons();
+            }
+
+            function stopScreenShare() {
+                const videoEl = document.getElementById('broadcastMonitorVideo');
+                const placeholder = document.getElementById('broadcastIdlePlaceholder');
+                if (screenStream) {
+                    screenStream.getTracks().forEach(function (track) { track.stop(); });
+                    screenStream = null;
+                }
+                if (videoEl) { videoEl.srcObject = null; videoEl.classList.add('hidden'); }
+                if (placeholder) placeholder.classList.remove('hidden');
+                if (document.pictureInPictureElement) {
+                    document.exitPictureInPicture().catch(function () {});
+                }
+                updateBroadcastUI();
+            }
+
+            window.toggleScreenShare = async function () {
+                const videoEl = document.getElementById('broadcastMonitorVideo');
+                const placeholder = document.getElementById('broadcastIdlePlaceholder');
+                if (screenStream) {
+                    stopScreenShare();
+                    showToast(appLang === 'ar' ? 'تم إيقاف مشاركة الشاشة' : 'Screen sharing stopped');
+                    return;
+                }
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                    showToast(appLang === 'ar' ? 'المتصفح لا يدعم مشاركة الشاشة' : 'Screen share not supported', 'error');
+                    return;
+                }
+                try {
+                    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+                    if (videoEl) { videoEl.srcObject = screenStream; videoEl.classList.remove('hidden'); }
+                    if (placeholder) placeholder.classList.add('hidden');
+                    screenStream.getVideoTracks()[0].addEventListener('ended', function () { stopScreenShare(); });
+                    updateBroadcastUI();
+                    showToast(appLang === 'ar' ? 'تم بدء مشاركة الشاشة بنجاح' : 'Screen sharing started');
+                } catch (err) {
+                    showToast(appLang === 'ar' ? 'تم إلغاء مشاركة الشاشة' : 'Screen sharing cancelled', 'error');
+                }
+            };
+
+            window.toggleBroadcastLive = function () {
+                if (isBroadcasting) {
+                    isBroadcasting = false;
+                    clearInterval(broadcastTimerInterval);
+                    broadcastTimerInterval = null;
+                    broadcastSeconds = 0;
+                    setText('broadcastTimer', '00:00');
+                    updateBroadcastUI();
+                    renderLivePreview();
+                    showToast(appLang === 'ar' ? 'تم إنهاء البث المباشر' : 'Live broadcast ended');
+                } else {
+                    isBroadcasting = true;
+                    broadcastSeconds = 0;
+                    broadcastViewers = Math.floor(Math.random() * 18) + 6;
+                    setText('broadcastViewerCount', broadcastViewers);
+                    setText('broadcastTimer', '00:00');
+                    broadcastTimerInterval = setInterval(function () {
+                        broadcastSeconds++;
+                        if (broadcastSeconds % 4 === 0) {
+                            broadcastViewers = Math.max(1, broadcastViewers + (Math.random() > 0.4 ? 1 : -1));
+                            setText('broadcastViewerCount', broadcastViewers);
+                        }
+                        setText('broadcastTimer', formatTime(broadcastSeconds));
+                        renderLivePreview();
+                    }, 1000);
+                    updateBroadcastUI();
+                    renderLivePreview();
+                    showToast(appLang === 'ar' ? 'بدأ البث المباشر للجمهور!' : 'Live broadcast started!');
+                }
+            };
+
+            window.togglePictureInPicture = async function () {
+                const videoEl = document.getElementById('broadcastMonitorVideo');
+                if (!document.pictureInPictureEnabled) {
+                    showToast(appLang === 'ar' ? 'المتصفح لا يدعم صورة داخل صورة' : 'PiP not supported', 'error');
+                    return;
+                }
+                try {
+                    if (document.pictureInPictureElement) {
+                        await document.exitPictureInPicture();
+                    } else {
+                        if (!screenStream || !videoEl || videoEl.classList.contains('hidden')) {
+                            showToast(appLang === 'ar' ? 'ابدأ مشاركة الشاشة أولاً' : 'Start screen share first', 'error');
+                            return;
+                        }
+                        await videoEl.requestPictureInPicture();
+                    }
+                } catch (err) {
+                    showToast(appLang === 'ar' ? 'تعذر تفعيل صورة داخل صورة' : 'Could not enable PiP', 'error');
+                }
+            };
+
+            function bindInput(id, field, isCheckbox) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('input', function (e) {
+                    state[field] = isCheckbox ? e.target.checked : e.target.value;
+                    if (field === 'fontSize') setText('fontSizeVal', e.target.value + 'px');
+                    if (field === 'rainIntensity') setText('rainIntensityVal', e.target.value);
+                    renderLivePreview();
+                    saveToLocalStorage(false);
+                });
+            }
+
+            function bindFileUploads() {
+                const logoIn = document.getElementById('logoUploadInput');
+                if (logoIn) {
+                    logoIn.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            state.logo = ev.target.result;
+                            updateLogoPreviewBox();
+                            renderLivePreview();
+                            saveToLocalStorage(false);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                const appIn = document.getElementById('appImageUploadInput');
+                if (appIn) {
+                    appIn.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            state.appImage = ev.target.result;
+                            updateAppImagePreviewBox();
+                            applyFaviconAndAppIcon();
+                            saveToLocalStorage(false);
+                            showToast(appLang === 'ar' ? 'تم رفع صورة التطبيق' : 'App image uploaded');
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                const bgIn = document.getElementById('bgImageUploadInput');
+                if (bgIn) {
+                    bgIn.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            state.bgImage = ev.target.result;
+                            state.bgType = 'image';
+                            updateBgButtonsUI();
+                            renderLivePreview();
+                            saveToLocalStorage(false);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                const imgIn = document.getElementById('mediaImageUpload');
+                if (imgIn) {
+                    imgIn.addEventListener('change', function (e) {
+                        Array.from(e.target.files || []).forEach(function (file) {
+                            const reader = new FileReader();
+                            reader.onload = function (ev) {
+                                state.mediaImages.push(ev.target.result);
+                                renderMediaGrids();
+                                saveToLocalStorage(false);
+                            };
+                            reader.readAsDataURL(file);
+                        });
+                    });
+                }
+
+                const vidIn = document.getElementById('mediaVideoUpload');
+                if (vidIn) {
+                    vidIn.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        state.mediaVideos.push(URL.createObjectURL(file));
+                        renderMediaGrids();
+                    });
+                }
+
+                const bLogoIn = document.getElementById('broadcastLogoUpload');
+                if (bLogoIn) {
+                    bLogoIn.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            state.broadcastLogo = ev.target.result;
+                            updateBroadcastLogoPreviewBox();
+                            saveToLocalStorage(false);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+                const bPos = document.getElementById('broadcastLogoPosition');
+                if (bPos) {
+                    bPos.addEventListener('change', function (e) {
+                        state.broadcastLogoPosition = e.target.value;
+                        updateBroadcastLogoOverlay();
+                        saveToLocalStorage(false);
+                    });
+                }
+                const bSize = document.getElementById('broadcastLogoSize');
+                if (bSize) {
+                    bSize.addEventListener('input', function (e) {
+                        state.broadcastLogoSize = parseInt(e.target.value, 10);
+                        setText('broadcastLogoSizeVal', state.broadcastLogoSize + 'px');
+                        updateBroadcastLogoOverlay();
+                        saveToLocalStorage(false);
+                    });
+                }
+                const bCorner = document.getElementById('broadcastLogoCorner');
+                if (bCorner) {
+                    bCorner.addEventListener('change', function (e) {
+                        state.broadcastLogoCorner = e.target.value;
+                        updateBroadcastLogoOverlay();
+                        saveToLocalStorage(false);
+                    });
+                }
+            }
+
+            /* ===== Panels, names and page buttons ===== */
+            function applyBrandUI() {
+                const t = i18n[appLang];
+                setText('headerBrandTitle', workspace.brandTitle || t.brandTitle);
+                setText('headerBrandSub', workspace.brandSub || t.brandSub);
+            }
+
+            function applyTabLabels() {
+                const t = i18n[appLang];
+                document.querySelectorAll('.tab-btn').forEach(function (btn) {
+                    const key = btn.getAttribute('data-tab');
+                    const span = btn.querySelector('.tab-label');
+                    const label = workspace.tabNames[key] || t.tabs[key];
+                    if (span && label) span.textContent = label;
+                });
+            }
+
+            window.updateBrand = function (field, val) {
+                workspace[field] = cleanText(val, field === 'brandTitle' ? 80 : 140);
+                applyBrandUI();
+                saveToLocalStorage();
+            };
+
+            window.updateTabName = function (key, val) {
+                if (TAB_KEYS.indexOf(key) < 0) return;
+                const v = cleanText(val, 60).trim();
+                if (v) workspace.tabNames[key] = v; else delete workspace.tabNames[key];
+                applyTabLabels();
+                saveToLocalStorage();
+            };
+
+            function renderTabNamesManager() {
+                const c = document.getElementById('tabNamesManager');
+                if (!c) return;
+                const t = i18n[appLang];
+                c.innerHTML = TAB_KEYS.map(function (k) {
+                    return '<input type="text" maxlength="60" aria-label="' + escapeHtml(t.tabs[k]) + '" value="' + escapeHtml(workspace.tabNames[k] || '') + '" placeholder="' + escapeHtml(t.tabs[k]) + '" oninput="updateTabName(\'' + k + '\', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500">';
+                }).join('');
+            }
+
+            function renderPanelsBar() {
+                const c = document.getElementById('panelsList');
+                if (!c) return;
+                c.innerHTML = workspace.panels.map(function (p) {
+                    const on = p.id === workspace.activeId;
+                    return '<button type="button" onclick="switchPanel(' + p.id + ')" aria-pressed="' + on + '" class="panel-chip ' + (on ? 'panel-chip-active bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200') + ' shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition active:scale-95">' + escapeHtml(p.name || 'لوحة') + '</button>';
+                }).join('');
+            }
+
+            function renderPanelsManager() {
+                const c = document.getElementById('panelsManager');
+                if (!c) return;
+                c.innerHTML = workspace.panels.map(function (p) {
+                    const on = p.id === workspace.activeId;
+                    return '<div class="sub-box flex items-center gap-2 p-2.5 bg-slate-50 rounded-xl border ' + (on ? 'border-indigo-400' : 'border-slate-200') + '">'
+                        + '<input type="text" maxlength="60" id="panelName' + p.id + '" aria-label="اسم اللوحة" value="' + escapeHtml(p.name) + '" oninput="renamePanel(' + p.id + ', this.value)" placeholder="اسم اللوحة" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white outline-none">'
+                        + '<button type="button" onclick="switchPanel(' + p.id + ')" class="shrink-0 px-3 py-2 rounded-lg text-xs font-bold ' + (on ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50') + '">' + (on ? 'مفتوحة' : 'دخول') + '</button>'
+                        + '<button type="button" onclick="deletePanel(' + p.id + ')" aria-label="حذف اللوحة" class="shrink-0 text-rose-600 p-2 hover:bg-rose-100 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
+                        + '</div>';
+                }).join('');
+                safeIcons();
+            }
+
+            window.switchPanel = function (id) {
+                const panel = workspace.panels.find(function (p) { return p.id === id; });
+                if (!panel) return;
+                workspace.activeId = id;
+                state = panel.state;
+                saveToLocalStorage();
+                syncInputsFromState();
+                renderWorkspaceUI();
+            };
+
+            window.addPanel = function () {
+                const id = workspace.panels.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
+                workspace.panels.push(makePanel(id, 'لوحة جديدة', []));
+                switchPanel(id);
+                switchTab('workspace');
+                const input = document.getElementById('panelName' + id);
+                if (input) { input.focus(); input.select(); }
+                showToast(appLang === 'ar' ? 'أضيفت لوحة جديدة، اكتب اسمها' : 'New panel added, type its name');
+            };
+
+            window.renamePanel = function (id, val) {
+                const panel = workspace.panels.find(function (p) { return p.id === id; });
+                if (!panel) return;
+                panel.name = cleanText(val, 60);
+                renderPanelsBar();
+                setText('pageLinksPanelName', activePanel().name);
+                saveToLocalStorage();
+            };
+
+            window.deletePanel = function (id) {
+                const panel = workspace.panels.find(function (p) { return p.id === id; });
+                if (!panel) return;
+                if (workspace.panels.length < 2) { showToast(appLang === 'ar' ? 'لا يمكن حذف آخر لوحة' : 'The last panel cannot be deleted', 'error'); return; }
+                if (!window.confirm(appLang === 'ar' ? 'حذف «' + panel.name + '» بكل أزرارها وأقسامها؟' : 'Delete "' + panel.name + '" with all its buttons and sections?')) return;
+                workspace.panels = workspace.panels.filter(function (p) { return p.id !== id; });
+                if (workspace.activeId === id) { switchPanel(workspace.panels[0].id); return; }
+                saveToLocalStorage();
+                renderWorkspaceUI();
+            };
+
+            function renderPageLinksNav() {
+                const c = document.getElementById('pageLinksNav');
+                if (!c) return;
+                const links = activePanel().pageLinks;
+                c.innerHTML = links.length ? links.map(function (l) {
+                    return '<button type="button" onclick="openPageLink(' + l.id + ')" class="page-link-btn w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition">'
+                        + '<i data-lucide="external-link" class="w-4 h-4 shrink-0 text-indigo-500"></i>'
+                        + '<span class="truncate">' + escapeHtml(l.label || 'زر بدون اسم') + '</span></button>';
+                }).join('') : '<p class="px-5 py-2 text-xs text-slate-400">لا توجد أزرار بعد</p>';
+                safeIcons();
+            }
+
+            function renderPageLinksManager() {
+                const c = document.getElementById('pageLinksManager');
+                if (!c) return;
+                setText('pageLinksPanelName', activePanel().name);
+                c.innerHTML = activePanel().pageLinks.map(function (l) {
+                    return '<div class="sub-box p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">'
+                        + '<div class="flex items-center gap-2">'
+                        + '<input type="text" maxlength="60" id="pageLinkLabel' + l.id + '" aria-label="اسم الزر" value="' + escapeHtml(l.label) + '" oninput="updatePageLink(' + l.id + ', \'label\', this.value)" placeholder="اسم الزر" class="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white outline-none">'
+                        + '<button type="button" onclick="openPageLink(' + l.id + ')" class="shrink-0 px-3 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50">فتح</button>'
+                        + '<button type="button" onclick="deletePageLink(' + l.id + ')" aria-label="حذف الزر" class="shrink-0 text-rose-600 p-2 hover:bg-rose-100 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>'
+                        + '</div>'
+                        + '<input type="text" dir="ltr" maxlength="500" aria-label="رابط الصفحة" value="' + escapeHtml(l.link) + '" oninput="updatePageLink(' + l.id + ', \'link\', this.value)" placeholder="/bth" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white outline-none font-mono">'
+                        + '</div>';
+                }).join('');
+                safeIcons();
+            }
+
+            window.addPageLink = function () {
+                const links = activePanel().pageLinks;
+                const id = links.reduce(function (m, l) { return Math.max(m, l.id); }, 0) + 1;
+                links.push({ id: id, label: 'زر جديد', link: '' });
+                saveToLocalStorage();
+                renderPageLinksNav();
+                renderPageLinksManager();
+                const input = document.getElementById('pageLinkLabel' + id);
+                if (input) { input.focus(); input.select(); }
+            };
+
+            window.updatePageLink = function (id, field, val) {
+                const l = activePanel().pageLinks.find(function (x) { return x.id === id; });
+                if (!l || (field !== 'label' && field !== 'link')) return;
+                l[field] = cleanText(val, field === 'label' ? 60 : 500);
+                renderPageLinksNav();
+                saveToLocalStorage();
+            };
+
+            window.deletePageLink = function (id) {
+                const panel = activePanel();
+                panel.pageLinks = panel.pageLinks.filter(function (x) { return x.id !== id; });
+                saveToLocalStorage();
+                renderPageLinksNav();
+                renderPageLinksManager();
+            };
+
+            // Only site paths and web addresses open; anything else (such as script links) is refused.
+            window.openPageLink = function (id) {
+                const l = activePanel().pageLinks.find(function (x) { return x.id === id; });
+                const link = l ? l.link.trim() : '';
+                if (/^\/(?![\/\\])/.test(link)) {
+                    try { window.top.location.href = link; } catch (e) { window.location.href = link; }
+                } else if (/^https?:\/\//i.test(link)) {
+                    window.open(link, '_blank', 'noopener');
+                } else {
+                    showToast(appLang === 'ar' ? 'اكتب رابط الصفحة أولًا، مثل ‎/bth' : 'Add the page link first, such as /bth', 'error');
+                }
+            };
+
+            function renderWorkspaceUI() {
+                const title = document.getElementById('wsBrandTitle');
+                const sub = document.getElementById('wsBrandSub');
+                const t = i18n[appLang];
+                if (title) { title.value = workspace.brandTitle; title.placeholder = t.brandTitle; }
+                if (sub) { sub.value = workspace.brandSub; sub.placeholder = t.brandSub; }
+                applyBrandUI();
+                applyTabLabels();
+                renderPanelsBar();
+                renderPanelsManager();
+                renderPageLinksNav();
+                renderPageLinksManager();
+                renderTabNamesManager();
+            }
+
+            window.exportWorkspace = function () {
+                try {
+                    const url = URL.createObjectURL(new Blob([serializeWorkspace()], { type: 'application/json' }));
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'almoghani-panel.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                    showToast(appLang === 'ar' ? 'تم تنزيل ملف اللوحة' : 'Panel file downloaded');
+                } catch (e) {
+                    showToast(appLang === 'ar' ? 'تعذّر التنزيل، جرّب «نسخ اللوحة»' : 'Download failed, try copying instead', 'error');
+                }
+            };
+
+            window.copyWorkspace = function () {
+                const fail = function () { showToast(appLang === 'ar' ? 'تعذّر النسخ، استخدم «تنزيل ملف اللوحة»' : 'Copy failed, use the download instead', 'error'); };
+                if (!navigator.clipboard || !navigator.clipboard.writeText) { fail(); return; }
+                navigator.clipboard.writeText(serializeWorkspace()).then(function () {
+                    showToast(appLang === 'ar' ? 'تم نسخ اللوحة' : 'Panel copied');
+                }, fail);
+            };
+
+            function importWorkspace(file) {
+                const reader = new FileReader();
+                reader.onload = function () {
+                    let next = null;
+                    try { next = normalizeWorkspace(JSON.parse(String(reader.result))); } catch (e) {}
+                    if (!next) { showToast(appLang === 'ar' ? 'هذا ليس ملف لوحة صالحًا' : 'This is not a valid panel file', 'error'); return; }
+                    if (!window.confirm(appLang === 'ar' ? 'فتح هذا الملف يستبدل اللوحات الحالية. متابعة؟' : 'Opening this file replaces the current panels. Continue?')) return;
+                    workspace = next;
+                    state = activePanel().state;
+                    saveToLocalStorage();
+                    syncInputsFromState();
+                    renderWorkspaceUI();
+                    showToast(appLang === 'ar' ? 'تم فتح ملف اللوحة' : 'Panel file opened');
+                };
+                reader.readAsText(file);
+            }
+
+            function initApp() {
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                if (menuBtn) menuBtn.addEventListener('click', function () { toggleSidebar(); });
+
+                bindInput('siteTitleInput', 'title');
+                bindInput('primaryColorInput', 'primaryColor');
+                bindInput('secondaryColorInput', 'secondaryColor');
+                bindInput('bgColorInput', 'bgColor');
+                bindInput('bgGradStartInput', 'bgGradStart');
+                bindInput('bgGradEndInput', 'bgGradEnd');
+                bindInput('rainIntensityInput', 'rainIntensity');
+                bindInput('fontFamilySelect', 'fontFamily');
+                bindInput('fontColorInput', 'fontColor');
+                bindInput('fontSizeInput', 'fontSize');
+                bindInput('headerEnabledToggle', 'headerEnabled', true);
+                bindInput('headerTextInput', 'headerText');
+                bindInput('headerStickyToggle', 'headerSticky', true);
+                bindInput('floatingBadgeToggle', 'floatingBadgeEnabled', true);
+                bindInput('floatingBadgeText', 'floatingBadgeText');
+                bindInput('floatingBadgePos', 'floatingBadgePos');
+                bindInput('whatsappToggle', 'whatsappEnabled', true);
+                bindInput('whatsappPhone', 'whatsappPhone');
+                bindInput('whatsappMsg', 'whatsappMsg');
+                bindInput('welcomeToggle', 'welcomeEnabled', true);
+                bindInput('welcomeText', 'welcomeText');
+
+                bindFileUploads();
+                const importIn = document.getElementById('workspaceImportInput');
+                if (importIn) importIn.addEventListener('change', function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (file) importWorkspace(file);
+                    e.target.value = '';
+                });
+                syncInputsFromState();
+                renderWorkspaceUI();
+                applyThemeUI();
+                applyLanguageUI();
+                safeIcons();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
