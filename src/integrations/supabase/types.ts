@@ -661,6 +661,167 @@ export type Database = {
         }
         Relationships: []
       }
+      studio_chats: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      studio_files: {
+        Row: {
+          chat_id: string | null
+          created_at: string
+          id: string
+          mime: string
+          name: string
+          path: string
+          size: number
+          status: string
+          summary: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id?: string | null
+          created_at?: string
+          id?: string
+          mime?: string
+          name: string
+          path: string
+          size?: number
+          status?: string
+          summary?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string | null
+          created_at?: string
+          id?: string
+          mime?: string
+          name?: string
+          path?: string
+          size?: number
+          status?: string
+          summary?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_files_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "studio_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_messages: {
+        Row: {
+          chat_id: string
+          content: string
+          created_at: string
+          file_ids: string[]
+          id: string
+          role: string
+          user_id: string
+          version_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          content?: string
+          created_at?: string
+          file_ids?: string[]
+          id?: string
+          role: string
+          user_id: string
+          version_id?: string | null
+        }
+        Update: {
+          chat_id?: string
+          content?: string
+          created_at?: string
+          file_ids?: string[]
+          id?: string
+          role?: string
+          user_id?: string
+          version_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "studio_chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "studio_messages_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "studio_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_versions: {
+        Row: {
+          chat_id: string
+          created_at: string
+          files: NonNullable<Json>
+          id: string
+          number: number
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          created_at?: string
+          files?: NonNullable<Json>
+          id?: string
+          number: number
+          title?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          created_at?: string
+          files?: NonNullable<Json>
+          id?: string
+          number?: number
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_versions_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "studio_chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_requests: {
         Row: {
           account_name: string

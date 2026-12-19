@@ -127,6 +127,13 @@
       "when": 1797650022955,
       "tag": "0017_create_code_access_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797719264012,
+      "tag": "0018_create_design_studio",
+      "breakpoints": true
     }
   ]
 }

@@ -56,6 +56,7 @@ import { Route as SectionsRouteImport } from './routes/sections'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SmsRouteImport } from './routes/sms'
 import { Route as SportRouteImport } from './routes/sport'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as UnlockRouteImport } from './routes/unlock'
@@ -106,6 +107,7 @@ import { Route as ApiPublicBrandMediaRouteImport } from './routes/api/public/bra
 import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
 import { Route as ApiPublicSmsReceiverRouteImport } from './routes/api/public/sms-receiver'
+import { Route as ApiPublicStudioChatRouteImport } from './routes/api/public/studio-chat'
 import { Route as ApiPublicTempMailRouteImport } from './routes/api/public/temp-mail'
 import { Route as ApiPublicVoiceListenRouteImport } from './routes/api/public/voice-listen'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -343,6 +345,11 @@ const SmsRoute = SmsRouteImport.update({
 const SportRoute = SportRouteImport.update({
   id: '/sport',
   path: '/sport',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
@@ -596,6 +603,11 @@ const ApiPublicSmsReceiverRoute = ApiPublicSmsReceiverRouteImport.update({
   path: '/api/public/sms-receiver',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStudioChatRoute = ApiPublicStudioChatRouteImport.update({
+  id: '/api/public/studio-chat',
+  path: '/api/public/studio-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTempMailRoute = ApiPublicTempMailRouteImport.update({
   id: '/api/public/temp-mail',
   path: '/api/public/temp-mail',
@@ -661,6 +673,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
   '/sport': typeof SportRoute
+  '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -711,6 +724,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -763,6 +777,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
   '/sport': typeof SportRoute
+  '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -813,6 +828,7 @@ export interface FileRoutesByTo {
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -866,6 +882,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sms': typeof SmsRoute
   '/sport': typeof SportRoute
+  '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
   '/unlock': typeof UnlockRoute
@@ -916,6 +933,7 @@ export interface FileRoutesById {
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -970,6 +988,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sms'
     | '/sport'
+    | '/studio'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -1020,6 +1039,7 @@ export interface FileRouteTypes {
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/sms-receiver'
+    | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -1072,6 +1092,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sms'
     | '/sport'
+    | '/studio'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -1122,6 +1143,7 @@ export interface FileRouteTypes {
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/sms-receiver'
+    | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -1174,6 +1196,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sms'
     | '/sport'
+    | '/studio'
     | '/subscription'
     | '/templates'
     | '/unlock'
@@ -1224,6 +1247,7 @@ export interface FileRouteTypes {
     | '/api/public/hls'
     | '/api/public/iptv'
     | '/api/public/sms-receiver'
+    | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
     | '/lovable/email/transactional/preview'
@@ -1277,6 +1301,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SmsRoute: typeof SmsRoute
   SportRoute: typeof SportRoute
+  StudioRoute: typeof StudioRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TemplatesRoute: typeof TemplatesRoute
   UnlockRoute: typeof UnlockRoute
@@ -1327,6 +1352,7 @@ export interface RootRouteChildren {
   ApiPublicHlsRoute: typeof ApiPublicHlsRoute
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
   ApiPublicSmsReceiverRoute: typeof ApiPublicSmsReceiverRoute
+  ApiPublicStudioChatRoute: typeof ApiPublicStudioChatRoute
   ApiPublicTempMailRoute: typeof ApiPublicTempMailRoute
   ApiPublicVoiceListenRoute: typeof ApiPublicVoiceListenRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1661,6 +1687,13 @@ declare module '@tanstack/react-router' {
       path: '/sport'
       fullPath: '/sport'
       preLoaderRoute: typeof SportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subscription': {
@@ -2013,6 +2046,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSmsReceiverRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/studio-chat': {
+      id: '/api/public/studio-chat'
+      path: '/api/public/studio-chat'
+      fullPath: '/api/public/studio-chat'
+      preLoaderRoute: typeof ApiPublicStudioChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/temp-mail': {
       id: '/api/public/temp-mail'
       path: '/api/public/temp-mail'
@@ -2085,6 +2125,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SmsRoute: SmsRoute,
   SportRoute: SportRoute,
+  StudioRoute: StudioRoute,
   SubscriptionRoute: SubscriptionRoute,
   TemplatesRoute: TemplatesRoute,
   UnlockRoute: UnlockRoute,
@@ -2135,6 +2176,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHlsRoute: ApiPublicHlsRoute,
   ApiPublicIptvRoute: ApiPublicIptvRoute,
   ApiPublicSmsReceiverRoute: ApiPublicSmsReceiverRoute,
+  ApiPublicStudioChatRoute: ApiPublicStudioChatRoute,
   ApiPublicTempMailRoute: ApiPublicTempMailRoute,
   ApiPublicVoiceListenRoute: ApiPublicVoiceListenRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
