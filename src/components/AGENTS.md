@@ -10,3 +10,6 @@
 - /bein's static page receives the saved homepage palette via a same-origin style injected by RawHtmlPage (bein-palette); its own saved neon colors are overridden so it matches the rest of the site.
 - /Share carries the laser pointer over the same peer data channel as the screen status; pointer positions are normalized to the letterboxed picture (share-pointer.ts) so the dot follows the video on both devices, and stopping pointing clears it on the other side.
 - /Share shares screens both ways: the host offers first and the guest sends its own screen in a second offer once the connection is up, because a browser only binds a screen to the connection that offered it; the big frame always shows the other device (share-stage.ts) and your own screen stays in a small tile.
+
+# Site admin pages
+- Site admin landing pages use site-admin-catalog and standalone /<site>/admin routes; /dashboard is a directory, never an iframe viewer. Existing tool destinations keep their own auth and shared-data semantics, so landing pages do not imply isolated storage.

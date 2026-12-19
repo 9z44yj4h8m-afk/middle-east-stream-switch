@@ -6,7 +6,7 @@ import { OwnerHub } from "@/components/owner-hub";
 import { supabase } from "@/integrations/supabase/client";
 
 const title = "لوحة التحكم الموحدة — المغني";
-const description = "لوحة واحدة للمالك تجمع لوحات الرئيسية والبث والقنوات والأصوات ومحرر الأكواد ومشاركة الشاشة.";
+const description = "فهرس لوحات مستقلة لكل موقع، مع روابط الإدارة والرجوع للموقع المرتبط.";
 
 export const Route = createFileRoute("/dashboard")({
   staticData: { sitemap: false },

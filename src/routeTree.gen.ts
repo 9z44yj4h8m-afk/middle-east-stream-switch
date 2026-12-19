@@ -62,12 +62,38 @@ import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as VipRouteImport } from './routes/vip'
 import { Route as VoiceChatRouteImport } from './routes/voice-chat'
 import { Route as YoutubeRouteImport } from './routes/youtube'
+import { Route as R100AdminRouteImport } from './routes/100_.admin'
+import { Route as R22AdminRouteImport } from './routes/22_.admin'
+import { Route as ShareAdminRouteImport } from './routes/Share_.admin'
+import { Route as AiAdminRouteImport } from './routes/ai_.admin'
+import { Route as AleemAdminRouteImport } from './routes/aleem_.admin'
 import { Route as ApiBthPrivateStreamDotm3u8RouteImport } from './routes/api/bth-private-stream[.]m3u8'
+import { Route as BedouinDramaAdminRouteImport } from './routes/bedouin-drama_.admin'
+import { Route as BeinAdminRouteImport } from './routes/bein_.admin'
+import { Route as BthDashboardAdminRouteImport } from './routes/bth-dashboard_.admin'
+import { Route as BthAdminRouteImport } from './routes/bth_.admin'
+import { Route as CallAdminRouteImport } from './routes/call_.admin'
 import { Route as ChannelsSectionRouteImport } from './routes/channels.$section'
+import { Route as ChatAdminRouteImport } from './routes/chat_.admin'
+import { Route as CodeAdminRouteImport } from './routes/code_.admin'
 import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
 import { Route as FeaturedChannelRouteImport } from './routes/featured.$channel'
+import { Route as IptvAdminRouteImport } from './routes/iptv_.admin'
+import { Route as LinksAdminRouteImport } from './routes/links_.admin'
+import { Route as LiveAdminRouteImport } from './routes/live_.admin'
+import { Route as MailAdminRouteImport } from './routes/mail_.admin'
+import { Route as MicAdminRouteImport } from './routes/mic_.admin'
+import { Route as MoviesAdminRouteImport } from './routes/movies_.admin'
+import { Route as PanelAdminRouteImport } from './routes/panel_.admin'
+import { Route as PortalAdminRouteImport } from './routes/portal_.admin'
+import { Route as QuranAdminRouteImport } from './routes/quran_.admin'
 import { Route as SCodeRouteImport } from './routes/s.$code'
+import { Route as SmsAdminRouteImport } from './routes/sms_.admin'
+import { Route as SportAdminRouteImport } from './routes/sport_.admin'
+import { Route as VipAdminRouteImport } from './routes/vip_.admin'
+import { Route as VoiceChatAdminRouteImport } from './routes/voice-chat_.admin'
 import { Route as WSlugRouteImport } from './routes/w.$slug'
+import { Route as YoutubeAdminRouteImport } from './routes/youtube_.admin'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
 import { Route as ApiPublicAiVideoRouteImport } from './routes/api/public/ai-video'
@@ -349,15 +375,75 @@ const YoutubeRoute = YoutubeRouteImport.update({
   path: '/youtube',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R100AdminRoute = R100AdminRouteImport.update({
+  id: '/100_/admin',
+  path: '/100/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const R22AdminRoute = R22AdminRouteImport.update({
+  id: '/22_/admin',
+  path: '/22/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareAdminRoute = ShareAdminRouteImport.update({
+  id: '/Share_/admin',
+  path: '/Share/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiAdminRoute = AiAdminRouteImport.update({
+  id: '/ai_/admin',
+  path: '/ai/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AleemAdminRoute = AleemAdminRouteImport.update({
+  id: '/aleem_/admin',
+  path: '/aleem/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBthPrivateStreamDotm3u8Route =
   ApiBthPrivateStreamDotm3u8RouteImport.update({
     id: '/api/bth-private-stream.m3u8',
     path: '/api/bth-private-stream.m3u8',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BedouinDramaAdminRoute = BedouinDramaAdminRouteImport.update({
+  id: '/bedouin-drama_/admin',
+  path: '/bedouin-drama/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BeinAdminRoute = BeinAdminRouteImport.update({
+  id: '/bein_/admin',
+  path: '/bein/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BthDashboardAdminRoute = BthDashboardAdminRouteImport.update({
+  id: '/bth-dashboard_/admin',
+  path: '/bth-dashboard/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BthAdminRoute = BthAdminRouteImport.update({
+  id: '/bth_/admin',
+  path: '/bth/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CallAdminRoute = CallAdminRouteImport.update({
+  id: '/call_/admin',
+  path: '/call/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChannelsSectionRoute = ChannelsSectionRouteImport.update({
   id: '/channels/$section',
   path: '/channels/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatAdminRoute = ChatAdminRouteImport.update({
+  id: '/chat_/admin',
+  path: '/chat/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeAdminRoute = CodeAdminRouteImport.update({
+  id: '/code_/admin',
+  path: '/code/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeaturedIndexRoute = FeaturedIndexRouteImport.update({
@@ -370,14 +456,84 @@ const FeaturedChannelRoute = FeaturedChannelRouteImport.update({
   path: '/featured/$channel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IptvAdminRoute = IptvAdminRouteImport.update({
+  id: '/iptv_/admin',
+  path: '/iptv/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinksAdminRoute = LinksAdminRouteImport.update({
+  id: '/links_/admin',
+  path: '/links/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveAdminRoute = LiveAdminRouteImport.update({
+  id: '/live_/admin',
+  path: '/live/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MailAdminRoute = MailAdminRouteImport.update({
+  id: '/mail_/admin',
+  path: '/mail/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MicAdminRoute = MicAdminRouteImport.update({
+  id: '/mic_/admin',
+  path: '/mic/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoviesAdminRoute = MoviesAdminRouteImport.update({
+  id: '/movies_/admin',
+  path: '/movies/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PanelAdminRoute = PanelAdminRouteImport.update({
+  id: '/panel_/admin',
+  path: '/panel/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalAdminRoute = PortalAdminRouteImport.update({
+  id: '/portal_/admin',
+  path: '/portal/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuranAdminRoute = QuranAdminRouteImport.update({
+  id: '/quran_/admin',
+  path: '/quran/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SCodeRoute = SCodeRouteImport.update({
   id: '/s/$code',
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SmsAdminRoute = SmsAdminRouteImport.update({
+  id: '/sms_/admin',
+  path: '/sms/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SportAdminRoute = SportAdminRouteImport.update({
+  id: '/sport_/admin',
+  path: '/sport/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VipAdminRoute = VipAdminRouteImport.update({
+  id: '/vip_/admin',
+  path: '/vip/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoiceChatAdminRoute = VoiceChatAdminRouteImport.update({
+  id: '/voice-chat_/admin',
+  path: '/voice-chat/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WSlugRoute = WSlugRouteImport.update({
   id: '/w/$slug',
   path: '/w/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const YoutubeAdminRoute = YoutubeAdminRouteImport.update({
+  id: '/youtube_/admin',
+  path: '/youtube/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAiChatRoute = ApiPublicAiChatRouteImport.update({
@@ -511,11 +667,37 @@ export interface FileRoutesByFullPath {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/100/admin': typeof R100AdminRoute
+  '/22/admin': typeof R22AdminRoute
+  '/Share/admin': typeof ShareAdminRoute
+  '/ai/admin': typeof AiAdminRoute
+  '/aleem/admin': typeof AleemAdminRoute
   '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
+  '/bedouin-drama/admin': typeof BedouinDramaAdminRoute
+  '/bein/admin': typeof BeinAdminRoute
+  '/bth-dashboard/admin': typeof BthDashboardAdminRoute
+  '/bth/admin': typeof BthAdminRoute
+  '/call/admin': typeof CallAdminRoute
   '/channels/$section': typeof ChannelsSectionRoute
+  '/chat/admin': typeof ChatAdminRoute
+  '/code/admin': typeof CodeAdminRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/iptv/admin': typeof IptvAdminRoute
+  '/links/admin': typeof LinksAdminRoute
+  '/live/admin': typeof LiveAdminRoute
+  '/mail/admin': typeof MailAdminRoute
+  '/mic/admin': typeof MicAdminRoute
+  '/movies/admin': typeof MoviesAdminRoute
+  '/panel/admin': typeof PanelAdminRoute
+  '/portal/admin': typeof PortalAdminRoute
+  '/quran/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sms/admin': typeof SmsAdminRoute
+  '/sport/admin': typeof SportAdminRoute
+  '/vip/admin': typeof VipAdminRoute
+  '/voice-chat/admin': typeof VoiceChatAdminRoute
   '/w/$slug': typeof WSlugRoute
+  '/youtube/admin': typeof YoutubeAdminRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -587,11 +769,37 @@ export interface FileRoutesByTo {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/100/admin': typeof R100AdminRoute
+  '/22/admin': typeof R22AdminRoute
+  '/Share/admin': typeof ShareAdminRoute
+  '/ai/admin': typeof AiAdminRoute
+  '/aleem/admin': typeof AleemAdminRoute
   '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
+  '/bedouin-drama/admin': typeof BedouinDramaAdminRoute
+  '/bein/admin': typeof BeinAdminRoute
+  '/bth-dashboard/admin': typeof BthDashboardAdminRoute
+  '/bth/admin': typeof BthAdminRoute
+  '/call/admin': typeof CallAdminRoute
   '/channels/$section': typeof ChannelsSectionRoute
+  '/chat/admin': typeof ChatAdminRoute
+  '/code/admin': typeof CodeAdminRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/iptv/admin': typeof IptvAdminRoute
+  '/links/admin': typeof LinksAdminRoute
+  '/live/admin': typeof LiveAdminRoute
+  '/mail/admin': typeof MailAdminRoute
+  '/mic/admin': typeof MicAdminRoute
+  '/movies/admin': typeof MoviesAdminRoute
+  '/panel/admin': typeof PanelAdminRoute
+  '/portal/admin': typeof PortalAdminRoute
+  '/quran/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sms/admin': typeof SmsAdminRoute
+  '/sport/admin': typeof SportAdminRoute
+  '/vip/admin': typeof VipAdminRoute
+  '/voice-chat/admin': typeof VoiceChatAdminRoute
   '/w/$slug': typeof WSlugRoute
+  '/youtube/admin': typeof YoutubeAdminRoute
   '/featured': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -664,11 +872,37 @@ export interface FileRoutesById {
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
   '/youtube': typeof YoutubeRoute
+  '/100_/admin': typeof R100AdminRoute
+  '/22_/admin': typeof R22AdminRoute
+  '/Share_/admin': typeof ShareAdminRoute
+  '/ai_/admin': typeof AiAdminRoute
+  '/aleem_/admin': typeof AleemAdminRoute
   '/api/bth-private-stream.m3u8': typeof ApiBthPrivateStreamDotm3u8Route
+  '/bedouin-drama_/admin': typeof BedouinDramaAdminRoute
+  '/bein_/admin': typeof BeinAdminRoute
+  '/bth-dashboard_/admin': typeof BthDashboardAdminRoute
+  '/bth_/admin': typeof BthAdminRoute
+  '/call_/admin': typeof CallAdminRoute
   '/channels/$section': typeof ChannelsSectionRoute
+  '/chat_/admin': typeof ChatAdminRoute
+  '/code_/admin': typeof CodeAdminRoute
   '/featured/$channel': typeof FeaturedChannelRoute
+  '/iptv_/admin': typeof IptvAdminRoute
+  '/links_/admin': typeof LinksAdminRoute
+  '/live_/admin': typeof LiveAdminRoute
+  '/mail_/admin': typeof MailAdminRoute
+  '/mic_/admin': typeof MicAdminRoute
+  '/movies_/admin': typeof MoviesAdminRoute
+  '/panel_/admin': typeof PanelAdminRoute
+  '/portal_/admin': typeof PortalAdminRoute
+  '/quran_/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sms_/admin': typeof SmsAdminRoute
+  '/sport_/admin': typeof SportAdminRoute
+  '/vip_/admin': typeof VipAdminRoute
+  '/voice-chat_/admin': typeof VoiceChatAdminRoute
   '/w/$slug': typeof WSlugRoute
+  '/youtube_/admin': typeof YoutubeAdminRoute
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
@@ -742,11 +976,37 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/100/admin'
+    | '/22/admin'
+    | '/Share/admin'
+    | '/ai/admin'
+    | '/aleem/admin'
     | '/api/bth-private-stream.m3u8'
+    | '/bedouin-drama/admin'
+    | '/bein/admin'
+    | '/bth-dashboard/admin'
+    | '/bth/admin'
+    | '/call/admin'
     | '/channels/$section'
+    | '/chat/admin'
+    | '/code/admin'
     | '/featured/$channel'
+    | '/iptv/admin'
+    | '/links/admin'
+    | '/live/admin'
+    | '/mail/admin'
+    | '/mic/admin'
+    | '/movies/admin'
+    | '/panel/admin'
+    | '/portal/admin'
+    | '/quran/admin'
     | '/s/$code'
+    | '/sms/admin'
+    | '/sport/admin'
+    | '/vip/admin'
+    | '/voice-chat/admin'
     | '/w/$slug'
+    | '/youtube/admin'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -818,11 +1078,37 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/100/admin'
+    | '/22/admin'
+    | '/Share/admin'
+    | '/ai/admin'
+    | '/aleem/admin'
     | '/api/bth-private-stream.m3u8'
+    | '/bedouin-drama/admin'
+    | '/bein/admin'
+    | '/bth-dashboard/admin'
+    | '/bth/admin'
+    | '/call/admin'
     | '/channels/$section'
+    | '/chat/admin'
+    | '/code/admin'
     | '/featured/$channel'
+    | '/iptv/admin'
+    | '/links/admin'
+    | '/live/admin'
+    | '/mail/admin'
+    | '/mic/admin'
+    | '/movies/admin'
+    | '/panel/admin'
+    | '/portal/admin'
+    | '/quran/admin'
     | '/s/$code'
+    | '/sms/admin'
+    | '/sport/admin'
+    | '/vip/admin'
+    | '/voice-chat/admin'
     | '/w/$slug'
+    | '/youtube/admin'
     | '/featured'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -894,11 +1180,37 @@ export interface FileRouteTypes {
     | '/vip'
     | '/voice-chat'
     | '/youtube'
+    | '/100_/admin'
+    | '/22_/admin'
+    | '/Share_/admin'
+    | '/ai_/admin'
+    | '/aleem_/admin'
     | '/api/bth-private-stream.m3u8'
+    | '/bedouin-drama_/admin'
+    | '/bein_/admin'
+    | '/bth-dashboard_/admin'
+    | '/bth_/admin'
+    | '/call_/admin'
     | '/channels/$section'
+    | '/chat_/admin'
+    | '/code_/admin'
     | '/featured/$channel'
+    | '/iptv_/admin'
+    | '/links_/admin'
+    | '/live_/admin'
+    | '/mail_/admin'
+    | '/mic_/admin'
+    | '/movies_/admin'
+    | '/panel_/admin'
+    | '/portal_/admin'
+    | '/quran_/admin'
     | '/s/$code'
+    | '/sms_/admin'
+    | '/sport_/admin'
+    | '/vip_/admin'
+    | '/voice-chat_/admin'
     | '/w/$slug'
+    | '/youtube_/admin'
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
@@ -971,11 +1283,37 @@ export interface RootRouteChildren {
   VipRoute: typeof VipRoute
   VoiceChatRoute: typeof VoiceChatRoute
   YoutubeRoute: typeof YoutubeRoute
+  R100AdminRoute: typeof R100AdminRoute
+  R22AdminRoute: typeof R22AdminRoute
+  ShareAdminRoute: typeof ShareAdminRoute
+  AiAdminRoute: typeof AiAdminRoute
+  AleemAdminRoute: typeof AleemAdminRoute
   ApiBthPrivateStreamDotm3u8Route: typeof ApiBthPrivateStreamDotm3u8Route
+  BedouinDramaAdminRoute: typeof BedouinDramaAdminRoute
+  BeinAdminRoute: typeof BeinAdminRoute
+  BthDashboardAdminRoute: typeof BthDashboardAdminRoute
+  BthAdminRoute: typeof BthAdminRoute
+  CallAdminRoute: typeof CallAdminRoute
   ChannelsSectionRoute: typeof ChannelsSectionRoute
+  ChatAdminRoute: typeof ChatAdminRoute
+  CodeAdminRoute: typeof CodeAdminRoute
   FeaturedChannelRoute: typeof FeaturedChannelRoute
+  IptvAdminRoute: typeof IptvAdminRoute
+  LinksAdminRoute: typeof LinksAdminRoute
+  LiveAdminRoute: typeof LiveAdminRoute
+  MailAdminRoute: typeof MailAdminRoute
+  MicAdminRoute: typeof MicAdminRoute
+  MoviesAdminRoute: typeof MoviesAdminRoute
+  PanelAdminRoute: typeof PanelAdminRoute
+  PortalAdminRoute: typeof PortalAdminRoute
+  QuranAdminRoute: typeof QuranAdminRoute
   SCodeRoute: typeof SCodeRoute
+  SmsAdminRoute: typeof SmsAdminRoute
+  SportAdminRoute: typeof SportAdminRoute
+  VipAdminRoute: typeof VipAdminRoute
+  VoiceChatAdminRoute: typeof VoiceChatAdminRoute
   WSlugRoute: typeof WSlugRoute
+  YoutubeAdminRoute: typeof YoutubeAdminRoute
   FeaturedIndexRoute: typeof FeaturedIndexRoute
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
@@ -1367,6 +1705,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YoutubeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/100_/admin': {
+      id: '/100_/admin'
+      path: '/100/admin'
+      fullPath: '/100/admin'
+      preLoaderRoute: typeof R100AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/22_/admin': {
+      id: '/22_/admin'
+      path: '/22/admin'
+      fullPath: '/22/admin'
+      preLoaderRoute: typeof R22AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/Share_/admin': {
+      id: '/Share_/admin'
+      path: '/Share/admin'
+      fullPath: '/Share/admin'
+      preLoaderRoute: typeof ShareAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai_/admin': {
+      id: '/ai_/admin'
+      path: '/ai/admin'
+      fullPath: '/ai/admin'
+      preLoaderRoute: typeof AiAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aleem_/admin': {
+      id: '/aleem_/admin'
+      path: '/aleem/admin'
+      fullPath: '/aleem/admin'
+      preLoaderRoute: typeof AleemAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/bth-private-stream.m3u8': {
       id: '/api/bth-private-stream.m3u8'
       path: '/api/bth-private-stream.m3u8'
@@ -1374,11 +1747,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBthPrivateStreamDotm3u8RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bedouin-drama_/admin': {
+      id: '/bedouin-drama_/admin'
+      path: '/bedouin-drama/admin'
+      fullPath: '/bedouin-drama/admin'
+      preLoaderRoute: typeof BedouinDramaAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bein_/admin': {
+      id: '/bein_/admin'
+      path: '/bein/admin'
+      fullPath: '/bein/admin'
+      preLoaderRoute: typeof BeinAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bth-dashboard_/admin': {
+      id: '/bth-dashboard_/admin'
+      path: '/bth-dashboard/admin'
+      fullPath: '/bth-dashboard/admin'
+      preLoaderRoute: typeof BthDashboardAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bth_/admin': {
+      id: '/bth_/admin'
+      path: '/bth/admin'
+      fullPath: '/bth/admin'
+      preLoaderRoute: typeof BthAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/call_/admin': {
+      id: '/call_/admin'
+      path: '/call/admin'
+      fullPath: '/call/admin'
+      preLoaderRoute: typeof CallAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/channels/$section': {
       id: '/channels/$section'
       path: '/channels/$section'
       fullPath: '/channels/$section'
       preLoaderRoute: typeof ChannelsSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat_/admin': {
+      id: '/chat_/admin'
+      path: '/chat/admin'
+      fullPath: '/chat/admin'
+      preLoaderRoute: typeof ChatAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code_/admin': {
+      id: '/code_/admin'
+      path: '/code/admin'
+      fullPath: '/code/admin'
+      preLoaderRoute: typeof CodeAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/featured/': {
@@ -1395,6 +1817,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturedChannelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iptv_/admin': {
+      id: '/iptv_/admin'
+      path: '/iptv/admin'
+      fullPath: '/iptv/admin'
+      preLoaderRoute: typeof IptvAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/links_/admin': {
+      id: '/links_/admin'
+      path: '/links/admin'
+      fullPath: '/links/admin'
+      preLoaderRoute: typeof LinksAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live_/admin': {
+      id: '/live_/admin'
+      path: '/live/admin'
+      fullPath: '/live/admin'
+      preLoaderRoute: typeof LiveAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mail_/admin': {
+      id: '/mail_/admin'
+      path: '/mail/admin'
+      fullPath: '/mail/admin'
+      preLoaderRoute: typeof MailAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mic_/admin': {
+      id: '/mic_/admin'
+      path: '/mic/admin'
+      fullPath: '/mic/admin'
+      preLoaderRoute: typeof MicAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/movies_/admin': {
+      id: '/movies_/admin'
+      path: '/movies/admin'
+      fullPath: '/movies/admin'
+      preLoaderRoute: typeof MoviesAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/panel_/admin': {
+      id: '/panel_/admin'
+      path: '/panel/admin'
+      fullPath: '/panel/admin'
+      preLoaderRoute: typeof PanelAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal_/admin': {
+      id: '/portal_/admin'
+      path: '/portal/admin'
+      fullPath: '/portal/admin'
+      preLoaderRoute: typeof PortalAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quran_/admin': {
+      id: '/quran_/admin'
+      path: '/quran/admin'
+      fullPath: '/quran/admin'
+      preLoaderRoute: typeof QuranAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/s/$code': {
       id: '/s/$code'
       path: '/s/$code'
@@ -1402,11 +1887,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sms_/admin': {
+      id: '/sms_/admin'
+      path: '/sms/admin'
+      fullPath: '/sms/admin'
+      preLoaderRoute: typeof SmsAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sport_/admin': {
+      id: '/sport_/admin'
+      path: '/sport/admin'
+      fullPath: '/sport/admin'
+      preLoaderRoute: typeof SportAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vip_/admin': {
+      id: '/vip_/admin'
+      path: '/vip/admin'
+      fullPath: '/vip/admin'
+      preLoaderRoute: typeof VipAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voice-chat_/admin': {
+      id: '/voice-chat_/admin'
+      path: '/voice-chat/admin'
+      fullPath: '/voice-chat/admin'
+      preLoaderRoute: typeof VoiceChatAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/w/$slug': {
       id: '/w/$slug'
       path: '/w/$slug'
       fullPath: '/w/$slug'
       preLoaderRoute: typeof WSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/youtube_/admin': {
+      id: '/youtube_/admin'
+      path: '/youtube/admin'
+      fullPath: '/youtube/admin'
+      preLoaderRoute: typeof YoutubeAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/ai-chat': {
@@ -1571,11 +2091,37 @@ const rootRouteChildren: RootRouteChildren = {
   VipRoute: VipRoute,
   VoiceChatRoute: VoiceChatRoute,
   YoutubeRoute: YoutubeRoute,
+  R100AdminRoute: R100AdminRoute,
+  R22AdminRoute: R22AdminRoute,
+  ShareAdminRoute: ShareAdminRoute,
+  AiAdminRoute: AiAdminRoute,
+  AleemAdminRoute: AleemAdminRoute,
   ApiBthPrivateStreamDotm3u8Route: ApiBthPrivateStreamDotm3u8Route,
+  BedouinDramaAdminRoute: BedouinDramaAdminRoute,
+  BeinAdminRoute: BeinAdminRoute,
+  BthDashboardAdminRoute: BthDashboardAdminRoute,
+  BthAdminRoute: BthAdminRoute,
+  CallAdminRoute: CallAdminRoute,
   ChannelsSectionRoute: ChannelsSectionRoute,
+  ChatAdminRoute: ChatAdminRoute,
+  CodeAdminRoute: CodeAdminRoute,
   FeaturedChannelRoute: FeaturedChannelRoute,
+  IptvAdminRoute: IptvAdminRoute,
+  LinksAdminRoute: LinksAdminRoute,
+  LiveAdminRoute: LiveAdminRoute,
+  MailAdminRoute: MailAdminRoute,
+  MicAdminRoute: MicAdminRoute,
+  MoviesAdminRoute: MoviesAdminRoute,
+  PanelAdminRoute: PanelAdminRoute,
+  PortalAdminRoute: PortalAdminRoute,
+  QuranAdminRoute: QuranAdminRoute,
   SCodeRoute: SCodeRoute,
+  SmsAdminRoute: SmsAdminRoute,
+  SportAdminRoute: SportAdminRoute,
+  VipAdminRoute: VipAdminRoute,
+  VoiceChatAdminRoute: VoiceChatAdminRoute,
   WSlugRoute: WSlugRoute,
+  YoutubeAdminRoute: YoutubeAdminRoute,
   FeaturedIndexRoute: FeaturedIndexRoute,
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,

@@ -1,26 +1,25 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { hubSections, loadedPaths, resolveHub } from "@/lib/owner-hub";
+import { findSiteAdmin, siteAdminCatalog } from "@/lib/site-admin-catalog";
 
-describe("unified owner dashboard", () => {
-  it("lists the owner's headings in his order", () => {
-    expect(hubSections.map((s) => s.title)).toEqual(["الرئيسية", "البث المباشر", "بي ان سبورت", "الموقع", "الأصوات", "محرر الأكواد", "مشاركة الشاشة", "بث الشاشة"]);
+describe("independent site dashboards", () => {
+  it("keeps the owner's eight primary headings first and in order", () => {
+    expect(siteAdminCatalog.slice(0, 8).map((site) => site.title)).toEqual(["الرئيسية", "البث المباشر", "بي ان سبورت", "الموقع", "الأصوات", "محرر الأكواد", "مشاركة الشاشة", "بث الشاشة"]);
   });
-  it("gives every heading at least one panel that opens an existing page", () => {
-    for (const section of hubSections) {
-      expect(section.panels.length).toBeGreaterThan(0);
-      for (const panel of section.panels) {
-        const name = panel.path.split("?")[0]!.slice(1) || "index";
-        expect(existsSync(`src/routes/${name}.tsx`), panel.path).toBe(true);
-      }
+  it("gives every site a distinct admin link with a real standalone route", () => {
+    expect(new Set(siteAdminCatalog.map((site) => site.adminPath)).size).toBe(siteAdminCatalog.length);
+    for (const site of siteAdminCatalog) {
+      expect(site.adminPath.endsWith("/admin")).toBe(true);
+      const file = site.adminPath === "/admin" ? "src/routes/admin.tsx" : `src/routes/${site.sitePath.slice(1)}_.admin.tsx`;
+      expect(existsSync(file), site.adminPath).toBe(true);
     }
   });
-  it("falls back to the first heading and panel for unknown links", () => {
-    expect(resolveHub("nope", "x").panel.path).toBe("/platform-admin");
-    expect(resolveHub("voices", "mic").panel.path).toBe("/mic");
+  it("links each dashboard back to its own site only", () => {
+    const expected = { home: "/", live: "/bth", bein: "/bein", site: "/portal", voices: "/22", code: "/code", share: "/Share", screen: "/bth-dashboard" };
+    for (const [id, path] of Object.entries(expected)) expect(findSiteAdmin(id).sitePath).toBe(path);
+    expect(new Set(siteAdminCatalog.map((site) => site.sitePath)).size).toBe(siteAdminCatalog.length);
   });
-  it("keeps the broadcast panel loaded while other panels are swapped out", () => {
-    expect(loadedPaths(["/bth-dashboard", "/control"], "/admin")).toEqual(["/bth-dashboard", "/admin"]);
-    expect(loadedPaths(["/control"], "/admin")).toEqual(["/admin"]);
+  it("rejects unknown sites rather than returning an unrelated dashboard", () => {
+    expect(() => findSiteAdmin("missing")).toThrow("Unknown site dashboard");
   });
 });

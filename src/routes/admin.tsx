@@ -11,6 +11,7 @@ import { ScheduleManager } from "@/components/admin/schedule-manager";
 import { ContentManager } from "@/components/admin/content-manager";
 import { SectionEditor } from "@/components/admin/section-editor";
 import { AdminPasswordLogin } from "@/components/admin/password-login";
+import { SiteAdminHome } from "@/components/site-admin-home";
 import { EasyChannelPanel } from "@/components/admin/easy-channel-panel";
 import { MovieManager } from "@/components/admin/movie-manager";
 import { MicVoiceChanger } from "@/components/admin/mic-voice-changer";
@@ -112,6 +113,7 @@ function AdminPage() {
   if (!user) return <AdminPasswordLogin />;
   if (admin === null) return <Center>جارٍ التحقق…</Center>;
   if (!admin) return <AdminPasswordLogin />;
+  if (!tab) return <SiteAdminHome siteId="home" />;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const adminLogo = localImages[draft.logo] || resolveRouteBrand(draft, "/admin").headerLogo;
 
