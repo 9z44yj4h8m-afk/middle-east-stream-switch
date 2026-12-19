@@ -1,0 +1,14 @@
+.owner-hub { display: flex; flex-direction: column; height: 100dvh; background: var(--background); color: var(--foreground); }
+.owner-hub-head { display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem .5rem; border-bottom: 1px solid var(--border); }
+.owner-hub-tabs, .owner-hub-panels { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
+.owner-hub-tabs { padding: .5rem .7rem; border-bottom: 1px solid var(--border); background: var(--card); }
+.owner-hub-tab, .owner-hub-chip { flex: none; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; font-weight: 700; color: var(--foreground); }
+.owner-hub-tab { padding: .5rem .9rem; font-size: .9rem; }
+.owner-hub-chip { padding: .35rem .75rem; font-size: .8rem; background: var(--card); }
+.owner-hub-tab[aria-current], .owner-hub-chip[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.owner-hub-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem .6rem; align-items: center; padding: .55rem .8rem; border-bottom: 1px solid var(--border); }
+.owner-hub-panels { grid-column: 1 / -1; }
+.owner-hub-open { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; color: var(--accent-foreground); white-space: nowrap; }
+.owner-hub-stage { position: relative; flex: 1; min-height: 0; }
+.owner-hub-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--background); }
+.owner-hub-frame[hidden] { display: none; }

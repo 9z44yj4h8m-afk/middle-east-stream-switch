@@ -6,3 +6,5 @@
 html[lang=en] body{direction:ltr}
 iframe[data-site-language-frame],iframe.site-language-static-frame{top:40px!important;height:calc(100dvh - 40px)!important}
 html[lang=en] :is(.screen-share,.broadcast-app){direction:ltr}
+/* Inside the unified owner dashboard the outer page already shows the language switch. */
+.owner-hub-framed .site-language-control { display: none; }
