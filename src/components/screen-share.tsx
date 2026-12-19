@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { exchangePrivateCall } from "@/lib/private-call.functions";
+import { exchangeScreenShare } from "@/lib/share-gate.functions";
 import { newCallToken, readCallInvite, type CallSignal, type CallState, type CallInput } from "@/lib/private-call";
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
 import { replaceShareScreen, requestShareScreen } from "@/lib/share-media";
@@ -25,7 +25,7 @@ import "./screen-share.css";
 type Session = { id: string; invite: string; token: string; role: "host" | "guest" };
 
 export function ScreenShare() {
-  const exchange = useServerFn(exchangePrivateCall);
+  const exchange = useServerFn(exchangeScreenShare);
   const href = useRouterState({ select: (s) => s.location.href });
   const [ready, setReady] = useState(false);
   const [invitation, setInvitation] = useState<ReturnType<typeof readCallInvite>>(null);

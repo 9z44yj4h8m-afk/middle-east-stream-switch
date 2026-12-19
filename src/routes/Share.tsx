@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ScreenShare } from "@/components/screen-share";
+import { ShareAccessGate } from "@/components/share-access-gate";
 
 export const Route = createFileRoute("/Share")({
   staticData: { sitemap: true },
@@ -13,6 +14,6 @@ export const Route = createFileRoute("/Share")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: ScreenShare,
+  component: () => <ShareAccessGate><ScreenShare /></ShareAccessGate>,
 });
 

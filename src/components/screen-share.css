@@ -3,5 +3,6 @@
 .share-screen.is-minimized{position:fixed;inset:auto auto 18px 18px;width:min(320px,calc(100vw - 32px));min-height:0;z-index:60;box-shadow:0 12px 40px color-mix(in srgb,var(--foreground) 20%,transparent)}.share-restore{position:absolute;top:8px;right:8px;width:38px;height:38px;padding:8px}.share-screen.is-minimized .share-placeholder{padding:14px;font-size:12px}@media(max-width:600px){.share-screen.is-minimized{bottom:14px;left:14px;width:min(260px,calc(100vw - 28px))}}
 
 .share-choice{display:grid;gap:12px}
+.share-welcome input{width:100%;min-width:0;background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:18px;text-align:center}
 .share-self{width:min(100%,340px);aspect-ratio:16/9;border-radius:14px;border:1px solid var(--border);background:var(--card);object-fit:contain}
 .share-notice{color:var(--site-secondary);font-size:13px;text-align:center;max-width:650px}
