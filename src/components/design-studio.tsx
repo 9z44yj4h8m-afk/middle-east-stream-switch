@@ -13,7 +13,7 @@ import { useMember } from "@/components/member-provider";
 import { supabase } from "@/integrations/supabase/client";
 import { buildPreviewDocument, findEntry } from "@/lib/code-project";
 import {
-  STUDIO_BUCKET, STUDIO_CHUNK_BYTES, STUDIO_MAX_UPLOAD_BYTES, formatBytes, parseStudioFiles, parseStudioOutput,
+  STUDIO_GENERATION_PAUSED, STUDIO_PAUSED_MESSAGE, STUDIO_BUCKET, STUDIO_CHUNK_BYTES, STUDIO_MAX_UPLOAD_BYTES, formatBytes, parseStudioFiles, parseStudioOutput,
   studioObjectPath, type StudioFile,
 } from "@/lib/design-studio";
 import { analyzeStudioFile } from "@/lib/design-studio.functions";
@@ -230,6 +230,7 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
 
   const uploading = pending.some((item) => item.state === "uploading" || item.state === "analyzing");
   async function send() {
+    if (STUDIO_GENERATION_PAUSED) { toast.info(STUDIO_PAUSED_MESSAGE); return; }
     const prompt = draft.trim();
     if (!prompt || stream || uploading) return;
     const controller = new AbortController();
@@ -333,7 +334,7 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
         <div className="ds-gate">
           <span className="ds-mark" aria-hidden="true">م</span>
           <h1>استوديو المغني</h1>
-          <p>شات ذكاء اصطناعي للتصميم والبرمجة. سجّل دخولك لتُحفظ محادثاتك وملفاتك ونسخ الكود في حسابك.</p>
+          <p>التوليد المدفوع متوقف. سجّل دخولك للوصول إلى محادثاتك وملفاتك ونسخ الكود السابقة.</p>
           <Link to="/auth" className="ds-btn ds-btn-gold">تسجيل الدخول</Link>
         </div>
       </div>
@@ -387,8 +388,8 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
           <div className="ds-messages">
             {!chatId && !stream && (
               <div className="ds-empty">
-                <h2>ماذا نصمم أو نبرمج اليوم؟</h2>
-                <p>اكتب طلبك، أو ارفع صورة تصميم مرجعية أو ملفاتك، وسيكتب الذكاء الاصطناعي كودًا جديدًا يظهر مباشرة في المعاينة.</p>
+                <h2>التوليد المدفوع متوقف</h2>
+                <p>يمكنك فتح محادثاتك السابقة وملفاتك ونسخ الكود وعرضها في المعاينة. لا يتم توليد ردود أو تصاميم جديدة حاليًا.</p>
               </div>
             )}
             {(messages.data ?? []).map((message) => (
@@ -423,9 +424,10 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
             <div ref={endRef} />
           </div>
 
+          <p className="ds-hint" role="status">{STUDIO_PAUSED_MESSAGE}</p>
           <form className="ds-composer" onSubmit={(event) => { event.preventDefault(); void send(); }}>
             {basedOnOld && (
-              <p className="ds-base">التعديل القادم سيُبنى على النسخة <b data-no-translate="true">{shown?.number}</b>
+              <p className="ds-base">النسخة المعروضة <b data-no-translate="true">{shown?.number}</b>
                 <button type="button" onClick={() => setVersionId(null)}>العودة لآخر نسخة</button></p>
             )}
             {pending.length > 0 && (
@@ -450,13 +452,13 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
               <input ref={fileInput} type="file" multiple hidden onChange={(event) => void addFiles(event.target.files)} />
               <button type="button" className="ds-icon" onClick={() => fileInput.current?.click()} aria-label="إرفاق ملفات"><Paperclip size={18} /></button>
               <textarea
-                value={draft} rows={2} maxLength={6000} placeholder="اكتب طلب التصميم أو البرمجة…" aria-label="اكتب طلبك"
+                value={draft} rows={2} maxLength={6000} placeholder="التوليد المدفوع متوقف" aria-label="اكتب طلبك" disabled={STUDIO_GENERATION_PAUSED}
                 onChange={(event) => setDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); } }}
               />
               {stream
                 ? <button type="button" className="ds-send" onClick={() => abort.current?.abort()} aria-label="إيقاف الرد"><Square size={16} /></button>
-                : <button type="submit" className="ds-send" disabled={!draft.trim() || uploading} aria-label="إرسال"><ArrowUp size={18} /></button>}
+                : <button type="submit" className="ds-send" disabled={STUDIO_GENERATION_PAUSED || !draft.trim() || uploading} aria-label="إرسال"><ArrowUp size={18} /></button>}
             </div>
           </form>
         </section>
@@ -494,7 +496,7 @@ export default function DesignStudio({ chatId, onChat }: { chatId: string | null
             {view === "preview" ? (
               previewDoc
                 ? <div className="ds-frame" data-device={device}><iframe key={shownId} title="معاينة حية" sandbox="allow-scripts" referrerPolicy="no-referrer" srcDoc={previewDoc} /></div>
-                : <p className="ds-hint ds-stage-empty">{stream ? "تظهر المعاينة فور اكتمال الكود." : "ستظهر المعاينة الحية هنا بعد أول طلب."}</p>
+                : <p className="ds-hint ds-stage-empty">{stream ? "تظهر المعاينة فور اكتمال الكود." : "افتح نسخة محفوظة من محادثاتك لعرضها هنا. التوليد الجديد متوقف."}</p>
             ) : files.length ? (
               <div className="ds-code">
                 <div className="ds-tabs" role="tablist">

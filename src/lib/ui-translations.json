@@ -1,4 +1,10 @@
 {
+  "النسخة المعروضة": "Displayed version",
+  "افتح نسخة محفوظة من محادثاتك لعرضها هنا. التوليد الجديد متوقف.": "Open a saved version from your conversations to preview it here. New generation is paused.",
+  "التوليد المدفوع متوقف": "Paid generation is paused",
+  "التوليد المدفوع متوقف بطلب المالك. المحادثات والملفات والنسخ السابقة والمعاينة متاحة.": "Paid generation is paused at the owner's request. Conversations, files, previous versions and preview remain available.",
+  "التوليد المدفوع متوقف. سجّل دخولك للوصول إلى محادثاتك وملفاتك ونسخ الكود السابقة.": "Paid generation is paused. Sign in to access your conversations, files and previous code versions.",
+  "يمكنك فتح محادثاتك السابقة وملفاتك ونسخ الكود وعرضها في المعاينة. لا يتم توليد ردود أو تصاميم جديدة حاليًا.": "You can open previous conversations, files and code versions and preview them. No new replies or designs are being generated.",
   "الرئيسية": "Home",
   "مشاركة الشاشة": "Screen sharing",
   "الدخول إلى مشاركة الشاشة": "Access screen sharing",

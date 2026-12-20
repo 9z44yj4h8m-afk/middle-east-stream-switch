@@ -4,6 +4,9 @@ import { normalizePath } from "./code-project";
 export type StudioFile = { path: string; content: string };
 export type ParsedStudioOutput = { reply: string; title: string; files: (StudioFile & { complete: boolean })[] };
 
+export const STUDIO_GENERATION_PAUSED = true;
+export const STUDIO_PAUSED_MESSAGE = "التوليد المدفوع متوقف بطلب المالك. المحادثات والملفات والنسخ السابقة والمعاينة متاحة.";
+
 export const STUDIO_BUCKET = "studio-files";
 export const STUDIO_MAX_FILES = 12;
 export const STUDIO_MAX_CHARS = 400_000;
