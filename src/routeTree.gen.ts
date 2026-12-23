@@ -37,6 +37,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ControlRouteImport } from './routes/control'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DesignsRouteImport } from './routes/designs'
+import { Route as HtmlRouteImport } from './routes/html'
 import { Route as IptvRouteImport } from './routes/iptv'
 import { Route as LinksRouteImport } from './routes/links'
 import { Route as LiveRouteImport } from './routes/live'
@@ -250,6 +251,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DesignsRoute = DesignsRouteImport.update({
   id: '/designs',
   path: '/designs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HtmlRoute = HtmlRouteImport.update({
+  id: '/html',
+  path: '/html',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IptvRoute = IptvRouteImport.update({
@@ -654,6 +660,7 @@ export interface FileRoutesByFullPath {
   '/control': typeof ControlRoute
   '/dashboard': typeof DashboardRoute
   '/designs': typeof DesignsRoute
+  '/html': typeof HtmlRoute
   '/iptv': typeof IptvRoute
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
@@ -758,6 +765,7 @@ export interface FileRoutesByTo {
   '/control': typeof ControlRoute
   '/dashboard': typeof DashboardRoute
   '/designs': typeof DesignsRoute
+  '/html': typeof HtmlRoute
   '/iptv': typeof IptvRoute
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
@@ -863,6 +871,7 @@ export interface FileRoutesById {
   '/control': typeof ControlRoute
   '/dashboard': typeof DashboardRoute
   '/designs': typeof DesignsRoute
+  '/html': typeof HtmlRoute
   '/iptv': typeof IptvRoute
   '/links': typeof LinksRoute
   '/live': typeof LiveRoute
@@ -969,6 +978,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/dashboard'
     | '/designs'
+    | '/html'
     | '/iptv'
     | '/links'
     | '/live'
@@ -1073,6 +1083,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/dashboard'
     | '/designs'
+    | '/html'
     | '/iptv'
     | '/links'
     | '/live'
@@ -1177,6 +1188,7 @@ export interface FileRouteTypes {
     | '/control'
     | '/dashboard'
     | '/designs'
+    | '/html'
     | '/iptv'
     | '/links'
     | '/live'
@@ -1282,6 +1294,7 @@ export interface RootRouteChildren {
   ControlRoute: typeof ControlRoute
   DashboardRoute: typeof DashboardRoute
   DesignsRoute: typeof DesignsRoute
+  HtmlRoute: typeof HtmlRoute
   IptvRoute: typeof IptvRoute
   LinksRoute: typeof LinksRoute
   LiveRoute: typeof LiveRoute
@@ -1554,6 +1567,13 @@ declare module '@tanstack/react-router' {
       path: '/designs'
       fullPath: '/designs'
       preLoaderRoute: typeof DesignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/html': {
+      id: '/html'
+      path: '/html'
+      fullPath: '/html'
+      preLoaderRoute: typeof HtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iptv': {
@@ -2106,6 +2126,7 @@ const rootRouteChildren: RootRouteChildren = {
   ControlRoute: ControlRoute,
   DashboardRoute: DashboardRoute,
   DesignsRoute: DesignsRoute,
+  HtmlRoute: HtmlRoute,
   IptvRoute: IptvRoute,
   LinksRoute: LinksRoute,
   LiveRoute: LiveRoute,
