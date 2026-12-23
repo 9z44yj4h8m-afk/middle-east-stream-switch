@@ -2,36 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Copy, Eye, Code2, ImagePlus, Monitor, Moon, Smartphone, Sun, Tablet, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  buildSiteHtml, defaultSiteOptions, siteButtonOrder, siteButtons, siteColors, siteKinds, siteSectionOrder,
-  type SiteBuilderOptions, type SiteButtonId, type SiteButtonShape, type SiteKind, type SiteSectionId,
+  buildSiteHtml, defaultSiteOptions, normalizeSiteOptions, siteButtonOrder, siteButtons, siteColors, siteKinds, siteSectionOrder, sortSiteSections,
+  type SiteBuilderOptions, type SiteButtonId, type SiteKind, type SiteSectionId,
 } from "@/lib/site-builder";
+import SiteBuilderPanel, { buttonShapes as shapes, resizeImage, toggleItem as toggle } from "./site-builder-panel";
 import "./site-builder.css";
 
-const steps = ["نوع الموقع", "اللون", "الأقسام", "الأزرار", "العنوان والشعار", "المعاينة والكود"];
-const shapes: Array<{ id: SiteButtonShape; label: string }> = [
-  { id: "rounded", label: "زوايا ناعمة" }, { id: "pill", label: "دائري" }, { id: "square", label: "حاد" },
-];
+const steps = ["نوع الموقع", "اللون", "الأقسام", "الأزرار", "العنوان والشعار", "لوحة التحكم"];
+const DRAFT_KEY = "almoghani-site-builder-v2";
 const devices = [
   { id: "mobile", label: "جوال", width: 390, Icon: Smartphone },
   { id: "tablet", label: "تابلت", width: 768, Icon: Tablet },
   { id: "desktop", label: "كمبيوتر", width: 0, Icon: Monitor },
 ] as const;
 type DeviceId = (typeof devices)[number]["id"];
-
-function toggle<T>(list: T[], item: T): T[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-}
-
-async function resizeLogo(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 160 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL("image/png");
-}
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -61,8 +45,24 @@ export default function SiteBuilder() {
   useEffect(() => {
     stepsRef.current?.querySelector('[aria-current="step"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [step]);
+  // The design stays on this device so the control panel keeps the visitor's work after a reload.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(DRAFT_KEY);
+      if (saved) setOptions(normalizeSiteOptions(JSON.parse(saved)));
+    } catch { /* a damaged or blocked draft starts a fresh design */ }
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(options));
+    } catch { /* storage full or blocked: the design still works for this visit */ }
+  }, [options, restored]);
   const set = (patch: Partial<SiteBuilderOptions>) => setOptions((prev) => ({ ...prev, ...patch }));
   const html = useMemo(() => buildSiteHtml(options), [options]);
+  const previewHtml = useMemo(() => buildSiteHtml(options, { preview: true }), [options]);
   const kind = siteKinds[options.kind];
   const last = step === steps.length - 1;
   const frameWidth = devices.find((d) => d.id === device)?.width ?? 0;
@@ -75,7 +75,7 @@ export default function SiteBuilder() {
       return;
     }
     try {
-      set({ logo: await resizeLogo(file) });
+      set({ logo: await resizeImage(file, 160, "image/png") });
     } catch {
       toast.error("تعذّر قراءة صورة الشعار. جرّب صورة أخرى.");
     }
@@ -90,10 +90,10 @@ export default function SiteBuilder() {
   };
 
   return (
-    <div className="sb-page">
+    <div className={last ? "sb-page sb-wide" : "sb-page"}>
       <header className="sb-head">
         <h1>صمم موقعك في ثواني</h1>
-        <p>اختر نوع موقعك ولونه وأقسامه وأزراره، واكتب العنوان وأضف الشعار، ثم شاهد المعاينة وانسخ الكود. مجانًا وبدون تسجيل.</p>
+        <p>اختر نوع موقعك ولونه وأقسامه وأزراره، ثم تحكّم بكامل موقعك من لوحة التحكم: الهيدر والبنر والبث المباشر ومواقع التواصل والأشكال والإضافات، وانسخ الكود. مجانًا وبدون تسجيل.</p>
       </header>
 
       <ol ref={stepsRef} className="sb-steps" aria-label="خطوات التصميم">
@@ -113,7 +113,7 @@ export default function SiteBuilder() {
         {step === 0 && (
           <div className="sb-grid" role="radiogroup" aria-label="نوع الموقع">
             {(Object.keys(siteKinds) as SiteKind[]).map((id) => (
-              <button key={id} type="button" role="radio" aria-checked={options.kind === id} className="sb-choice sb-kind" onClick={() => set({ kind: id })}>
+              <button key={id} type="button" role="radio" aria-checked={options.kind === id} className="sb-choice sb-kind" onClick={() => { const defaults = siteKinds[id].defaults; set(defaults ? { kind: id, sections: defaults } : { kind: id }); }}>
                 <span className="sb-kind-icon" aria-hidden="true">{siteKinds[id].icon}</span>
                 <strong>{siteKinds[id].label}</strong>
               </button>
@@ -146,7 +146,7 @@ export default function SiteBuilder() {
             <p className="sb-hint">اختر الأقسام التي تريدها في موقعك.</p>
             <div className="sb-grid">
               {siteSectionOrder.map((id: SiteSectionId) => (
-                <button key={id} type="button" role="checkbox" aria-checked={options.sections.includes(id)} className="sb-choice" onClick={() => set({ sections: toggle(options.sections, id) })}>
+                <button key={id} type="button" role="checkbox" aria-checked={options.sections.includes(id)} className="sb-choice" onClick={() => set({ sections: sortSiteSections(toggle(options.sections, id)) })}>
                   <span className="sb-box">{options.sections.includes(id) && <Check size={14} />}</span>
                   {kind.titles[id]}
                 </button>
@@ -205,7 +205,9 @@ export default function SiteBuilder() {
         )}
 
         {last && (
-          <>
+          <div className="sb-studio">
+            <SiteBuilderPanel options={options} set={set} />
+            <div className="sb-output">
             <div className="sb-toolbar">
               <div className="sb-tabs" role="tablist" aria-label="طريقة العرض">
                 <button type="button" role="tab" aria-selected={view === "preview"} onClick={() => setView("preview")}><Eye size={16} /> المعاينة</button>
@@ -221,13 +223,14 @@ export default function SiteBuilder() {
                   ))}
                 </div>
                 <div className="sb-frame-wrap">
-                  <iframe title="معاينة موقعك" className="sb-frame" sandbox="" srcDoc={html} style={frameWidth ? { width: frameWidth } : undefined} />
+                  <iframe title="معاينة موقعك" className="sb-frame" sandbox="" srcDoc={previewHtml} style={frameWidth ? { width: frameWidth } : undefined} />
                 </div>
               </>
             ) : (
               <pre className="sb-code" dir="ltr" tabIndex={0}><code>{html}</code></pre>
             )}
-          </>
+            </div>
+          </div>
         )}
       </section>
 
@@ -235,7 +238,7 @@ export default function SiteBuilder() {
         <button type="button" className="sb-btn sb-ghost" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}><ChevronRight size={18} className="sb-flip" /> السابق</button>
         {last
           ? <button type="button" className="sb-btn sb-ghost" onClick={() => { setOptions(defaultSiteOptions); setStep(0); }}>تصميم موقع جديد</button>
-          : <button type="button" className="sb-btn" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>{step === steps.length - 2 ? "عرض المعاينة والكود" : "التالي"} <ChevronLeft size={18} className="sb-flip" /></button>}
+          : <button type="button" className="sb-btn" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>{step === steps.length - 2 ? "افتح لوحة التحكم والمعاينة" : "التالي"} <ChevronLeft size={18} className="sb-flip" /></button>}
       </div>
     </div>
   );
