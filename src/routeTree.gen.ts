@@ -50,6 +50,7 @@ import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MyAccountRouteImport } from './routes/my-account'
 import { Route as PanelRouteImport } from './routes/panel'
 import { Route as PlatformAdminRouteImport } from './routes/platform-admin'
+import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as QuranRouteImport } from './routes/quran'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -318,6 +319,11 @@ const PanelRoute = PanelRouteImport.update({
 const PlatformAdminRoute = PlatformAdminRouteImport.update({
   id: '/platform-admin',
   path: '/platform-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayerRoute = PlayerRouteImport.update({
+  id: '/player',
+  path: '/player',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalRoute = PortalRouteImport.update({
@@ -685,6 +691,7 @@ export interface FileRoutesByFullPath {
   '/my-account': typeof MyAccountRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
+  '/player': typeof PlayerRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -792,6 +799,7 @@ export interface FileRoutesByTo {
   '/my-account': typeof MyAccountRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
+  '/player': typeof PlayerRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -900,6 +908,7 @@ export interface FileRoutesById {
   '/my-account': typeof MyAccountRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
+  '/player': typeof PlayerRoute
   '/portal': typeof PortalRoute
   '/quran': typeof QuranRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1009,6 +1018,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/panel'
     | '/platform-admin'
+    | '/player'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -1116,6 +1126,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/panel'
     | '/platform-admin'
+    | '/player'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -1223,6 +1234,7 @@ export interface FileRouteTypes {
     | '/my-account'
     | '/panel'
     | '/platform-admin'
+    | '/player'
     | '/portal'
     | '/quran'
     | '/reset-password'
@@ -1331,6 +1343,7 @@ export interface RootRouteChildren {
   MyAccountRoute: typeof MyAccountRoute
   PanelRoute: typeof PanelRoute
   PlatformAdminRoute: typeof PlatformAdminRoute
+  PlayerRoute: typeof PlayerRoute
   PortalRoute: typeof PortalRoute
   QuranRoute: typeof QuranRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -1684,6 +1697,13 @@ declare module '@tanstack/react-router' {
       path: '/platform-admin'
       fullPath: '/platform-admin'
       preLoaderRoute: typeof PlatformAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player': {
+      id: '/player'
+      path: '/player'
+      fullPath: '/player'
+      preLoaderRoute: typeof PlayerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal': {
@@ -2179,6 +2199,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyAccountRoute: MyAccountRoute,
   PanelRoute: PanelRoute,
   PlatformAdminRoute: PlatformAdminRoute,
+  PlayerRoute: PlayerRoute,
   PortalRoute: PortalRoute,
   QuranRoute: QuranRoute,
   ResetPasswordRoute: ResetPasswordRoute,
