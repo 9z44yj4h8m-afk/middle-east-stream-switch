@@ -1,0 +1,1 @@
+ALTER TABLE public.builder_sites ADD COLUMN is_published boolean GENERATED ALWAYS AS (published_html IS NOT NULL) STORED;

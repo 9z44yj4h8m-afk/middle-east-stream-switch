@@ -6,6 +6,8 @@ import {
   type SiteBuilderOptions, type SiteButtonId, type SiteKind, type SiteSectionId,
 } from "@/lib/site-builder";
 import SiteBuilderPanel, { buttonShapes as shapes, resizeImage, toggleItem as toggle } from "./site-builder-panel";
+import SiteBuilderPublish from "./site-builder-publish";
+import { useMember } from "./member-provider";
 import "./site-builder.css";
 
 const steps = ["نوع الموقع", "اللون", "الأقسام", "الأزرار", "العنوان والشعار", "لوحة التحكم"];
@@ -36,6 +38,9 @@ async function copyText(text: string): Promise<boolean> {
 
 export default function SiteBuilder() {
   const [step, setStep] = useState(0);
+  const [siteId, setSiteId] = useState<string | null>(null);
+  const { user } = useMember();
+  useEffect(() => { setSiteId(null); }, [user?.id]);
   const [options, setOptions] = useState<SiteBuilderOptions>(defaultSiteOptions);
   const [view, setView] = useState<"preview" | "code">("preview");
   const [device, setDevice] = useState<DeviceId>("mobile");
@@ -93,7 +98,7 @@ export default function SiteBuilder() {
     <div className={last ? "sb-page sb-wide" : "sb-page"}>
       <header className="sb-head">
         <h1>صمم موقعك في ثواني</h1>
-        <p>اختر نوع موقعك ولونه وأقسامه وأزراره، ثم تحكّم بكامل موقعك من لوحة التحكم: الهيدر والبنر والبث المباشر ومواقع التواصل والأشكال والإضافات، وانسخ الكود. مجانًا وبدون تسجيل.</p>
+        <p>اختر نوع موقعك ولونه وأقسامه وأزراره، ثم تحكّم بكامل موقعك من لوحة التحكم: الهيدر والبنر والبث المباشر ومواقع التواصل والأشكال والإضافات، وانسخ الكود أو انشره برابط خاص. التصميم بدون تسجيل؛ النشر يحتاج حسابًا.</p>
       </header>
 
       <ol ref={stepsRef} className="sb-steps" aria-label="خطوات التصميم">
@@ -208,6 +213,7 @@ export default function SiteBuilder() {
           <div className="sb-studio">
             <SiteBuilderPanel options={options} set={set} />
             <div className="sb-output">
+            <SiteBuilderPublish options={options} siteId={siteId} onSiteId={setSiteId} onLoad={setOptions} />
             <div className="sb-toolbar">
               <div className="sb-tabs" role="tablist" aria-label="طريقة العرض">
                 <button type="button" role="tab" aria-selected={view === "preview"} onClick={() => setView("preview")}><Eye size={16} /> المعاينة</button>
@@ -237,7 +243,7 @@ export default function SiteBuilder() {
       <div className="sb-nav">
         <button type="button" className="sb-btn sb-ghost" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}><ChevronRight size={18} className="sb-flip" /> السابق</button>
         {last
-          ? <button type="button" className="sb-btn sb-ghost" onClick={() => { setOptions(defaultSiteOptions); setStep(0); }}>تصميم موقع جديد</button>
+          ? <button type="button" className="sb-btn sb-ghost" onClick={() => { setOptions(defaultSiteOptions); setSiteId(null); setStep(0); }}>تصميم موقع جديد</button>
           : <button type="button" className="sb-btn" onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}>{step === steps.length - 2 ? "افتح لوحة التحكم والمعاينة" : "التالي"} <ChevronLeft size={18} className="sb-flip" /></button>}
       </div>
     </div>

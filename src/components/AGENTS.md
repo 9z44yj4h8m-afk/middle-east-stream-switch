@@ -13,3 +13,6 @@
 
 # Site admin pages
 - Site admin landing pages use site-admin-catalog and standalone /<site>/admin routes; /dashboard is a directory, never an iframe viewer. Existing tool destinations keep their own auth and shared-data semantics, so landing pages do not imply isolated storage.
+
+# Site designer publishing
+- /html keeps published designs in owner-scoped builder_sites via authenticated functions and an atomic ownership-checked RPC; /sites/$slug returns only published HTML under a CSP sandbox and no-store, so visitor sites cannot access main-site sessions and updates/unpublishing apply on the next visit.

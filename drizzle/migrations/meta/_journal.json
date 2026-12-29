@@ -141,6 +141,34 @@
       "when": 1798537100720,
       "tag": "0019_create_aleem1_site",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798537864763,
+      "tag": "0020_create_builder_sites",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798537908040,
+      "tag": "0021_builder_site_rpc_empty_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798537941449,
+      "tag": "0022_builder_site_published_status",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798538173318,
+      "tag": "0023_restrict_builder_site_default_grants",
+      "breakpoints": true
     }
   ]
 }

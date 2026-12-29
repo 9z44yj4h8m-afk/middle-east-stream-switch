@@ -75,3 +75,14 @@
 .sb-swatch-input { width: 52px; height: 52px; padding: 2px; border: 2px solid var(--border); border-radius: 50%; background: var(--background); }
 @media (min-width: 1000px) { .sb-studio { grid-template-columns: 420px minmax(0, 1fr); align-items: start; } .sb-output { position: sticky; top: 16px; } }
 @media (max-width: 520px) { .sb-card { padding: 18px 14px; } .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-toolbar .sb-btn { width: 100%; } }
+
+.sb-publish { margin-bottom: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--background); min-width: 0; }
+.sb-publish-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; color: var(--primary); }
+.sb-publish-heading h3 { font-size: 18px; font-weight: 800; }
+.sb-publish .sb-row { gap: 8px; margin-top: 12px; }
+.sb-publish .sb-btn { padding: 10px 14px; font-size: 13px; }
+.sb-publish-confirm { margin-top: 14px; padding: 12px; border: 1px solid var(--primary); border-radius: 12px; font-size: 13px; line-height: 1.8; }
+.sb-saved-site { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+.sb-saved-site strong { display: block; overflow-wrap: anywhere; font-size: 13px; }
+.sb-saved-site small { color: var(--muted-foreground); }
+@media(max-width: 520px) { .sb-publish .sb-row > * { flex: 1 1 160px; } .sb-saved-site { grid-template-columns: minmax(0,1fr); } }

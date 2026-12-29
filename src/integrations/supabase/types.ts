@@ -198,6 +198,43 @@ export type Database = {
         }
         Relationships: []
       }
+      builder_sites: {
+        Row: {
+          created_at: string
+          id: string
+          is_published: boolean | null
+          options: NonNullable<Json>
+          published_html: string | null
+          slug: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_published?: never
+          options: NonNullable<Json>
+          published_html?: string | null
+          slug?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_published?: never
+          options?: NonNullable<Json>
+          published_html?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       channel_overrides: {
         Row: {
           category: string | null
@@ -982,6 +1019,7 @@ export type Database = {
           room_id: string
         }[]
       }
+      get_published_builder_site: { Args: { _slug: string }; Returns: string }
       get_published_code_site: { Args: { _slug: string }; Returns: string }
       has_role: {
         Args: {
@@ -1003,6 +1041,10 @@ export type Database = {
         Returns: Json
       }
       resolve_short_link: { Args: { _code: string }; Returns: string }
+      save_builder_site: {
+        Args: { _html: string; _id: string; _options: Json; _title: string }
+        Returns: string
+      }
       submit_ai_contact: {
         Args: {
           _email: string

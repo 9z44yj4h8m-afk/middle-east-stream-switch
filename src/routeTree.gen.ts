@@ -91,6 +91,7 @@ import { Route as PanelAdminRouteImport } from './routes/panel_.admin'
 import { Route as PortalAdminRouteImport } from './routes/portal_.admin'
 import { Route as QuranAdminRouteImport } from './routes/quran_.admin'
 import { Route as SCodeRouteImport } from './routes/s.$code'
+import { Route as SitesSlugRouteImport } from './routes/sites.$slug'
 import { Route as SmsAdminRouteImport } from './routes/sms_.admin'
 import { Route as SportAdminRouteImport } from './routes/sport_.admin'
 import { Route as VipAdminRouteImport } from './routes/vip_.admin'
@@ -525,6 +526,11 @@ const SCodeRoute = SCodeRouteImport.update({
   path: '/s/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitesSlugRoute = SitesSlugRouteImport.update({
+  id: '/sites/$slug',
+  path: '/sites/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SmsAdminRoute = SmsAdminRouteImport.update({
   id: '/sms_/admin',
   path: '/sms/admin',
@@ -719,6 +725,7 @@ export interface FileRoutesByFullPath {
   '/portal/admin': typeof PortalAdminRoute
   '/quran/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sites/$slug': typeof SitesSlugRoute
   '/sms/admin': typeof SmsAdminRoute
   '/sport/admin': typeof SportAdminRoute
   '/vip/admin': typeof VipAdminRoute
@@ -825,6 +832,7 @@ export interface FileRoutesByTo {
   '/portal/admin': typeof PortalAdminRoute
   '/quran/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sites/$slug': typeof SitesSlugRoute
   '/sms/admin': typeof SmsAdminRoute
   '/sport/admin': typeof SportAdminRoute
   '/vip/admin': typeof VipAdminRoute
@@ -932,6 +940,7 @@ export interface FileRoutesById {
   '/portal_/admin': typeof PortalAdminRoute
   '/quran_/admin': typeof QuranAdminRoute
   '/s/$code': typeof SCodeRoute
+  '/sites/$slug': typeof SitesSlugRoute
   '/sms_/admin': typeof SmsAdminRoute
   '/sport_/admin': typeof SportAdminRoute
   '/vip_/admin': typeof VipAdminRoute
@@ -1040,6 +1049,7 @@ export interface FileRouteTypes {
     | '/portal/admin'
     | '/quran/admin'
     | '/s/$code'
+    | '/sites/$slug'
     | '/sms/admin'
     | '/sport/admin'
     | '/vip/admin'
@@ -1146,6 +1156,7 @@ export interface FileRouteTypes {
     | '/portal/admin'
     | '/quran/admin'
     | '/s/$code'
+    | '/sites/$slug'
     | '/sms/admin'
     | '/sport/admin'
     | '/vip/admin'
@@ -1252,6 +1263,7 @@ export interface FileRouteTypes {
     | '/portal_/admin'
     | '/quran_/admin'
     | '/s/$code'
+    | '/sites/$slug'
     | '/sms_/admin'
     | '/sport_/admin'
     | '/vip_/admin'
@@ -1359,6 +1371,7 @@ export interface RootRouteChildren {
   PortalAdminRoute: typeof PortalAdminRoute
   QuranAdminRoute: typeof QuranAdminRoute
   SCodeRoute: typeof SCodeRoute
+  SitesSlugRoute: typeof SitesSlugRoute
   SmsAdminRoute: typeof SmsAdminRoute
   SportAdminRoute: typeof SportAdminRoute
   VipAdminRoute: typeof VipAdminRoute
@@ -1960,6 +1973,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sites/$slug': {
+      id: '/sites/$slug'
+      path: '/sites/$slug'
+      fullPath: '/sites/$slug'
+      preLoaderRoute: typeof SitesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sms_/admin': {
       id: '/sms_/admin'
       path: '/sms/admin'
@@ -2199,6 +2219,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalAdminRoute: PortalAdminRoute,
   QuranAdminRoute: QuranAdminRoute,
   SCodeRoute: SCodeRoute,
+  SitesSlugRoute: SitesSlugRoute,
   SmsAdminRoute: SmsAdminRoute,
   SportAdminRoute: SportAdminRoute,
   VipAdminRoute: VipAdminRoute,
