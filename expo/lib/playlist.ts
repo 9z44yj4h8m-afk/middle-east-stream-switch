@@ -235,11 +235,12 @@ export async function loadChannels(sub: Subscription, fetchText: FetchText): Pro
 }
 
 /**
- * iPhone plays HLS only, while many lists carry the raw `…/user/pass/123` or `.ts` form of a subscription link:
+ * iPhone and browsers play HLS only, while many lists carry the raw `…/user/pass/123` or `.ts` form of a subscription link:
  * there, ask the same server for the `.m3u8` form of the same channel.
  */
 export function playableUrl(url: string, os: string): string {
-  if (os !== "ios") return url;
+  // A browser plays HLS only as well.
+  if (os !== "ios" && os !== "web") return url;
   const match = /^(https?:\/\/[^/?#]+)\/(?:live\/)?([^/?#]+)\/([^/?#]+)\/(\d+)(?:\.ts)?$/i.exec(url);
   return match ? `${match[1]}/live/${match[2]}/${match[3]}/${match[4]}.m3u8` : url;
 }

@@ -110,6 +110,7 @@ import { Route as ApiPublicBotVoiceTurnRouteImport } from './routes/api/public/b
 import { Route as ApiPublicBrandMediaRouteImport } from './routes/api/public/brand-media'
 import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
+import { Route as ApiPublicPlayerRelayRouteImport } from './routes/api/public/player-relay'
 import { Route as ApiPublicSmsReceiverRouteImport } from './routes/api/public/sms-receiver'
 import { Route as ApiPublicStudioChatRouteImport } from './routes/api/public/studio-chat'
 import { Route as ApiPublicTempMailRouteImport } from './routes/api/public/temp-mail'
@@ -622,6 +623,11 @@ const ApiPublicIptvRoute = ApiPublicIptvRouteImport.update({
   path: '/api/public/iptv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlayerRelayRoute = ApiPublicPlayerRelayRouteImport.update({
+  id: '/api/public/player-relay',
+  path: '/api/public/player-relay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSmsReceiverRoute = ApiPublicSmsReceiverRouteImport.update({
   id: '/api/public/sms-receiver',
   path: '/api/public/sms-receiver',
@@ -751,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
@@ -859,6 +866,7 @@ export interface FileRoutesByTo {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
@@ -968,6 +976,7 @@ export interface FileRoutesById {
   '/api/public/brand-media': typeof ApiPublicBrandMediaRoute
   '/api/public/hls': typeof ApiPublicHlsRoute
   '/api/public/iptv': typeof ApiPublicIptvRoute
+  '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
@@ -1078,6 +1087,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/player-relay'
     | '/api/public/sms-receiver'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
@@ -1186,6 +1196,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/player-relay'
     | '/api/public/sms-receiver'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
@@ -1294,6 +1305,7 @@ export interface FileRouteTypes {
     | '/api/public/brand-media'
     | '/api/public/hls'
     | '/api/public/iptv'
+    | '/api/public/player-relay'
     | '/api/public/sms-receiver'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
@@ -1403,6 +1415,7 @@ export interface RootRouteChildren {
   ApiPublicBrandMediaRoute: typeof ApiPublicBrandMediaRoute
   ApiPublicHlsRoute: typeof ApiPublicHlsRoute
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
+  ApiPublicPlayerRelayRoute: typeof ApiPublicPlayerRelayRoute
   ApiPublicSmsReceiverRoute: typeof ApiPublicSmsReceiverRoute
   ApiPublicStudioChatRoute: typeof ApiPublicStudioChatRoute
   ApiPublicTempMailRoute: typeof ApiPublicTempMailRoute
@@ -2119,6 +2132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicIptvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/player-relay': {
+      id: '/api/public/player-relay'
+      path: '/api/public/player-relay'
+      fullPath: '/api/public/player-relay'
+      preLoaderRoute: typeof ApiPublicPlayerRelayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/sms-receiver': {
       id: '/api/public/sms-receiver'
       path: '/api/public/sms-receiver'
@@ -2259,6 +2279,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBrandMediaRoute: ApiPublicBrandMediaRoute,
   ApiPublicHlsRoute: ApiPublicHlsRoute,
   ApiPublicIptvRoute: ApiPublicIptvRoute,
+  ApiPublicPlayerRelayRoute: ApiPublicPlayerRelayRoute,
   ApiPublicSmsReceiverRoute: ApiPublicSmsReceiverRoute,
   ApiPublicStudioChatRoute: ApiPublicStudioChatRoute,
   ApiPublicTempMailRoute: ApiPublicTempMailRoute,

@@ -98,6 +98,7 @@ describe("playableUrl", () => {
   test("iPhone asks for the HLS form of a raw subscription link", () => {
     expect(playableUrl("http://h.example:8080/u/p/101", "ios")).toBe("http://h.example:8080/live/u/p/101.m3u8");
     expect(playableUrl("http://h.example/live/u/p/101.ts", "ios")).toBe("http://h.example/live/u/p/101.m3u8");
+    expect(playableUrl("http://h.example:8080/u/p/101", "web")).toBe("http://h.example:8080/live/u/p/101.m3u8");
   });
 
   test("other links and other phones keep the link as it is", () => {

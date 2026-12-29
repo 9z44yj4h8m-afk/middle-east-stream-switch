@@ -9,6 +9,7 @@ import {
   parseSubscription,
   type Subscription,
 } from "./playlist";
+import { fetchList } from "./relay";
 import { clearVault, readVault, writeVault } from "./vault";
 
 const FAVOURITES_KEY = "almoghani.player.favourites";
@@ -37,8 +38,12 @@ async function fetchText(url: string): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 60_000);
   try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new LoadError("refused");
+    const response = await fetchList(url, controller.signal);
+    if (!response.ok) {
+      // The site's relay says why it failed; a provider answering directly has refused.
+      const reason = response.headers.get("x-relay-error");
+      throw new LoadError(reason === "network" || reason === "invalid" ? reason : "refused");
+    }
     return await response.text();
   } catch (error) {
     if (error instanceof LoadError) throw error;
