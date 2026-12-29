@@ -203,3 +203,42 @@ export async function relayPlayerStream(request: Request, secret: string): Promi
   }
   return new Response(response.body, { status: response.status, headers: outgoing });
 }
+
+const IMAGE_LIMIT = 3 * 1024 * 1024;
+
+/** Shows one sealed channel logo: plain pictures only, never anything a browser could run. */
+export async function relayPlayerImage(request: Request, secret: string): Promise<Response> {
+  const safe = { "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox" };
+  const fail = (status: number) => new Response(null, { status, headers: { ...noStore, ...safe } });
+  let target: URL;
+  try {
+    target = new URL(openPlayerToken(new URL(request.url).searchParams.get("t") ?? "", secret));
+  } catch {
+    return fail(401);
+  }
+  const upstream = await fetchUpstream(target, new Headers({ "User-Agent": PLAYER_AGENT }), 15_000);
+  if ("failure" in upstream) return fail(502);
+  const { response } = upstream;
+  const type = (response.headers.get("content-type") ?? "").toLowerCase().replace(/;.*$/, "").trim();
+  if (
+    !response.ok || !response.body ||
+    !/^image\/(png|jpe?g|webp|gif|avif|bmp|x-icon|vnd\.microsoft\.icon)$/.test(type) ||
+    Number(response.headers.get("content-length")) > IMAGE_LIMIT
+  ) {
+    await response.body?.cancel();
+    return fail(502);
+  }
+  let size = 0;
+  const capped = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        size += chunk.length;
+        if (size > IMAGE_LIMIT) controller.error(new Error("Image too large"));
+        else controller.enqueue(chunk);
+      },
+    }),
+  );
+  return new Response(capped, {
+    headers: { ...safe, "content-type": type, "cache-control": "private, max-age=3600", "referrer-policy": "no-referrer", "access-control-allow-origin": "*" },
+  });
+}

@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import type { Channel } from "@/lib/playlist";
+import { useLogoSource } from "@/lib/relay";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -19,6 +20,7 @@ interface ChannelRowProps {
 
 export const ChannelRow = memo(function ChannelRow({ channel, favourite, onPlay, onToggleFavourite }: ChannelRowProps) {
   const c = useThemeColors();
+  const logo = useLogoSource(channel.logo);
   return (
     <View style={{ height: CHANNEL_ROW_HEIGHT }} className="flex-row items-center px-margin">
       <Pressable
@@ -28,8 +30,8 @@ export const ChannelRow = memo(function ChannelRow({ channel, favourite, onPlay,
         className="h-full flex-1 flex-row items-center gap-item active:opacity-60"
       >
         <View className="h-[44px] w-[44px] items-center justify-center overflow-hidden rounded-control bg-secondary">
-          {channel.logo ? (
-            <Image source={{ uri: channel.logo }} style={{ width: 44, height: 44 }} contentFit="contain" transition={200} />
+          {logo ? (
+            <Image source={{ uri: logo }} style={{ width: 44, height: 44 }} contentFit="contain" transition={200} />
           ) : (
             <SymbolView {...symbolProps("tv")} size={22} tintColor={c.mutedForeground} />
           )}

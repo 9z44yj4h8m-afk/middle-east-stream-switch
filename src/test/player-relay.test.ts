@@ -13,7 +13,7 @@ describe("player relay", () => {
     for (const url of [
       "http://localhost/x", "http://127.0.0.1/x", "http://10.0.0.5/x", "http://192.168.1.1/x", "http://172.20.0.1/x",
       "http://169.254.169.254/latest", "http://100.64.0.1/x", "http://[::1]/x", "http://2130706433/x", "http://0x7f.1/x",
-      "http://router.local/x", "ftp://tv.example.com/x", "http://user:pass@tv.example.com/x",
+      "http://router.local/x", "http://192.0.0.8/x", "ftp://tv.example.com/x", "http://user:pass@tv.example.com/x",
     ]) {
       expect(safePlayerTarget(new URL(url)), url).toBe(false);
     }
