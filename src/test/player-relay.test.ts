@@ -36,3 +36,22 @@ describe("player relay", () => {
     expect(allowedPlayerOrigin(null, request)).toBeNull();
   });
 });
+
+import { matchesPlayerCode, playerCodeHash } from "@/lib/player/gate.server";
+
+describe("player code", () => {
+  it("opens only with the owner's exact code", () => {
+    const expected = playerCodeHash("owner-code-2468");
+    expect(matchesPlayerCode("owner-code-2468", expected)).toBe(true);
+    expect(matchesPlayerCode(" owner-code-2468 ", expected)).toBe(true);
+    expect(matchesPlayerCode("owner-code-2469", expected)).toBe(false);
+    expect(matchesPlayerCode("", expected)).toBe(false);
+  });
+
+  it("stays locked when the code is missing or shorter than 12 characters", () => {
+    expect(playerCodeHash(undefined)).toBeNull();
+    expect(playerCodeHash("12345678901")).toBeNull();
+    expect(matchesPlayerCode("12345678901", playerCodeHash("12345678901"))).toBe(false);
+    expect(matchesPlayerCode("", playerCodeHash(""))).toBe(false);
+  });
+});

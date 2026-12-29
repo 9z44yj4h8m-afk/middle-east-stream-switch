@@ -169,6 +169,13 @@
       "when": 1798538173318,
       "tag": "0023_restrict_builder_site_default_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798547990455,
+      "tag": "0024_sign_in_attempt_limits",
+      "breakpoints": true
     }
   ]
 }

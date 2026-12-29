@@ -42,7 +42,7 @@ async function fetchText(url: string): Promise<string> {
     if (!response.ok) {
       // The site's relay says why it failed; a provider answering directly has refused.
       const reason = response.headers.get("x-relay-error");
-      throw new LoadError(reason === "network" || reason === "invalid" ? reason : "refused");
+      throw new LoadError(reason === "network" || reason === "invalid" || reason === "locked" ? reason : "refused");
     }
     return await response.text();
   } catch (error) {

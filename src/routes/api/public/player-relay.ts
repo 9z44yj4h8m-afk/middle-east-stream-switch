@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 // The standalone player's browser version asks here for its viewer's own subscription, because a web page
-// cannot reach http providers itself. Requests are accepted only from this site's pages, nothing is stored,
+// cannot reach http providers itself. Requests are accepted only from this site's pages after the owner's code
+// was entered on /player, nothing is stored,
 // and streams are served only through encrypted, expiring links issued here.
 const input = z.union([
   z.object({ action: z.enum(["list", "play"]), url: z.string().url().max(4096) }),
@@ -33,6 +34,11 @@ export const Route = createFileRoute("/api/public/player-relay")({
         const origin = allowedPlayerOrigin(request.headers.get("origin"), request.url);
         if (!origin) return new Response("Forbidden", { status: 403 });
         const cors = { "access-control-allow-origin": origin, "access-control-expose-headers": "x-relay-error", vary: "origin" };
+        // Only a visitor who entered the owner's code on /player may pass anything through the site.
+        const { playerUnlocked } = await import("@/lib/player/gate.server");
+        if (!(await playerUnlocked())) {
+          return new Response("locked", { status: 401, headers: { ...cors, "x-relay-error": "locked", "cache-control": "no-store" } });
+        }
         const parsed = input.safeParse(await request.json().catch(() => null));
         const invalid = () => new Response("invalid", { status: 400, headers: { ...cors, "x-relay-error": "invalid" } });
         if (!parsed.success) return invalid();

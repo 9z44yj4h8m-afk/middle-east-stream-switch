@@ -12,7 +12,7 @@ export interface Channel {
   url: string;
 }
 
-export type LoadErrorCode = "network" | "refused" | "invalid" | "empty";
+export type LoadErrorCode = "network" | "refused" | "invalid" | "empty" | "locked";
 
 export class LoadError extends Error {
   constructor(readonly code: LoadErrorCode) {
@@ -30,6 +30,8 @@ export const loadErrorText: Record<LoadErrorCode, string> = {
   refused: "مزوّد الاشتراك رفض الطلب. تأكد من البيانات ومن عدد الأجهزة المتصلة.",
   invalid: "هذا الرابط لا يحتوي على قائمة قنوات صالحة.",
   empty: "لم نجد قنوات في هذا الاشتراك.",
+  // Only the browser version can meet this: the site passes subscriptions through after its owner's code.
+  locked: "المشغّل في المتصفح يعمل من رابط الموقع بعد إدخال الرقم السري. افتح الرابط من جديد وأدخل الرقم.",
 };
 
 /** A short stable id for a channel that never stores its link. */

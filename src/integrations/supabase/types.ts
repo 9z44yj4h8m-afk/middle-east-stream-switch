@@ -716,6 +716,25 @@ export type Database = {
         }
         Relationships: []
       }
+      sign_in_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       site_content_revision: {
         Row: {
           id: string
@@ -1041,6 +1060,7 @@ export type Database = {
         Returns: Json
       }
       resolve_short_link: { Args: { _code: string }; Returns: string }
+      return_sign_in_attempt: { Args: { _key: string }; Returns: undefined }
       save_builder_site: {
         Args: { _html: string; _id: string; _options: Json; _title: string }
         Returns: string
@@ -1053,6 +1073,10 @@ export type Database = {
           _sender_hash: string
         }
         Returns: undefined
+      }
+      take_sign_in_attempt: {
+        Args: { _key: string; _limit: number; _window: string }
+        Returns: boolean
       }
       unlock_member_library: { Args: { p_pin: string }; Returns: boolean }
     }
