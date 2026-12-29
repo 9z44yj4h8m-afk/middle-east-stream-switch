@@ -145,6 +145,59 @@ export type Database = {
         }
         Relationships: []
       }
+      aleem1_leads: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          interest: string
+          msg: string
+          name: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          created_at?: string
+          id?: string
+          interest?: string
+          msg?: string
+          name: string
+          phone: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          interest?: string
+          msg?: string
+          name?: string
+          phone?: string
+        }
+        Relationships: []
+      }
+      aleem1_site: {
+        Row: {
+          id: string
+          pin_hash: string | null
+          state: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          pin_hash?: string | null
+          state?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          pin_hash?: string | null
+          state?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       channel_overrides: {
         Row: {
           category: string | null
