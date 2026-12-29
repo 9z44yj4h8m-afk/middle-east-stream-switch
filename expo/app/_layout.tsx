@@ -17,12 +17,13 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { LibraryProvider } from "../lib/library";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
-  documentElement: { classList: { toggle(token: string, force?: boolean): void } };
+  documentElement: { dir: string; lang: string; classList: { toggle(token: string, force?: boolean): void } };
 };
 
 const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
@@ -62,6 +63,9 @@ export default function RootLayout() {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
     colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    // The phone is forced right-to-left by the shell; Quick view reads the direction from the page.
+    document.documentElement.dir = "rtl";
+    document.documentElement.lang = "ar";
   }, []);
 
   useLayoutEffect(() => {
@@ -84,15 +88,26 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <StatusBar style="light" />
+                <LibraryProvider>
+                  <ExpandHost>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                        headerTintColor: palette.dark.primary,
+                        headerTitleStyle: { color: palette.dark.foreground },
+                        headerShadowVisible: false,
+                        headerStyle: Platform.OS === "web" ? { backgroundColor: palette.dark.background } : undefined,
+                        contentStyle: { backgroundColor: palette.dark.background },
+                      }}
+                    >
+                      <Stack.Screen name="index" options={{ headerShown: true, title: "القنوات" }} />
+                      <Stack.Screen name="subscription" options={{ headerShown: true, title: "الاشتراك", headerBackTitle: "رجوع" }} />
+                      <Stack.Screen name="player" options={{ headerShown: false }} />
+                    </Stack>
+                  </ExpandHost>
+                </LibraryProvider>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

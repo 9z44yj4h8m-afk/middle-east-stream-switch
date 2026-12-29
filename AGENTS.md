@@ -60,3 +60,5 @@
 - Keep /bth-private-embed separate from public broadcasting; store its subscription URL only in a server secret, issue encrypted playback capabilities only after an admin check, and revalidate owner auth on every playlist/segment request to protect private viewing.
 
 - /call is isolated from broadcasting; WebRTC media is never recorded. Capability hashes and bounded signaling live in private_call_rooms via service-only atomic RPC; validate capabilities on every exchange, admit exactly two participants, expire rooms and erase signals on end.
+
+- expo/ is a standalone phone player with no site backend, accounts or bundled channels: the viewer's own subscription is fetched on-device and stored only in the device keychain (lib/vault), so private provider credentials never reach the site or its database.
