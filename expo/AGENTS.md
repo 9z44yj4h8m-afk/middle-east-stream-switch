@@ -1,0 +1,1 @@
+- This app is a standalone phone player with no site backend, accounts or bundled channels: the viewer's own subscription is fetched on-device and stored only in the device keychain (lib/vault), so private provider credentials never reach the site or its database.
