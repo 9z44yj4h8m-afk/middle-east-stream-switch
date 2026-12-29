@@ -1,0 +1,1 @@
+- /aleem1 renders the owner-uploaded real-estate document in an opaque-origin sandbox with compiled styles; site state and contact requests live in service-only aleem1_site/aleem1_leads behind server functions, writes need the PIN session cookie, and the PIN (hashed) never enters the state sent to visitors.

@@ -60,4 +60,3 @@
 - Keep /bth-private-embed separate from public broadcasting; store its subscription URL only in a server secret, issue encrypted playback capabilities only after an admin check, and revalidate owner auth on every playlist/segment request to protect private viewing.
 
 - /call is isolated from broadcasting; WebRTC media is never recorded. Capability hashes and bounded signaling live in private_call_rooms via service-only atomic RPC; validate capabilities on every exchange, admit exactly two participants, expire rooms and erase signals on end.
-- /aleem1 renders the owner-uploaded real-estate document in an opaque-origin sandbox with compiled styles; site state and contact requests live in service-only aleem1_site/aleem1_leads behind server functions, writes need the PIN session cookie, and the PIN (hashed) never enters the state sent to visitors.
