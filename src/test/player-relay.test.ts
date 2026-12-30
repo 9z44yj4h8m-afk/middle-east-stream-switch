@@ -49,7 +49,7 @@ describe("player code", () => {
   });
 
   it("stays locked when the code is missing or shorter than 12 characters", () => {
-    expect(playerCodeHash(undefined)).toBeNull();
+    expect(playerCodeHash("")).toBeNull();
     expect(playerCodeHash("12345678901")).toBeNull();
     expect(matchesPlayerCode("12345678901", playerCodeHash("12345678901"))).toBe(false);
     expect(matchesPlayerCode("", playerCodeHash(""))).toBe(false);

@@ -115,20 +115,8 @@ export function StudioSecurityAndBackupPanel({
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          يمكنك تعيين رمز الدخول إلى <strong dir="ltr" className="text-foreground">2121</strong> بضغطة زر أو اختيار أي رمز مرور خاص بك، ويُطبّق فورًا على دخول لوحة التحكم والصفحات الإدارية.
+          اختر رمز المرور الخاص بك، ويُطبّق فورًا على دخول لوحة التحكم والصفحات الإدارية.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={pinBusy}
-            onClick={() => {
-              if (window.confirm("تعيين رمز دخول المالك إلى 2121؟")) void applyPasscode("2121");
-            }}
-          >
-            تعيين الرمز إلى 2121
-          </Button>
-        </div>
         <form
           className="grid gap-3 sm:grid-cols-3"
           onSubmit={(e) => {
@@ -147,7 +135,7 @@ export function StudioSecurityAndBackupPanel({
             minLength={4}
             maxLength={72}
             required
-            placeholder="الرمز الجديد (مثل 2121)"
+            placeholder="الرمز الجديد"
             className={input}
             value={newPin}
             onChange={(e) => setNewPin(e.target.value)}

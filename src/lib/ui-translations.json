@@ -646,11 +646,8 @@
   "قفل اللوحة الآن": "Lock panel now",
   "يمكنك تعيين رمز الدخول إلى": "You can set the passcode to",
   "بضغطة زر أو اختيار أي رمز مرور خاص بك، ويُطبّق فورًا على دخول لوحة التحكم والصفحات الإدارية.": "with one click, or choose your own passcode. It applies immediately to dashboard and admin page sign-in.",
-  "تعيين رمز دخول المالك إلى 2121؟": "Set the owner passcode to 2121?",
-  "تعيين الرمز إلى 2121": "Set passcode to 2121",
   "الرمزان غير متطابقين.": "Passcodes do not match.",
   "الرمز السري الجديد": "New passcode",
-  "الرمز الجديد (مثل 2121)": "New passcode (e.g. 2121)",
   "تأكيد الرمز السري الجديد": "Confirm new passcode",
   "أعد كتابة الرمز للتأكيد": "Re-enter passcode to confirm",
   "جارٍ التحديث…": "Refreshing…",
@@ -4856,5 +4853,7 @@
   "بدون لون": "No color",
   "لون آخر": "Other color",
   "تعذر تجهيز الصورة": "Could not prepare the image",
-  "تم تنزيل التصميم": "Design downloaded"
+  "تم تنزيل التصميم": "Design downloaded",
+  "الرمز الجديد": "New passcode",
+  "اختر رمز المرور الخاص بك، ويُطبّق فورًا على دخول لوحة التحكم والصفحات الإدارية.": "Choose your own passcode; it applies immediately to the control panel and admin pages."
 }

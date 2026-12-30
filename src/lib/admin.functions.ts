@@ -126,6 +126,8 @@ export const changeOwnerPasscode = createServerFn({ method: "POST" })
     const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
     const owner = (users?.users ?? []).find((u) => (u.email ?? "").toLowerCase() === OWNER_EMAIL);
     if (!owner) throw new Error("تعذّر العثور على حساب المالك.");
+    // Only the owner changes the owner's passcode; other admins must never be able to take the account over.
+    if (owner.id !== context.userId) throw new Error("Forbidden");
     const storedPassword = data.passcode.length < 8 ? `${data.passcode}#Almoghani-Owner` : data.passcode;
     const { error } = await supabaseAdmin.auth.admin.updateUserById(owner.id, { password: storedPassword });
     if (error) throw new Error("تعذّر تحديث رمز الدخول.");

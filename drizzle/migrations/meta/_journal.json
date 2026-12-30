@@ -176,6 +176,13 @@
       "when": 1798547990455,
       "tag": "0024_sign_in_attempt_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798623138324,
+      "tag": "0025_suspended_accounts_lose_roles",
+      "breakpoints": true
     }
   ]
 }
