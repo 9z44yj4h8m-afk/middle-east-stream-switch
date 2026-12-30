@@ -48,6 +48,7 @@ import { Route as ManageChannelsRouteImport } from './routes/manage-channels'
 import { Route as MicRouteImport } from './routes/mic'
 import { Route as MoviesRouteImport } from './routes/movies'
 import { Route as MyAccountRouteImport } from './routes/my-account'
+import { Route as PaintRouteImport } from './routes/paint'
 import { Route as PanelRouteImport } from './routes/panel'
 import { Route as PlatformAdminRouteImport } from './routes/platform-admin'
 import { Route as PlayerRouteImport } from './routes/player'
@@ -310,6 +311,11 @@ const MoviesRoute = MoviesRouteImport.update({
 const MyAccountRoute = MyAccountRouteImport.update({
   id: '/my-account',
   path: '/my-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaintRoute = PaintRouteImport.update({
+  id: '/paint',
+  path: '/paint',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PanelRoute = PanelRouteImport.update({
@@ -695,6 +701,7 @@ export interface FileRoutesByFullPath {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/paint': typeof PaintRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/player': typeof PlayerRoute
@@ -804,6 +811,7 @@ export interface FileRoutesByTo {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/paint': typeof PaintRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/player': typeof PlayerRoute
@@ -914,6 +922,7 @@ export interface FileRoutesById {
   '/mic': typeof MicRoute
   '/movies': typeof MoviesRoute
   '/my-account': typeof MyAccountRoute
+  '/paint': typeof PaintRoute
   '/panel': typeof PanelRoute
   '/platform-admin': typeof PlatformAdminRoute
   '/player': typeof PlayerRoute
@@ -1025,6 +1034,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/paint'
     | '/panel'
     | '/platform-admin'
     | '/player'
@@ -1134,6 +1144,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/paint'
     | '/panel'
     | '/platform-admin'
     | '/player'
@@ -1243,6 +1254,7 @@ export interface FileRouteTypes {
     | '/mic'
     | '/movies'
     | '/my-account'
+    | '/paint'
     | '/panel'
     | '/platform-admin'
     | '/player'
@@ -1353,6 +1365,7 @@ export interface RootRouteChildren {
   MicRoute: typeof MicRoute
   MoviesRoute: typeof MoviesRoute
   MyAccountRoute: typeof MyAccountRoute
+  PaintRoute: typeof PaintRoute
   PanelRoute: typeof PanelRoute
   PlatformAdminRoute: typeof PlatformAdminRoute
   PlayerRoute: typeof PlayerRoute
@@ -1696,6 +1709,13 @@ declare module '@tanstack/react-router' {
       path: '/my-account'
       fullPath: '/my-account'
       preLoaderRoute: typeof MyAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/paint': {
+      id: '/paint'
+      path: '/paint'
+      fullPath: '/paint'
+      preLoaderRoute: typeof PaintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/panel': {
@@ -2217,6 +2237,7 @@ const rootRouteChildren: RootRouteChildren = {
   MicRoute: MicRoute,
   MoviesRoute: MoviesRoute,
   MyAccountRoute: MyAccountRoute,
+  PaintRoute: PaintRoute,
   PanelRoute: PanelRoute,
   PlatformAdminRoute: PlatformAdminRoute,
   PlayerRoute: PlayerRoute,
