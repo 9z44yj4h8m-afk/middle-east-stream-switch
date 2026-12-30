@@ -1,16 +1,68 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  ArrowDown, ArrowUp, ArrowUpLeft, Circle, Copy, Download, Frame, Heading, Minus, Monitor, MousePointer2, PanelTop, Pencil,
+  ArrowDown, ArrowUp, ArrowUpLeft, Circle, ClipboardCopy, Code2, Copy, Download, FileUp, ImagePlus, Frame, Heading, Minus, Monitor, MousePointer2, PanelTop, Pencil,
   RectangleHorizontal, Redo2, Smartphone, Square, Star, Trash2, Triangle, Type, Undo2, type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  arrowHead, createPaintItem, editPaintItem, emptyPaintDoc, finishPaintItem, hasText, isLineKind, isPlacedKind, isTextKind, normalizePaintDoc,
+  MAX_BODY, MAX_IMAGE_SRC, arrowHead, blockLines, createImageItem, createPaintItem, createTextBlockItem, editPaintItem, emptyPaintDoc, finishPaintItem, formatBytes, hasBody, hasText, isEditableFile, isLineKind, isPlacedKind, isTextKind, normalizePaintDoc,
   paintBox, paintColors, paintPages, penItem, penPoints, resizePaintItem, starPoints,
   type PaintDoc, type PaintItem, type PaintKind, type PaintPageId,
 } from "@/lib/paint-board";
 
-type Tool = "select" | PaintKind;
+type Tool = "select" | Exclude<PaintKind, "image" | "file" | "code">;
+const MONO = "ui-monospace, Menlo, Consolas, monospace";
+const MAX_PICTURE_BYTES = 15 * 1024 * 1024;
+const MAX_TEXT_FILE_BYTES = 2 * 1024 * 1024;
+
+function loadPicture(url: string) {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("picture"));
+    image.src = url;
+  });
+}
+
+/** Redraws a chosen picture small enough to keep on this device, so only plain pixels are stored. */
+async function readPicture(file: File) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadPicture(url);
+    const naturalW = image.naturalWidth || 600, naturalH = image.naturalHeight || 400;
+    const keepsAlpha = file.type !== "image/jpeg";
+    for (const edge of [1200, 800, 500]) {
+      const scale = Math.min(1, edge / Math.max(naturalW, naturalH));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(naturalW * scale));
+      canvas.height = Math.max(1, Math.round(naturalH * scale));
+      const context = canvas.getContext("2d");
+      if (!context) break;
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      if (keepsAlpha) {
+        const png = canvas.toDataURL("image/png");
+        if (png.length <= MAX_IMAGE_SRC) return { src: png, w: naturalW, h: naturalH };
+      }
+      context.globalCompositeOperation = "destination-over";
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const jpeg = canvas.toDataURL("image/jpeg", 0.85);
+      if (jpeg.length <= MAX_IMAGE_SRC) return { src: jpeg, w: naturalW, h: naturalH };
+    }
+    throw new Error("picture");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function pictureBlob(src: string) {
+  const image = await loadPicture(src);
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  canvas.getContext("2d")?.drawImage(image, 0, 0);
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("picture"))), "image/png"));
+}
 const tools: { id: Tool; label: string; Icon: LucideIcon }[] = [
   { id: "select", label: "تحديد", Icon: MousePointer2 },
   { id: "rect", label: "مربع", Icon: Square },
@@ -74,6 +126,27 @@ function Shape({ item }: { item: PaintItem }) {
         {label(x + w / 2, y + h / 2, item.text, item.fontSize, stroke, 700)}
       </>
     );
+    case "image": return (
+      <>
+        <clipPath id={`paint-clip-${item.id}`}><rect x={x} y={y} width={w} height={h} rx={item.radius} /></clipPath>
+        <image href={item.src} x={x} y={y} width={w} height={h} opacity={item.opacity} preserveAspectRatio="xMidYMid slice" clipPath={`url(#paint-clip-${item.id})`} />
+        {strokeWidth > 0 ? <rect x={x} y={y} width={w} height={h} rx={item.radius} fill="none" stroke={stroke} strokeWidth={strokeWidth} /> : null}
+      </>
+    );
+    case "file": case "code": {
+      const lines = blockLines(item);
+      return (
+        <>
+          <rect x={x} y={y} width={w} height={h} rx={item.radius} fill={fill === "none" ? "transparent" : fill} stroke={strokeWidth > 0 ? stroke : "none"} strokeWidth={strokeWidth} />
+          <text x={x + w - 12} y={y + item.fontSize * 1.1} fontSize={item.fontSize} fontFamily={FONT} fontWeight={700} fill={stroke} textAnchor="start" dominantBaseline="central" direction="rtl">{item.text}</text>
+          <line x1={x} y1={y + item.fontSize * 2.2 - 4} x2={x + w} y2={y + item.fontSize * 2.2 - 4} stroke={stroke} strokeWidth={1} opacity={0.4} />
+          {lines.map((line, index) => (
+            <text key={index} x={x + 12} y={y + item.fontSize * 2.2 + 4 + item.fontSize * 1.5 * (index + 0.5)} fontSize={item.fontSize} fontFamily={MONO} fill={stroke} textAnchor="start" dominantBaseline="central" direction="ltr" style={{ whiteSpace: "pre" }}>{line}</text>
+          ))}
+          {item.body ? null : <text x={x + w / 2} y={y + h / 2 + item.fontSize} fontSize={item.fontSize} fontFamily={FONT} fill={stroke} opacity={0.6} textAnchor="middle" dominantBaseline="central" direction="rtl">{item.kind === "code" ? "الصق الكود من خانة الخصائص" : "ملف مرفق"}</text>}
+        </>
+      );
+    }
     case "header": {
       const [brand = "", ...links] = item.text.split(/[،,]/).map((part) => part.trim()).filter(Boolean);
       const gap = Math.max(60, item.fontSize * 5.5);
@@ -117,6 +190,11 @@ export default function PaintBoard() {
   const [restored, setRestored] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<Drag | null>(null);
+  const pictureInput = useRef<HTMLInputElement>(null);
+  const replaceInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const bodyInput = useRef<HTMLTextAreaElement>(null);
+  const storageWarned = useRef(false);
   const page = paintPages[doc.page];
   const selected = doc.items.find((item) => item.id === selectedId) ?? null;
 
@@ -132,7 +210,15 @@ export default function PaintBoard() {
   }, []);
   useEffect(() => {
     if (!restored) return;
-    try { window.localStorage.setItem(DRAFT_KEY, JSON.stringify(doc)); } catch { /* storage may be blocked */ }
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(doc));
+      storageWarned.current = false;
+    } catch {
+      if (!storageWarned.current && doc.items.some((item) => item.kind === "image")) {
+        storageWarned.current = true;
+        toast.error("الصور أكبر من مساحة الحفظ على هذا الجهاز؛ نزّل التصميم صورة حتى لا يضيع");
+      }
+    }
   }, [doc, restored]);
   useEffect(() => {
     const svg = svgRef.current;
@@ -177,6 +263,59 @@ export default function PaintBoard() {
     const copy = { ...selected, id: crypto.randomUUID(), x: selected.x + 20, y: selected.y + 20 };
     commit({ ...doc, items: [...doc.items, copy] });
     setSelectedId(copy.id);
+  };
+  const addItem = (item: PaintItem) => {
+    commit({ ...doc, items: [...doc.items, item] });
+    setSelectedId(item.id);
+    setTool("select");
+  };
+  const attachPicture = async (file: File | undefined, replaceId?: string) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast.error("اختر ملف صورة"); return; }
+    if (file.size > MAX_PICTURE_BYTES) { toast.error("الصورة كبيرة جدًا؛ اختر صورة أصغر من 15 ميجابايت"); return; }
+    try {
+      const picture = await readPicture(file);
+      const target = replaceId ? doc.items.find((item) => item.id === replaceId) : undefined;
+      if (target) commit({ ...doc, items: replaceItem(doc.items, editPaintItem(target, { src: picture.src })) });
+      else addItem(createImageItem(picture.src, picture.w, picture.h, doc.page, crypto.randomUUID(), doc.items.length));
+    } catch { toast.error("تعذر قراءة هذه الصورة"); }
+  };
+  const attachFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type.startsWith("image/")) { await attachPicture(file); return; }
+    const id = crypto.randomUUID();
+    if (!isEditableFile(file.name, file.type) || file.size > MAX_TEXT_FILE_BYTES) {
+      addItem({ ...createTextBlockItem("file", `${file.name} (${formatBytes(file.size)})`, "", doc.page, id, doc.items.length), h: 90 });
+      toast.message("هذا الملف ليس نصًا يمكن عرضه، فأضفته كبطاقة باسمه فقط");
+      return;
+    }
+    try {
+      const body = await file.text();
+      addItem(createTextBlockItem("file", file.name, body, doc.page, id, doc.items.length));
+      if (body.length > MAX_BODY) toast.message("الملف طويل؛ أضفت أول 20 ألف حرف منه فقط");
+    } catch { toast.error("تعذر قراءة هذا الملف"); }
+  };
+  const attachCode = () => {
+    addItem(createTextBlockItem("code", "كود", "", doc.page, crypto.randomUUID(), doc.items.length));
+    setTimeout(() => bodyInput.current?.focus(), 0);
+  };
+  const copySelected = async () => {
+    if (!selected) return;
+    try {
+      if (selected.kind === "image") await navigator.clipboard.write([new ClipboardItem({ "image/png": pictureBlob(selected.src) })]);
+      else await navigator.clipboard.writeText(selected.body);
+      toast.success(selected.kind === "image" ? "تم نسخ الصورة" : "تم نسخ المحتوى");
+    } catch { toast.error("المتصفح منع النسخ؛ جرّب مرة أخرى"); }
+  };
+  const downloadSelected = async () => {
+    if (!selected) return;
+    try {
+      if (selected.kind === "image") downloadBlob(await pictureBlob(selected.src), "almoghani-image.png");
+      else {
+        const name = selected.kind === "code" ? "code.txt" : selected.text.replace(/\s*\([^)]*\)$/, "").replace(/[\\/:*?"<>|]/g, "-").trim() || "file.txt";
+        downloadBlob(new Blob([selected.body], { type: "text/plain;charset=utf-8" }), name);
+      }
+    } catch { toast.error("تعذر تجهيز التنزيل"); }
   };
   const reorderSelected = (step: 1 | -1) => {
     if (!selected) return;
@@ -301,7 +440,7 @@ export default function PaintBoard() {
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-black text-primary sm:text-2xl">رسام المواقع والتطبيقات</h1>
-            <p className="truncate text-xs text-muted-foreground sm:text-sm">اختر أداة ثم ارسم على الصفحة البيضاء</p>
+            <p className="truncate text-xs text-muted-foreground sm:text-sm">اختر أداة وارسم، أو أرفق صورة أو ملفًا أو كودًا</p>
           </div>
           <button type="button" onClick={downloadImage} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-black text-primary-foreground">
             <Download className="size-4" aria-hidden /> تنزيل صورة
@@ -311,6 +450,19 @@ export default function PaintBoard() {
 
       <div className="sticky top-0 z-10 border-b border-border bg-background/95 px-2 py-2">
         <div role="toolbar" aria-label="أدوات الرسم" className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto pb-1">
+          {([
+            { label: "صورة", name: "إرفاق صورة", Icon: ImagePlus, run: () => pictureInput.current?.click() },
+            { label: "ملف", name: "إرفاق ملف", Icon: FileUp, run: () => fileInput.current?.click() },
+            { label: "كود", name: "إرفاق كود", Icon: Code2, run: attachCode },
+          ]).map(({ label, name, Icon, run }) => (
+            <button key={name} type="button" aria-label={name} onClick={run} className="flex w-16 shrink-0 flex-col items-center gap-1 rounded-lg border border-primary bg-card px-1 py-2 text-[11px] font-bold text-primary transition hover:bg-primary hover:text-primary-foreground">
+              <Icon className="size-5" aria-hidden />
+              <span className="w-full truncate text-center">{label}</span>
+            </button>
+          ))}
+          <input ref={pictureInput} type="file" accept="image/*" aria-label="اختيار صورة" className="sr-only" tabIndex={-1} onChange={(event) => { void attachPicture(event.target.files?.[0]); event.target.value = ""; }} />
+          <input ref={replaceInput} type="file" accept="image/*" aria-label="اختيار صورة بديلة" className="sr-only" tabIndex={-1} onChange={(event) => { void attachPicture(event.target.files?.[0], selectedId ?? undefined); event.target.value = ""; }} />
+          <input ref={fileInput} type="file" aria-label="اختيار ملف" className="sr-only" tabIndex={-1} onChange={(event) => { void attachFile(event.target.files?.[0]); event.target.value = ""; }} />
           {tools.map(({ id, label, Icon }) => (
             <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)} className={`flex w-16 shrink-0 flex-col items-center gap-1 rounded-lg border px-1 py-2 text-[11px] font-bold transition ${tool === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-card-foreground hover:border-primary"}`}>
               <Icon className="size-5" aria-hidden />
@@ -370,7 +522,7 @@ export default function PaintBoard() {
               <h2 className="text-base font-black text-primary">خصائص العنصر</h2>
               {hasText(selected.kind) ? (
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-bold text-muted-foreground">{selected.kind === "header" ? "اسم الموقع ثم الروابط، بينها فاصلة" : "النص"}</span>
+                  <span className="mb-1.5 block text-xs font-bold text-muted-foreground">{selected.kind === "header" ? "اسم الموقع ثم الروابط، بينها فاصلة" : selected.kind === "file" ? "اسم الملف" : selected.kind === "code" ? "عنوان الكود" : "النص"}</span>
                   <input value={selected.text} maxLength={300} onChange={(event) => editSelected({ text: event.target.value })} className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground" />
                 </label>
               ) : null}
@@ -380,12 +532,39 @@ export default function PaintBoard() {
                   <input type="range" min={10} max={120} value={selected.fontSize} onChange={(event) => editSelected({ fontSize: Number(event.target.value) })} className="w-full accent-primary" />
                 </label>
               ) : null}
-              {isLineKind(selected.kind) || selected.kind === "pen" ? null : (
+              {hasBody(selected.kind) ? (
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-bold text-muted-foreground">{selected.kind === "code" ? "الكود" : "محتوى الملف"}</span>
+                  <textarea ref={bodyInput} dir="ltr" spellCheck={false} value={selected.body} maxLength={MAX_BODY} rows={10} placeholder={selected.kind === "code" ? "الصق الكود هنا" : "اكتب محتوى الملف هنا"} onChange={(event) => editSelected({ body: event.target.value })} className="w-full rounded-lg border border-input bg-background p-3 font-mono text-sm leading-6 text-foreground" />
+                </label>
+              ) : null}
+              {selected.kind === "image" ? (
+                <>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold text-muted-foreground">الشفافية: {Math.round(selected.opacity * 100)}%</span>
+                    <input type="range" min={10} max={100} value={Math.round(selected.opacity * 100)} onChange={(event) => editSelected({ opacity: Number(event.target.value) / 100 })} className="w-full accent-primary" />
+                  </label>
+                  <button type="button" onClick={() => replaceInput.current?.click()} className={`${actionClass} w-full justify-center`}><ImagePlus className="size-4" aria-hidden /> تغيير الصورة</button>
+                </>
+              ) : null}
+              {selected.kind === "image" || hasBody(selected.kind) ? (
+                <>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs font-bold text-muted-foreground">استدارة الزوايا: {selected.radius}</span>
+                    <input type="range" min={0} max={200} value={selected.radius} onChange={(event) => editSelected({ radius: Number(event.target.value) })} className="w-full accent-primary" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => void copySelected()} className={actionClass}><ClipboardCopy className="size-4" aria-hidden /> {selected.kind === "image" ? "نسخ الصورة" : "نسخ المحتوى"}</button>
+                    <button type="button" onClick={() => void downloadSelected()} className={actionClass}><Download className="size-4" aria-hidden /> تنزيل</button>
+                  </div>
+                </>
+              ) : null}
+              {isLineKind(selected.kind) || selected.kind === "pen" || selected.kind === "image" ? null : (
                 <Swatches label={isTextKind(selected.kind) ? "لون النص" : "لون التعبئة"} value={selected.fill} allowNone={!isTextKind(selected.kind)} onPick={(fill) => editSelected({ fill })} />
               )}
               {isTextKind(selected.kind) ? null : (
                 <>
-                  <Swatches label={selected.kind === "header" || selected.kind === "button" ? "لون الكتابة والحد" : "لون الحد"} value={selected.stroke} onPick={(stroke) => editSelected({ stroke })} />
+                  <Swatches label={selected.kind === "header" || selected.kind === "button" || hasBody(selected.kind) ? "لون الكتابة والحد" : "لون الحد"} value={selected.stroke} onPick={(stroke) => editSelected({ stroke })} />
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-bold text-muted-foreground">سماكة الحد: {selected.strokeWidth}</span>
                     <input type="range" min={0} max={20} value={selected.strokeWidth} onChange={(event) => editSelected({ strokeWidth: Number(event.target.value) })} className="w-full accent-primary" />

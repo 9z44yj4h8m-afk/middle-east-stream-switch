@@ -1,5 +1,5 @@
 // Pure model for the /paint design board: the page, its drawn items and the edits made to them.
-export const paintKinds = ["rect", "frame", "ellipse", "triangle", "star", "line", "arrow", "heading", "text", "header", "button", "pen"] as const;
+export const paintKinds = ["rect", "frame", "ellipse", "triangle", "star", "line", "arrow", "heading", "text", "header", "button", "pen", "image", "file", "code"] as const;
 export type PaintKind = (typeof paintKinds)[number];
 export type PaintPageId = "desktop" | "mobile";
 export type PaintItem = {
@@ -16,6 +16,12 @@ export type PaintItem = {
   fontSize: number;
   /** Pen strokes: flat x,y pairs, each 0..1 inside the item's box. */
   pts: number[];
+  /** Attached pictures: a re-encoded data URL, never a remote address. */
+  src: string;
+  /** Attached files and code blocks: their editable text. */
+  body: string;
+  opacity: number;
+  radius: number;
 };
 export type PaintDoc = { page: PaintPageId; bg: string; items: PaintItem[] };
 
@@ -30,7 +36,20 @@ const textKinds: readonly PaintKind[] = ["heading", "text"];
 const lineKinds: readonly PaintKind[] = ["line", "arrow"];
 export const isTextKind = (kind: PaintKind) => textKinds.includes(kind);
 export const isLineKind = (kind: PaintKind) => lineKinds.includes(kind);
-export const hasText = (kind: PaintKind) => kind === "heading" || kind === "text" || kind === "header" || kind === "button" || kind === "frame";
+export const hasText = (kind: PaintKind) => kind === "heading" || kind === "text" || kind === "header" || kind === "button" || kind === "frame" || kind === "file" || kind === "code";
+export const hasBody = (kind: PaintKind) => kind === "file" || kind === "code";
+export const MAX_BODY = 20_000;
+export const MAX_IMAGE_SRC = 900_000;
+const imageSrcPattern = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+export const isPaintImageSrc = (value: unknown): value is string => typeof value === "string" && value.length <= MAX_IMAGE_SRC && imageSrcPattern.test(value);
+const textFilePattern = /\.(txt|md|html?|css|scss|jsx?|tsx?|mjs|json|xml|csv|svg|py|php|java|c|h|cpp|cs|go|rb|rs|swift|kt|dart|sql|ya?ml|sh|ini|env|m3u8?|vue|log)$/i;
+/** Files whose content can be shown and edited as text on the board. */
+export const isEditableFile = (name: string, type: string) => type.startsWith("text/") || type === "application/json" || type === "application/xml" || type === "application/javascript" || textFilePattern.test(name);
+export function formatBytes(size: number) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
 /** Kinds placed with one tap rather than dragged out. */
 export const isPlacedKind = (kind: PaintKind) => kind === "heading" || kind === "text" || kind === "header" || kind === "button";
 
@@ -39,7 +58,7 @@ const fitText = (item: PaintItem): PaintItem => ({ ...item, w: textWidth(item.te
 
 export function createPaintItem(kind: PaintKind, x: number, y: number, page: PaintPageId, id: string): PaintItem {
   const size = paintPages[page];
-  const base: PaintItem = { id, kind, x, y, w: 0, h: 0, fill: "#d4af37", stroke: "#111111", strokeWidth: 2, text: "", fontSize: 18, pts: [] };
+  const base: PaintItem = { id, kind, x, y, w: 0, h: 0, fill: "#d4af37", stroke: "#111111", strokeWidth: 2, text: "", fontSize: 18, pts: [], src: "", body: "", opacity: 1, radius: 0 };
   switch (kind) {
     case "heading": return fitText({ ...base, text: "عنوان رئيسي", fontSize: page === "mobile" ? 30 : 44, fill: "#111111", strokeWidth: 0 });
     case "text": return fitText({ ...base, text: "اكتب النص هنا", fontSize: 18, fill: "#111111", strokeWidth: 0 });
@@ -49,6 +68,33 @@ export function createPaintItem(kind: PaintKind, x: number, y: number, page: Pai
     case "line": case "arrow": case "pen": return { ...base, fill: "none", strokeWidth: 4 };
     default: return base;
   }
+}
+
+/** Where an attachment lands: the middle of the page, stepped so several do not hide each other. */
+function attachmentSpot(page: PaintPageId, w: number, h: number, count: number) {
+  const size = paintPages[page];
+  const step = (count % 6) * 24;
+  return { x: Math.max(0, Math.round((size.w - w) / 2) + step), y: Math.max(0, Math.round((size.h - h) / 2) + step) };
+}
+
+export function createImageItem(src: string, naturalW: number, naturalH: number, page: PaintPageId, id: string, count: number): PaintItem {
+  const size = paintPages[page];
+  const scale = Math.min(1, (size.w * 0.6) / Math.max(1, naturalW), (size.h * 0.6) / Math.max(1, naturalH));
+  const w = Math.max(24, Math.round(naturalW * scale)), h = Math.max(24, Math.round(naturalH * scale));
+  return { ...createPaintItem("image", 0, 0, page, id), ...attachmentSpot(page, w, h, count), w, h, src, fill: "none", strokeWidth: 0 };
+}
+
+export function createTextBlockItem(kind: "file" | "code", title: string, body: string, page: PaintPageId, id: string, count: number): PaintItem {
+  const size = paintPages[page];
+  const w = Math.min(size.w - 20, 520), h = Math.min(size.h - 20, 300);
+  return { ...createPaintItem(kind, 0, 0, page, id), ...attachmentSpot(page, w, h, count), w, h, fill: "#111111", stroke: "#d4af37", strokeWidth: 1, fontSize: 14, text: title.slice(0, 300), body: body.slice(0, MAX_BODY), radius: 8 };
+}
+
+/** The lines of a file or code block that fit inside its box, each cut to the box width. */
+export function blockLines(item: PaintItem) {
+  const maxLines = Math.max(0, Math.floor((item.h - item.fontSize * 2.2 - 10) / (item.fontSize * 1.5)));
+  const maxChars = Math.max(1, Math.floor((item.w - 24) / (item.fontSize * 0.6)));
+  return item.body.replace(/\t/g, "  ").split("\n").slice(0, maxLines).map((line) => (line.length > maxChars ? `${line.slice(0, maxChars - 1)}…` : line));
 }
 
 /** Gives a just-drawn item its final box: a tap gets a default size and dragged boxes read left-to-right. */
@@ -77,7 +123,7 @@ export function resizePaintItem(item: PaintItem, w: number, h: number): PaintIte
   return { ...item, w: Math.max(8, w), h: Math.max(8, h) };
 }
 
-export function editPaintItem(item: PaintItem, patch: Partial<Pick<PaintItem, "fill" | "stroke" | "strokeWidth" | "text" | "fontSize">>): PaintItem {
+export function editPaintItem(item: PaintItem, patch: Partial<Pick<PaintItem, "fill" | "stroke" | "strokeWidth" | "text" | "fontSize" | "body" | "opacity" | "radius" | "src">>): PaintItem {
   const next = { ...item, ...patch };
   return isTextKind(next.kind) ? fitText(next) : next;
 }
@@ -127,12 +173,16 @@ export function normalizePaintDoc(value: unknown): PaintDoc {
     const entry = raw as Record<string, unknown>;
     const kind = paintKinds.find((name) => name === entry["kind"]);
     if (!kind || typeof entry["id"] !== "string") continue;
+    if (kind === "image" && !isPaintImageSrc(entry["src"])) continue;
     items.push({
       id: entry["id"].slice(0, 40), kind,
       x: num(entry["x"], 0, -4000, 4000), y: num(entry["y"], 0, -4000, 4000), w: num(entry["w"], 100, -4000, 4000), h: num(entry["h"], 100, -4000, 4000),
       fill: color(entry["fill"], "#d4af37"), stroke: color(entry["stroke"], "#111111"), strokeWidth: num(entry["strokeWidth"], 2, 0, 40),
       text: typeof entry["text"] === "string" ? entry["text"].slice(0, 300) : "", fontSize: num(entry["fontSize"], 18, 10, 200),
       pts: Array.isArray(entry["pts"]) ? entry["pts"].slice(0, 6000).filter((point): point is number => typeof point === "number" && Number.isFinite(point)) : [],
+      src: kind === "image" && isPaintImageSrc(entry["src"]) ? entry["src"] : "",
+      body: hasBody(kind) && typeof entry["body"] === "string" ? entry["body"].slice(0, MAX_BODY) : "",
+      opacity: num(entry["opacity"], 1, 0.1, 1), radius: num(entry["radius"], 0, 0, 400),
     });
   }
   return { page, bg, items };
