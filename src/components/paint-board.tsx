@@ -124,8 +124,9 @@ export default function PaintBoard() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(DRAFT_KEY);
-      if (saved) setDoc(normalizePaintDoc(JSON.parse(saved)));
-      else if (window.innerWidth < 700) setDoc({ ...emptyPaintDoc, page: "mobile" });
+      // Every board opens as a normal website page; the phone size is only chosen by hand.
+      const draft = saved ? normalizePaintDoc(JSON.parse(saved)) : emptyPaintDoc;
+      setDoc(draft.items.length ? draft : { ...draft, page: "desktop" });
     } catch { /* a damaged or blocked draft starts an empty board */ }
     setRestored(true);
   }, []);
