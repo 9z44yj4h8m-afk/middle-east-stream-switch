@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BthPlayer } from "./bth-player";
+import { BthPlayer, type BthPlayerHandle } from "./bth-player";
 
 vi.mock("./bth-logo", () => ({ BthLogoOverlay: () => null }));
 
@@ -60,6 +60,33 @@ describe("broadcast minimization", () => {
     fireEvent.click(screen.getByRole("button", { name: "تكبير الشاشة" }));
     expect(screen.getByRole("button", { name: "تصغير الشاشة" })).toBeTruthy();
     expect(request).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("floating window when the owner starts broadcasting", () => {
+  function Owner({ handle }: { handle: React.RefObject<BthPlayerHandle | null> }) {
+    return <BthPlayer ref={handle} stream={null} mediaStream={media} mediaLabel="الشاشة" isLocalPreview isAudienceLive muted onToggleMute={() => {}} minimized={false} onMinimizedChange={() => {}} refreshKey={0} onRefresh={() => {}} onStateChange={() => {}} />;
+  }
+
+  it("opens the floating window and reports success", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const request = vi.fn().mockResolvedValue({});
+    mockFloatingPlayback(request);
+    const handle = createRef<BthPlayerHandle>();
+    render(<Owner handle={handle} />);
+    await expect(handle.current?.openFloating()).resolves.toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports failure when the browser refuses or has no floating window", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const handle = createRef<BthPlayerHandle>();
+    const { unmount } = render(<Owner handle={handle} />);
+    await expect(handle.current?.openFloating()).resolves.toBe(false);
+    unmount();
+    mockFloatingPlayback(vi.fn().mockRejectedValue(new Error("denied")));
+    render(<Owner handle={handle} />);
+    await expect(handle.current?.openFloating()).resolves.toBe(false);
   });
 });
 

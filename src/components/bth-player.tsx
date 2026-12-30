@@ -14,6 +14,8 @@ export type BthPlaybackState = "idle" | "preview" | "loading" | "live" | "error"
 
 export type BthPlayerHandle = {
   toggleMinimize: () => void;
+  /** Opens the native floating window without shrinking the page; call it inside a click. */
+  openFloating: () => Promise<boolean>;
 };
 
 type Props = {
@@ -359,7 +361,28 @@ export function BthPlayer({
     }
   };
 
-  useImperativeHandle(ref, () => ({ toggleMinimize: handlePiP }), [mediaStream, stream, pipReady, minimized]);
+  const openFloating = async () => {
+    const video = videoRef.current as FloatingVideoEl | null;
+    if (!video || !(mediaStream || stream?.kind === "video")) return false;
+    if (document.pictureInPictureElement === video || video.webkitPresentationMode === "picture-in-picture") return true;
+    if (!supportsFloatingVideo(video, document)) return false;
+    try { await toggleFloatingVideo(video, document); return true; } catch { return false; }
+  };
+
+  useImperativeHandle(ref, () => ({ toggleMinimize: handlePiP, openFloating }), [mediaStream, stream, pipReady, minimized]);
+
+  // While the owner's own capture is on air, let the browser open the floating window by itself
+  // when the owner leaves the tab (Chrome's automatic picture-in-picture), so the page stays active.
+  useEffect(() => {
+    if (!isLocalPreview || !isAudienceLive || !mediaStream) return;
+    const mediaSession = typeof navigator !== "undefined" ? navigator.mediaSession : undefined;
+    if (!mediaSession) return;
+    const action = "enterpictureinpicture" as MediaSessionAction;
+    try {
+      mediaSession.setActionHandler(action, () => { void openFloating(); });
+    } catch { return; /* browser has no automatic picture-in-picture */ }
+    return () => { try { mediaSession.setActionHandler(action, null); } catch { /* nothing to clear */ } };
+  }, [isLocalPreview, isAudienceLive, mediaStream]);
 
   const signalLabel =
     status === "live"

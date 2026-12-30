@@ -114,6 +114,8 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
     if (!current.localMedia && !current.stream) { setError("ابدأ الشاشة أو الكاميرا، أو شغّل رابط البث أولاً."); return; }
     setBusy("publish");
     setError("");
+    // Ask for the floating window now, while the click still counts as the owner's action.
+    const floating = current.localMedia ? playerRef.current?.openFloating() ?? Promise.resolve(false) : null;
     try {
       if (current.localMedia) {
         const sessionId = `bth_${crypto.randomUUID()}`;
@@ -126,7 +128,10 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
       }
       setBthAudienceLive(true);
       await notifyBthPublicRefresh();
-      setNotice("تم بدء البث للجمهور.");
+      const floatingOpened = floating ? await floating : null;
+      setNotice(floatingOpened === null ? "تم بدء البث للجمهور." : floatingOpened
+        ? "تم بدء البث للجمهور وفُتحت الصورة الصغيرة؛ أبقِها مفتوحة ليستمر البث عند خروجك من الصفحة."
+        : "تم بدء البث للجمهور. المتصفح لم يفتح الصورة الصغيرة؛ أبقِ هذه الصفحة ظاهرة حتى لا ينقطع البث.");
       onPublished();
     } catch (err) { setError(err instanceof Error ? err.message : "تعذر بدء بث الجمهور."); }
     finally { setBusy(null); }
