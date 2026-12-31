@@ -162,75 +162,9 @@ export function defaultProject(): CodeProject {
   return {
     folders: [],
     files: [
-      {
-        path: "index.html",
-        content: `<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>مشروعي</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="card">
-    <h1>مرحبًا 👋</h1>
-    <p>اكتب الكود وشاهد النتيجة مباشرة.</p>
-    <button id="btn">اضغط هنا</button>
-    <p id="out"></p>
-  </main>
-  <script src="script.js"></script>
-</body>
-</html>
-`,
-      },
-      {
-        path: "style.css",
-        content: `body {
-  margin: 0;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: system-ui, sans-serif;
-  background: #12060c;
-  color: #f4edf0;
-}
-
-.card {
-  padding: 32px;
-  border-radius: 20px;
-  border: 1px solid #713047;
-  background: #1d0b15;
-  text-align: center;
-}
-
-button {
-  padding: 12px 24px;
-  border: 0;
-  border-radius: 12px;
-  background: #e51d4d;
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-button:hover {
-  transform: scale(1.06);
-}
-`,
-      },
-      {
-        path: "script.js",
-        content: `let count = 0;
-const out = document.getElementById("out");
-
-document.getElementById("btn").addEventListener("click", () => {
-  count += 1;
-  out.textContent = "عدد الضغطات: " + count;
-});
-`,
-      },
+      { path: "index.html", content: "" },
+      { path: "style.css", content: "" },
+      { path: "script.js", content: "" },
     ],
   };
 }

@@ -18,7 +18,7 @@ import { importCodeZip, MAX_ZIP_BYTES, type ImportedCode } from "@/lib/code-zip"
 import { MAX_PROJECT_BYTES, addFile, addFolder, buildPreviewDocument, createHistory, createSlug, defaultProject, findEntry, languageOf, parseProject, projectBytes, projectTree, pushHistory, redoHistory, removePath, renamePath, undoHistory, updateFile, type CodeProject, type History } from "@/lib/code-project";
 import "./code-studio.css";
 
-const DRAFT_KEY = "almoghani-code-draft";
+const DRAFT_KEY = "almoghani-code-draft-v2";
 const DEVICES = { desktop: null, tablet: { width: 768, height: 1024 }, mobile: { width: 375, height: 667 } } as const;
 type Device = keyof typeof DEVICES;
 type Theme = "dark" | "light";
