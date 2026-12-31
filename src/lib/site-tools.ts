@@ -89,3 +89,19 @@ export function makePassword(length: number, options: { upper: boolean; digits: 
   }
   return chars.join("");
 }
+
+/** Cleans a typed phone number into the international digits WhatsApp links need, or null when it has no country code. */
+export function whatsAppDigits(phone: string): string | null {
+  const latin = phone.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+  const digits = latin.replace(/\D/g, "").replace(/^00/, "");
+  if (digits.length < 8 || digits.length > 15 || digits.startsWith("0")) return null;
+  return digits;
+}
+
+/** Builds the direct WhatsApp chat link for a number, with an optional opening message. */
+export function buildWhatsAppLink(phone: string, message: string): string | null {
+  const digits = whatsAppDigits(phone);
+  if (!digits) return null;
+  const text = message.trim();
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}

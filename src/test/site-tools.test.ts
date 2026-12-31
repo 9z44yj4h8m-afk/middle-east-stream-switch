@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSeoTags, emptySeo, makePassword, streamVerdict, toMbps } from "@/lib/site-tools";
+import { buildWhatsAppLink } from "@/lib/site-tools";
 import { prepareAssistantTurns } from "@/lib/code-assistant";
 import { neighbourChannel } from "@/lib/iptv-app";
 import type { Channel } from "@/lib/channels";
@@ -72,5 +73,22 @@ describe("channel switching", () => {
     expect(neighbourChannel(list, "c", 1)?.id).toBe("a");
     expect(neighbourChannel(list, "a", -1)?.id).toBe("c");
     expect(neighbourChannel([], "a", 1)).toBeUndefined();
+  });
+});
+
+describe("WhatsApp link generator", () => {
+  it("builds the direct chat link from a number with its country code", () => {
+    expect(buildWhatsAppLink("966500000000", "")).toBe("https://wa.me/966500000000");
+    expect(buildWhatsAppLink("+966 50-000 0000", "")).toBe("https://wa.me/966500000000");
+    expect(buildWhatsAppLink("00966500000000", "")).toBe("https://wa.me/966500000000");
+    expect(buildWhatsAppLink("٩٦٦٥٠٠٠٠٠٠٠٠", "")).toBe("https://wa.me/966500000000");
+  });
+  it("adds the welcome message encoded", () => {
+    expect(buildWhatsAppLink("966500000000", " مرحبًا & أهلًا ")).toBe(`https://wa.me/966500000000?text=${encodeURIComponent("مرحبًا & أهلًا")}`);
+  });
+  it("refuses short numbers and numbers without a country code", () => {
+    expect(buildWhatsAppLink("", "hi")).toBeNull();
+    expect(buildWhatsAppLink("12345", "")).toBeNull();
+    expect(buildWhatsAppLink("0500000000", "")).toBeNull();
   });
 });

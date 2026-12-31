@@ -4926,5 +4926,18 @@
   "تعذر تشغيل رابط البث.": "Could not start the stream link.",
   "رابط فيديو أو بث مباشر عام من فيسبوك": "A public Facebook video or live stream link",
   "رابط فيديو أو حدث مباشر من Vimeo": "A Vimeo video or live event link",
-  "رابط فيديو أو بث مباشر من Dailymotion": "A Dailymotion video or live stream link"
+  "رابط فيديو أو بث مباشر من Dailymotion": "A Dailymotion video or live stream link",
+  "رابط واتساب وQR": "WhatsApp link & QR",
+  "مولّد رابط واتساب ورمز QR": "WhatsApp link and QR code generator",
+  "اكتب رقمك فيظهر رابط محادثة مباشر ورمز QR جاهز للطباعة أو النشر. كل شيء يُصنع على جهازك ولا يُحفظ عندنا.": "Type your number to get a direct chat link and a QR code ready to print or share. Everything is made on your device and nothing is stored.",
+  "رقم الجوال مع رمز الدولة": "Phone number with country code",
+  "مثال للسعودية: 966 ثم الرقم بدون الصفر الأول.": "Saudi example: 966 then the number without the leading zero.",
+  "الرسالة الترحيبية (اختياري)": "Welcome message (optional)",
+  "مرحبًا، أود الاستفسار عن...": "Hello, I would like to ask about...",
+  "اكتب الرقم كاملًا مع رمز الدولة وبدون صفر في أوله.": "Enter the full number with country code and no leading zero.",
+  "رابط واتساب": "WhatsApp link",
+  "تجربة الرابط": "Try the link",
+  "رمز QR لرابط واتساب": "QR code for the WhatsApp link",
+  "يظهر رمز QR هنا بعد كتابة الرقم": "The QR code appears here after you type the number",
+  "تنزيل صورة QR": "Download QR image"
 }

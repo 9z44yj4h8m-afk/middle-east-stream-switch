@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteTools, TOOL_IDS, type ToolId } from "@/components/site-tools";
 
-const title = "أدوات المغني المجانية — فاحص السرعة ومولّد وسوم السيو";
-const description = "أدوات مجانية لزوار المغني: فاحص سرعة الإنترنت للبث، مولّد وسوم السيو ومعاينة السوشيال ميديا، وأدوات للمطورين.";
+const title = "أدوات المغني المجانية — فاحص السرعة ورابط واتساب وQR";
+const description = "أدوات مجانية لزوار المغني: فاحص سرعة الإنترنت للبث، مولّد رابط واتساب ورمز QR، مولّد وسوم السيو، وأدوات للمطورين.";
 
 export const Route = createFileRoute("/tools")({
   staticData: { sitemap: true },

@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Braces, Check, Copy, Gauge, KeyRound, Replace, Search, Square } from "lucide-react";
+import { Braces, Check, Copy, Download, Gauge, KeyRound, MessageCircle, Replace, Search, Square } from "lucide-react";
 import {
-  buildSeoTags, emptySeo, hostOf, isHttpUrl, makePassword, streamVerdict, toMbps,
+  buildSeoTags, buildWhatsAppLink, emptySeo, hostOf, isHttpUrl, makePassword, streamVerdict, toMbps,
   SPEED_MAX_BYTES, SPEED_MAX_MS, SPEED_TOTAL_BYTES, type SeoInput,
 } from "@/lib/site-tools";
 
-export const TOOL_IDS = ["speed", "seo", "json", "encode", "password"] as const;
+export const TOOL_IDS = ["speed", "seo", "whatsapp", "json", "encode", "password"] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 
 const TOOLS: { id: ToolId; label: string; icon: typeof Gauge }[] = [
   { id: "speed", label: "فاحص السرعة", icon: Gauge },
   { id: "seo", label: "وسوم السيو", icon: Search },
+  { id: "whatsapp", label: "رابط واتساب وQR", icon: MessageCircle },
   { id: "json", label: "منسّق JSON", icon: Braces },
   { id: "encode", label: "ترميز النصوص", icon: Replace },
   { id: "password", label: "مولّد كلمات المرور", icon: KeyRound },
@@ -254,6 +255,50 @@ function EncodeTool() {
   );
 }
 
+function WhatsAppTool() {
+  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const [qr, setQr] = useState("");
+  const link = buildWhatsAppLink(phone, message) ?? "";
+
+  useEffect(() => {
+    if (!link) {
+      setQr("");
+      return;
+    }
+    let live = true;
+    // The QR library is loaded only when a link exists and draws the image on this device.
+    void import("qrcode")
+      .then((lib) => lib.toDataURL(link, { width: 640, margin: 2, errorCorrectionLevel: "M", color: { dark: "#075E54", light: "#ffffff" } }))
+      .then((url) => { if (live) setQr(url); })
+      .catch(() => { if (live) setQr(""); });
+    return () => { live = false; };
+  }, [link]);
+
+  return (
+    <Card title="مولّد رابط واتساب ورمز QR" hint="اكتب رقمك فيظهر رابط محادثة مباشر ورمز QR جاهز للطباعة أو النشر. كل شيء يُصنع على جهازك ولا يُحفظ عندنا.">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid content-start gap-3">
+          <label className="grid gap-1"><span className="text-sm font-bold">رقم الجوال مع رمز الدولة</span><input className={field} dir="ltr" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="966500000000" /><span className="text-xs text-muted-foreground">مثال للسعودية: 966 ثم الرقم بدون الصفر الأول.</span></label>
+          <label className="grid gap-1"><span className="text-sm font-bold">الرسالة الترحيبية (اختياري)</span><textarea className={`${field} min-h-24`} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="مرحبًا، أود الاستفسار عن..." /></label>
+          {phone.trim() && !link && <p role="alert" className="text-sm font-bold text-destructive">اكتب الرقم كاملًا مع رمز الدولة وبدون صفر في أوله.</p>}
+          <output aria-label="رابط واتساب" dir="ltr" className="block min-h-11 break-all rounded-lg border border-border bg-surface-deep p-3 font-mono text-sm" data-testid="whatsapp-link">{link}</output>
+          <div className="flex flex-wrap gap-2">
+            <CopyButton text={link} label="نسخ الرابط" />
+            {link && <a className={softBtn} href={link} target="_blank" rel="noopener noreferrer">تجربة الرابط</a>}
+          </div>
+        </div>
+        <div className="grid content-start justify-items-center gap-3">
+          <div className="grid aspect-square w-full max-w-64 place-items-center rounded-xl border border-border bg-white p-2">
+            {qr ? <img src={qr} alt="رمز QR لرابط واتساب" className="size-full" data-testid="whatsapp-qr" /> : <span className="px-4 text-center text-sm text-neutral-500">يظهر رمز QR هنا بعد كتابة الرقم</span>}
+          </div>
+          {qr && <a className={primaryBtn} href={qr} download="whatsapp-qr.png"><Download className="size-4" />تنزيل صورة QR</a>}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function PasswordTool() {
   const [length, setLength] = useState(16);
   const [options, setOptions] = useState({ upper: true, digits: true, symbols: true });
@@ -296,6 +341,7 @@ export function SiteTools({ tool }: { tool: ToolId }) {
         <div className="mt-4">
           {tool === "speed" && <SpeedTool />}
           {tool === "seo" && <SeoTool />}
+          {tool === "whatsapp" && <WhatsAppTool />}
           {tool === "json" && <JsonTool />}
           {tool === "encode" && <EncodeTool />}
           {tool === "password" && <PasswordTool />}
