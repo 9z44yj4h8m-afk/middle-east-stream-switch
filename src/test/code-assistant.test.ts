@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { serveCodeAssistant } from "../lib/code-assistant.server";
+import { streamResponse } from "@lovable.dev/ai-gateway";
 import { requireApiUser } from "../lib/auth-request.server";
+vi.mock("@lovable.dev/ai-gateway", async (original) => ({ ...(await original<typeof import("@lovable.dev/ai-gateway")>()), streamResponse: vi.fn() }));
 vi.mock("../lib/auth-request.server", () => ({ requireApiUser: vi.fn() }));
 
 const ask = () => new Request("https://site.example/api/public/ai-proxy", { method: "POST", body: JSON.stringify({ messages: [{ role: "user", content: "مرحبا" }] }) });
@@ -8,35 +10,24 @@ const signedIn = (admin: boolean) => vi.mocked(requireApiUser).mockResolvedValue
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
 describe("owner-only coding assistant", () => {
-  it("refuses a signed-in member who is not the owner without contacting DeepSeek", async () => {
-    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+  it("refuses a signed-in member who is not the owner without calling the AI", async () => {
     signedIn(false);
-    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     expect((await serveCodeAssistant(ask())).status).toBe(403);
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(streamResponse).not.toHaveBeenCalled();
   });
   it("refuses visitors who are not signed in", async () => {
     vi.mocked(requireApiUser).mockResolvedValue({ ok: false, response: Response.json({ error: "x" }, { status: 401 }) });
-    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
     expect((await serveCodeAssistant(ask())).status).toBe(401);
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(streamResponse).not.toHaveBeenCalled();
   });
-  it("answers the owner and keeps the key out of the reply", async () => {
-    vi.stubEnv("DEEPSEEK_API_KEY", "test-key");
+  it("answers the owner with the generated text", async () => {
     signedIn(true);
-    const fetcher = vi.fn().mockResolvedValue(Response.json({ choices: [{ message: { content: "أهلًا" } }] }));
-    vi.stubGlobal("fetch", fetcher);
+    vi.mocked(streamResponse).mockResolvedValue((async function* () {
+      yield { type: "response.output_text.delta", delta: "أه" };
+      yield { type: "response.output_text.delta", delta: "لًا" };
+    })() as never);
     const res = await serveCodeAssistant(ask());
-    const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ reply: "أهلًا" });
-    expect(text).not.toContain("test-key");
-    const sent = JSON.parse(fetcher.mock.calls[0]?.[1]?.body as string) as { messages: { role: string }[] };
-    expect(sent.messages[0]?.role).toBe("system");
-  });
-  it("says the assistant is not connected when no key is saved", async () => {
-    signedIn(true);
-    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
-    expect((await serveCodeAssistant(ask())).status).toBe(503);
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ reply: "أهلًا" });
+    expect(vi.mocked(streamResponse).mock.calls[0]?.[0]).toMatchObject({ input: [{ role: "user", content: "مرحبا" }] });
   });
 });

@@ -1,14 +1,13 @@
+import { GatewayError, PaymentRequiredError, RateLimitError, streamResponse } from "@lovable.dev/ai-gateway";
 import { requireApiUser } from "@/lib/auth-request.server";
 import { ASSISTANT_SYSTEM_PROMPT, prepareAssistantTurns } from "@/lib/code-assistant";
 
-const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
-const DEEPSEEK_MODEL = "deepseek-flash";
 const MAX_BODY = 200_000;
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-/** Owner-only bridge between /ai1 and DeepSeek; the key stays on the server. */
+/** Owner-only bridge between /ai1 and the built-in AI; the model call stays on the server. */
 export async function serveCodeAssistant(request: Request): Promise<Response> {
   const auth = await requireApiUser(request);
   if (!auth.ok) return auth.response;
@@ -27,32 +26,21 @@ export async function serveCodeAssistant(request: Request): Promise<Response> {
   const turns = prepareAssistantTurns(body);
   if (!turns) return json({ error: "بيانات الطلب غير صالحة" }, 400);
 
-  const key = process.env["DEEPSEEK_API_KEY"];
-  if (!key) return json({ error: "المساعد غير مربوط بمفتاح DeepSeek بعد." }, 503);
-
-  let upstream: Response;
   try {
-    upstream = await fetch(DEEPSEEK_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: DEEPSEEK_MODEL,
-        messages: [{ role: "system", content: ASSISTANT_SYSTEM_PROMPT }, ...turns],
-        temperature: 0.3,
-        stream: false,
-      }),
-      signal: AbortSignal.timeout(45_000),
+    const stream = await streamResponse({
+      model: "openai/gpt-6-astra",
+      instructions: ASSISTANT_SYSTEM_PROMPT,
+      input: turns.map((turn) => ({ role: turn.role, content: turn.content })),
+      reasoning: { effort: "low" },
     });
-  } catch {
-    return json({ error: "تعذّر الاتصال بخادم DeepSeek، حاول مرة أخرى." }, 502);
+    let reply = "";
+    for await (const event of stream) if (event.type === "response.output_text.delta" && event.delta) reply += event.delta;
+    return json({ reply: reply || "لم يتم استلام رد من المساعد." });
+  } catch (error) {
+    if (error instanceof PaymentRequiredError) return json({ error: "رصيد الذكاء الاصطناعي انتهى. أضف رصيدًا ثم حاول." }, 502);
+    if (error instanceof RateLimitError) return json({ error: "المساعد مشغول الآن. انتظر قليلًا ثم حاول." }, 502);
+    if (error instanceof GatewayError) console.error("owner assistant", error.code, error.httpStatus);
+    else console.error("owner assistant", error);
+    return json({ error: "تعذّر الوصول إلى المساعد الآن، حاول مرة أخرى." }, 502);
   }
-  if (!upstream.ok) {
-    console.error(`DeepSeek request failed [${upstream.status}]: ${(await upstream.text()).slice(0, 500)}`);
-    const reason =
-      upstream.status === 401 ? "مفتاح DeepSeek غير صحيح." : upstream.status === 402 ? "رصيد DeepSeek غير كافٍ." : `فشل الاتصال بخادم DeepSeek (رمز الخطأ: ${upstream.status})`;
-    return json({ error: reason }, 502);
-  }
-  const result = (await upstream.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null;
-  const reply = result?.choices?.[0]?.message?.content;
-  return json({ reply: typeof reply === "string" && reply ? reply : "لم يتم استلام رد من المساعد." });
 }
