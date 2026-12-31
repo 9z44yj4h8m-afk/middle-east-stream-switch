@@ -63,6 +63,7 @@ import { Route as SportRouteImport } from './routes/sport'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as TemplatesRouteImport } from './routes/templates'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as UnlockRouteImport } from './routes/unlock'
 import { Route as VipRouteImport } from './routes/vip'
 import { Route as VoiceChatRouteImport } from './routes/voice-chat'
@@ -102,6 +103,7 @@ import { Route as WSlugRouteImport } from './routes/w.$slug'
 import { Route as YoutubeAdminRouteImport } from './routes/youtube_.admin'
 import { Route as ApiPublicAiChatRouteImport } from './routes/api/public/ai-chat'
 import { Route as ApiPublicAiLogoRouteImport } from './routes/api/public/ai-logo'
+import { Route as ApiPublicAiProxyRouteImport } from './routes/api/public/ai-proxy'
 import { Route as ApiPublicAiVideoRouteImport } from './routes/api/public/ai-video'
 import { Route as ApiPublicAlmoghaniAiRouteImport } from './routes/api/public/almoghani-ai'
 import { Route as ApiPublicAppManifestRouteImport } from './routes/api/public/app-manifest'
@@ -113,6 +115,7 @@ import { Route as ApiPublicHlsRouteImport } from './routes/api/public/hls'
 import { Route as ApiPublicIptvRouteImport } from './routes/api/public/iptv'
 import { Route as ApiPublicPlayerRelayRouteImport } from './routes/api/public/player-relay'
 import { Route as ApiPublicSmsReceiverRouteImport } from './routes/api/public/sms-receiver'
+import { Route as ApiPublicSpeedTestRouteImport } from './routes/api/public/speed-test'
 import { Route as ApiPublicStudioChatRouteImport } from './routes/api/public/studio-chat'
 import { Route as ApiPublicTempMailRouteImport } from './routes/api/public/temp-mail'
 import { Route as ApiPublicVoiceListenRouteImport } from './routes/api/public/voice-listen'
@@ -388,6 +391,11 @@ const TemplatesRoute = TemplatesRouteImport.update({
   path: '/templates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnlockRoute = UnlockRouteImport.update({
   id: '/unlock',
   path: '/unlock',
@@ -584,6 +592,11 @@ const ApiPublicAiLogoRoute = ApiPublicAiLogoRouteImport.update({
   path: '/api/public/ai-logo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiProxyRoute = ApiPublicAiProxyRouteImport.update({
+  id: '/api/public/ai-proxy',
+  path: '/api/public/ai-proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAiVideoRoute = ApiPublicAiVideoRouteImport.update({
   id: '/api/public/ai-video',
   path: '/api/public/ai-video',
@@ -637,6 +650,11 @@ const ApiPublicPlayerRelayRoute = ApiPublicPlayerRelayRouteImport.update({
 const ApiPublicSmsReceiverRoute = ApiPublicSmsReceiverRouteImport.update({
   id: '/api/public/sms-receiver',
   path: '/api/public/sms-receiver',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSpeedTestRoute = ApiPublicSpeedTestRouteImport.update({
+  id: '/api/public/speed-test',
+  path: '/api/public/speed-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicStudioChatRoute = ApiPublicStudioChatRouteImport.update({
@@ -716,6 +734,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
+  '/tools': typeof ToolsRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -755,6 +774,7 @@ export interface FileRoutesByFullPath {
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-proxy': typeof ApiPublicAiProxyRoute
   '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
@@ -766,6 +786,7 @@ export interface FileRoutesByFullPath {
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/speed-test': typeof ApiPublicSpeedTestRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -826,6 +847,7 @@ export interface FileRoutesByTo {
   '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
+  '/tools': typeof ToolsRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -865,6 +887,7 @@ export interface FileRoutesByTo {
   '/featured': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-proxy': typeof ApiPublicAiProxyRoute
   '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
@@ -876,6 +899,7 @@ export interface FileRoutesByTo {
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/speed-test': typeof ApiPublicSpeedTestRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -937,6 +961,7 @@ export interface FileRoutesById {
   '/studio': typeof StudioRoute
   '/subscription': typeof SubscriptionRoute
   '/templates': typeof TemplatesRoute
+  '/tools': typeof ToolsRoute
   '/unlock': typeof UnlockRoute
   '/vip': typeof VipRoute
   '/voice-chat': typeof VoiceChatRoute
@@ -976,6 +1001,7 @@ export interface FileRoutesById {
   '/featured/': typeof FeaturedIndexRoute
   '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/ai-logo': typeof ApiPublicAiLogoRoute
+  '/api/public/ai-proxy': typeof ApiPublicAiProxyRoute
   '/api/public/ai-video': typeof ApiPublicAiVideoRoute
   '/api/public/almoghani-ai': typeof ApiPublicAlmoghaniAiRoute
   '/api/public/app-manifest': typeof ApiPublicAppManifestRoute
@@ -987,6 +1013,7 @@ export interface FileRoutesById {
   '/api/public/iptv': typeof ApiPublicIptvRoute
   '/api/public/player-relay': typeof ApiPublicPlayerRelayRoute
   '/api/public/sms-receiver': typeof ApiPublicSmsReceiverRoute
+  '/api/public/speed-test': typeof ApiPublicSpeedTestRoute
   '/api/public/studio-chat': typeof ApiPublicStudioChatRoute
   '/api/public/temp-mail': typeof ApiPublicTempMailRoute
   '/api/public/voice-listen': typeof ApiPublicVoiceListenRoute
@@ -1049,6 +1076,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/subscription'
     | '/templates'
+    | '/tools'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -1088,6 +1116,7 @@ export interface FileRouteTypes {
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-proxy'
     | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
@@ -1099,6 +1128,7 @@ export interface FileRouteTypes {
     | '/api/public/iptv'
     | '/api/public/player-relay'
     | '/api/public/sms-receiver'
+    | '/api/public/speed-test'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
@@ -1159,6 +1189,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/subscription'
     | '/templates'
+    | '/tools'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -1198,6 +1229,7 @@ export interface FileRouteTypes {
     | '/featured'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-proxy'
     | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
@@ -1209,6 +1241,7 @@ export interface FileRouteTypes {
     | '/api/public/iptv'
     | '/api/public/player-relay'
     | '/api/public/sms-receiver'
+    | '/api/public/speed-test'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
@@ -1269,6 +1302,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/subscription'
     | '/templates'
+    | '/tools'
     | '/unlock'
     | '/vip'
     | '/voice-chat'
@@ -1308,6 +1342,7 @@ export interface FileRouteTypes {
     | '/featured/'
     | '/api/public/ai-chat'
     | '/api/public/ai-logo'
+    | '/api/public/ai-proxy'
     | '/api/public/ai-video'
     | '/api/public/almoghani-ai'
     | '/api/public/app-manifest'
@@ -1319,6 +1354,7 @@ export interface FileRouteTypes {
     | '/api/public/iptv'
     | '/api/public/player-relay'
     | '/api/public/sms-receiver'
+    | '/api/public/speed-test'
     | '/api/public/studio-chat'
     | '/api/public/temp-mail'
     | '/api/public/voice-listen'
@@ -1380,6 +1416,7 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   SubscriptionRoute: typeof SubscriptionRoute
   TemplatesRoute: typeof TemplatesRoute
+  ToolsRoute: typeof ToolsRoute
   UnlockRoute: typeof UnlockRoute
   VipRoute: typeof VipRoute
   VoiceChatRoute: typeof VoiceChatRoute
@@ -1419,6 +1456,7 @@ export interface RootRouteChildren {
   FeaturedIndexRoute: typeof FeaturedIndexRoute
   ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicAiLogoRoute: typeof ApiPublicAiLogoRoute
+  ApiPublicAiProxyRoute: typeof ApiPublicAiProxyRoute
   ApiPublicAiVideoRoute: typeof ApiPublicAiVideoRoute
   ApiPublicAlmoghaniAiRoute: typeof ApiPublicAlmoghaniAiRoute
   ApiPublicAppManifestRoute: typeof ApiPublicAppManifestRoute
@@ -1430,6 +1468,7 @@ export interface RootRouteChildren {
   ApiPublicIptvRoute: typeof ApiPublicIptvRoute
   ApiPublicPlayerRelayRoute: typeof ApiPublicPlayerRelayRoute
   ApiPublicSmsReceiverRoute: typeof ApiPublicSmsReceiverRoute
+  ApiPublicSpeedTestRoute: typeof ApiPublicSpeedTestRoute
   ApiPublicStudioChatRoute: typeof ApiPublicStudioChatRoute
   ApiPublicTempMailRoute: typeof ApiPublicTempMailRoute
   ApiPublicVoiceListenRoute: typeof ApiPublicVoiceListenRoute
@@ -1816,6 +1855,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unlock': {
       id: '/unlock'
       path: '/unlock'
@@ -2089,6 +2135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAiLogoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-proxy': {
+      id: '/api/public/ai-proxy'
+      path: '/api/public/ai-proxy'
+      fullPath: '/api/public/ai-proxy'
+      preLoaderRoute: typeof ApiPublicAiProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ai-video': {
       id: '/api/public/ai-video'
       path: '/api/public/ai-video'
@@ -2164,6 +2217,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/sms-receiver'
       fullPath: '/api/public/sms-receiver'
       preLoaderRoute: typeof ApiPublicSmsReceiverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/speed-test': {
+      id: '/api/public/speed-test'
+      path: '/api/public/speed-test'
+      fullPath: '/api/public/speed-test'
+      preLoaderRoute: typeof ApiPublicSpeedTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/studio-chat': {
@@ -2252,6 +2312,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   SubscriptionRoute: SubscriptionRoute,
   TemplatesRoute: TemplatesRoute,
+  ToolsRoute: ToolsRoute,
   UnlockRoute: UnlockRoute,
   VipRoute: VipRoute,
   VoiceChatRoute: VoiceChatRoute,
@@ -2291,6 +2352,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturedIndexRoute: FeaturedIndexRoute,
   ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicAiLogoRoute: ApiPublicAiLogoRoute,
+  ApiPublicAiProxyRoute: ApiPublicAiProxyRoute,
   ApiPublicAiVideoRoute: ApiPublicAiVideoRoute,
   ApiPublicAlmoghaniAiRoute: ApiPublicAlmoghaniAiRoute,
   ApiPublicAppManifestRoute: ApiPublicAppManifestRoute,
@@ -2302,6 +2364,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicIptvRoute: ApiPublicIptvRoute,
   ApiPublicPlayerRelayRoute: ApiPublicPlayerRelayRoute,
   ApiPublicSmsReceiverRoute: ApiPublicSmsReceiverRoute,
+  ApiPublicSpeedTestRoute: ApiPublicSpeedTestRoute,
   ApiPublicStudioChatRoute: ApiPublicStudioChatRoute,
   ApiPublicTempMailRoute: ApiPublicTempMailRoute,
   ApiPublicVoiceListenRoute: ApiPublicVoiceListenRoute,

@@ -431,6 +431,12 @@ export function LivePlayer({ channel, compact = false, settingsOpen = false }: {
             <Button variant="ghost" size="icon" aria-label={paused ? "تشغيل البث" : "إيقاف البث مؤقتًا"} title={paused ? "تشغيل البث" : "إيقاف البث مؤقتًا"} onClick={togglePlay}>{paused ? <Play /> : <Pause />}</Button>
             <Button variant="ghost" size="icon" aria-label={settings.muted ? "تشغيل الصوت" : "كتم الصوت"} title={settings.muted ? "تشغيل الصوت" : "كتم الصوت"} onClick={() => update({ muted: !settings.muted })}><VolumeIcon /></Button>
             <Slider value={[settings.muted ? 0 : settings.volume]} max={100} step={5} aria-label="مستوى الصوت" onValueChange={([v = 0]) => update({ volume: v, muted: v === 0 })} />
+            {isHls && heights.length > 1 && (
+              <select aria-label="دقة البث" title="دقة البث" className="live-reference-quality" value={String(settings.quality)} onChange={(e) => update({ quality: Number(e.target.value) })}>
+                <option value="0">تلقائي</option>
+                {heights.map((h) => <option key={h} value={String(h)}>{h}p</option>)}
+              </select>
+            )}
             <Button variant="ghost" size="icon" aria-label="تحديث البث" title="تحديث البث" onClick={manualReload}><RefreshCw /></Button>
             <Button variant="ghost" size="icon" aria-label="ملء الشاشة" title="ملء الشاشة" onClick={toggleFullscreen}><Maximize /></Button>
           </div>
