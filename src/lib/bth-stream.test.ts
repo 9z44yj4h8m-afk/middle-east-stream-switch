@@ -4,6 +4,7 @@ import {
   formatBthViewerCount,
   getBthEmbedCode,
   getBthEmbedUrl,
+  getBthSavedLink,
   getBthOperationalStatus,
   getBthShareUrl,
   hasBthPresenceHost,
@@ -48,6 +49,30 @@ describe("parseBthStream", () => {
       expect(tweet.stream.provider).toBe("x");
       expect(tweet.stream.embedUrl).toContain("1234567890123456789");
     }
+  });
+
+  it("parses Facebook, Vimeo and Dailymotion links and rejects their non-video pages", () => {
+    const fb = parseBthStream("https://www.facebook.com/almoghani/videos/1234567890123", "almoghani.net", true);
+    expect(fb.ok && fb.stream.kind === "embed" ? fb.stream.embedUrl : "").toBe(
+      "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Falmoghani%2Fvideos%2F1234567890123&show_text=false&autoplay=true&mute=1",
+    );
+    const vimeo = parseBthStream("https://vimeo.com/123456789", "almoghani.net", false);
+    expect(vimeo.ok && vimeo.stream.kind === "embed" ? vimeo.stream.embedUrl : "").toBe("https://player.vimeo.com/video/123456789?autoplay=1&muted=0&playsinline=1");
+    const daily = parseBthStream("https://www.dailymotion.com/video/x8abc12", "almoghani.net", true);
+    expect(daily.ok && daily.stream.kind === "embed" ? daily.stream.embedUrl : "").toBe("https://www.dailymotion.com/embed/video/x8abc12?autoplay=1&mute=1");
+
+    expect(parseBthStream("https://www.facebook.com/almoghani", "almoghani.net").ok).toBe(false);
+    expect(parseBthStream("https://vimeo.com/about", "almoghani.net").ok).toBe(false);
+    expect(parseBthStream("http://www.dailymotion.com/video/x8abc12", "almoghani.net").ok).toBe(false);
+  });
+
+  it("keeps the owner's last link after the broadcast stops", () => {
+    const stopped = normalizeBthPublicBroadcast({ active: false, updatedAt: "2026-12-31T00:00:00Z", lastSourceUrl: "https://kick.com/almoghani" });
+    expect(getBthSavedLink(stopped)).toBe("https://kick.com/almoghani");
+    const unsafe = normalizeBthPublicBroadcast({ active: false, updatedAt: "", lastSourceUrl: "javascript:alert(1)" });
+    expect(getBthSavedLink(unsafe)).toBe("");
+    const live = normalizeBthPublicBroadcast({ active: true, mode: "link", sourceUrl: "https://kick.com/almoghani", startedAt: "" });
+    expect(getBthSavedLink(live)).toBe("https://kick.com/almoghani");
   });
 
   it("supports secure direct HLS streams and rejects unsafe or invalid links", () => {

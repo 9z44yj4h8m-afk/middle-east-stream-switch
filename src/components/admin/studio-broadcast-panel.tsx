@@ -42,7 +42,7 @@ export function StudioBroadcastAndTickerPanel({ draft, setDraft, onNotice }: Pro
     }
     setLiveBusy(true);
     try {
-      await saveBroadcast({ data: { action: "start-link", url: parsed.stream.sourceUrl, label: parsed.stream.label } });
+      await saveBroadcast({ data: { action: "start_link", sourceUrl: parsed.stream.sourceUrl } });
       await notifyBthPublicRefresh();
       toast.success("تم تشغيل البث للجمهور على /bth ✓");
       onNotice("تم تشغيل رابط البث للجمهور على /bth ✓");

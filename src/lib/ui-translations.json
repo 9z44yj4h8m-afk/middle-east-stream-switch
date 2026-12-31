@@ -4917,5 +4917,14 @@
   "المباريات الجارية والقادمة": "Live and upcoming matches",
   "جارٍ تحميل المباريات…": "Loading matches…",
   "لا توجد مباريات جارية أو قادمة الآن.": "No live or upcoming matches right now.",
-  "جدول المباريات الكامل": "Full match schedule"
+  "جدول المباريات الكامل": "Full match schedule",
+  "رابط بث من منصة خارجية": "Stream link from another platform",
+  "منصة البث الخارجية": "External streaming platform",
+  "بث الرابط للجمهور": "Broadcast the link to viewers",
+  "جارٍ التشغيل…": "Starting…",
+  "تم تشغيل رابط البث للجمهور على موقعك.": "The stream link is now live for viewers on your site.",
+  "تعذر تشغيل رابط البث.": "Could not start the stream link.",
+  "رابط فيديو أو بث مباشر عام من فيسبوك": "A public Facebook video or live stream link",
+  "رابط فيديو أو حدث مباشر من Vimeo": "A Vimeo video or live event link",
+  "رابط فيديو أو بث مباشر من Dailymotion": "A Dailymotion video or live stream link"
 }

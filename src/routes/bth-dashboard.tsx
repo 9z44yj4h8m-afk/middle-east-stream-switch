@@ -26,8 +26,8 @@ import {
   normalizeBthButtonLabels,
   type BthButtonLabels,
 } from "@/lib/bth-labels";
-import { getBthSession, setBthMonitorMounted, setBthPublicState, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
-import { formatBthViewerCount, getBthEmbedCode, getBthEmbedUrl, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
+import { getBthSession, setBthAudienceLive, setBthMonitorMounted, setBthPublicState, setBthStream, stopBthSessionBroadcaster, useBthSession } from "@/lib/bth-session";
+import { formatBthViewerCount, getBthSavedLink, getBthEmbedCode, getBthEmbedUrl, getBthOperationalStatus, getBthShareUrl, normalizeBthPublicBroadcast, type BthPublicBroadcast } from "@/lib/bth-stream";
 import { BTH_NOTIFY_CHANNEL, notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 
 export const Route = createFileRoute("/bth-dashboard")({
@@ -172,7 +172,12 @@ function BthDashboardPage() {
       const result = await stopBroadcast({ data: { action: "stop" } });
       setPublicState(result.state);
       setBthPublicState(result.state);
-      if (getBthSession().audienceLive) stopBthSessionBroadcaster();
+      const current = getBthSession();
+      if (current.stream && !current.localMedia) {
+        // A stopped link must not keep playing in the owner's own preview.
+        setBthStream(null);
+        setBthAudienceLive(false);
+      } else if (current.audienceLive) stopBthSessionBroadcaster();
       await notifyBthPublicRefresh();
     } catch {
       setError("تعذر إيقاف البث؛ حاول مرة أخرى.");
@@ -223,7 +228,7 @@ function BthDashboardPage() {
           <article><span>{publicState?.active ? "وقت بدء البث" : "آخر تحديث"}</span><strong>{formatDate(stateDate)}</strong><small>بتوقيت جهازك</small></article>
         </section>
 
-        <BthBroadcastControls labels={buttonLabels} onPublished={() => void loadState()} />
+        <BthBroadcastControls labels={buttonLabels} savedLink={getBthSavedLink(publicState)} onPublished={() => void loadState()} />
 
         <section className="bth-dashboard-actions" aria-label="إجراءات البث">
           <Link to="/bth" className="bth-gold-btn bth-dashboard-action"><Radio />فتح صفحة البث</Link>

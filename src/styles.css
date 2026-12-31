@@ -2294,6 +2294,20 @@ body:has(.voice-studio-page) { overflow: hidden; }
   gap: 6px;
 }
 
+.bth-link-source {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bth-border);
+}
+
+.bth-link-hint {
+  margin: 0;
+  color: var(--bth-silver-dim);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
 .bth-source-switch .bth-provider-chip:disabled {
   opacity: 0.45;
   cursor: not-allowed;

@@ -1,4 +1,4 @@
-export type BthProviderId = "youtube" | "kick" | "twitch" | "x" | "direct";
+export type BthProviderId = "youtube" | "kick" | "twitch" | "x" | "facebook" | "vimeo" | "dailymotion" | "direct";
 
 export type BthStream =
   | { kind: "embed"; provider: Exclude<BthProviderId, "direct">; label: string; embedUrl: string; sourceUrl: string; canJsMute: boolean }
@@ -20,6 +20,9 @@ export const BTH_PROVIDERS: readonly BthProviderChip[] = [
   { id: "kick", name: "Kick", placeholder: "https://kick.com/channel", hint: "رابط قناة بث مباشر على Kick" },
   { id: "twitch", name: "Twitch", placeholder: "https://www.twitch.tv/channel", hint: "رابط قناة بث مباشر على Twitch" },
   { id: "x", name: "X (تويتر)", placeholder: "https://x.com/username/status/...", hint: "رابط منشور فيديو أو بث من تويتر (X)" },
+  { id: "facebook", name: "Facebook", placeholder: "https://www.facebook.com/page/videos/...", hint: "رابط فيديو أو بث مباشر عام من فيسبوك" },
+  { id: "vimeo", name: "Vimeo", placeholder: "https://vimeo.com/123456789", hint: "رابط فيديو أو حدث مباشر من Vimeo" },
+  { id: "dailymotion", name: "Dailymotion", placeholder: "https://www.dailymotion.com/video/...", hint: "رابط فيديو أو بث مباشر من Dailymotion" },
 ] as const;
 
 export function extractYoutubeId(input: string): string | null {
@@ -134,6 +137,68 @@ export function parseBthStream(rawInput: string, parentHost: string, muted = tru
     };
   }
 
+  const plainHttps = url.protocol === "https:" && !url.username && !url.password && !url.port;
+
+  if (plainHttps && ["facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com", "fb.watch"].includes(host)) {
+    const isVideo = host === "fb.watch"
+      ? /^\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname)
+      : /^\/[^/]{1,80}\/videos\/(?:[^/]{1,120}\/)?\d{5,25}\/?$/.test(url.pathname) ||
+        /^\/(?:reel|share\/v|share\/r)\/[A-Za-z0-9_-]{4,40}\/?$/.test(url.pathname) ||
+        (/^\/watch(?:\/live)?\/?$/.test(url.pathname) && /^\d{5,25}$/.test(url.searchParams.get("v") ?? ""));
+    if (isVideo) {
+      return {
+        ok: true,
+        stream: {
+          kind: "embed",
+          provider: "facebook",
+          label: "Facebook",
+          embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url.href)}&show_text=false&autoplay=true&mute=${muted ? "1" : "0"}`,
+          sourceUrl: trimmed,
+          canJsMute: false,
+        },
+      };
+    }
+  }
+
+  if (plainHttps && ["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+    const event = url.pathname.match(/^\/event\/(\d{3,15})(?:\/embed)?\/?$/)?.[1];
+    const video = url.pathname.match(/^\/(?:video\/)?(\d{5,15})\/?$/)?.[1];
+    if (event || video) {
+      return {
+        ok: true,
+        stream: {
+          kind: "embed",
+          provider: "vimeo",
+          label: "Vimeo",
+          embedUrl: event
+            ? `https://vimeo.com/event/${event}/embed?autoplay=1&muted=${muted ? "1" : "0"}`
+            : `https://player.vimeo.com/video/${video}?autoplay=1&muted=${muted ? "1" : "0"}&playsinline=1`,
+          sourceUrl: trimmed,
+          canJsMute: false,
+        },
+      };
+    }
+  }
+
+  if (plainHttps && ["dailymotion.com", "www.dailymotion.com", "dai.ly"].includes(host)) {
+    const id = host === "dai.ly"
+      ? url.pathname.match(/^\/([A-Za-z0-9]{5,20})\/?$/)?.[1]
+      : url.pathname.match(/^\/(?:embed\/)?video\/([A-Za-z0-9]{5,20})(?:_[^/]*)?\/?$/)?.[1];
+    if (id) {
+      return {
+        ok: true,
+        stream: {
+          kind: "embed",
+          provider: "dailymotion",
+          label: "Dailymotion",
+          embedUrl: `https://www.dailymotion.com/embed/video/${id}?autoplay=1&mute=${muted ? "1" : "0"}`,
+          sourceUrl: trimmed,
+          canJsMute: false,
+        },
+      };
+    }
+  }
+
   if (/\.(m3u8|mp4|webm|m4v)(\?|$)/i.test(url.pathname + url.search)) {
     if (url.protocol === "http:") {
       return { ok: false, error: "روابط البث المباشر غير المشفّرة (http) محظورة في المتصفح الآمن. استخدم رابط https." };
@@ -150,7 +215,7 @@ export function parseBthStream(rawInput: string, parentHost: string, muted = tru
     };
   }
 
-  return { ok: false, error: "الرابط غير مدعوم. أدخل رابط بث من YouTube أو Kick أو Twitch أو منشور فيديو من تويتر (X) أو رابط m3u8 آمن." };
+  return { ok: false, error: "الرابط غير مدعوم. أدخل رابط بث من YouTube أو Kick أو Twitch أو Facebook أو Vimeo أو Dailymotion أو منشور فيديو من تويتر (X) أو رابط m3u8 آمن." };
 }
 
 export type FloatingVideoEl = HTMLVideoElement & {
@@ -185,14 +250,28 @@ export async function toggleFloatingVideo(video: FloatingVideoEl, doc: Document)
 
 export type BthPublicBroadcast =
   | { active: true; mode: "link"; sourceUrl: string; label: string; startedAt: string }
-  | { active: true; mode: "webrtc"; sessionId: string; source: "screen" | "camera"; label: string; startedAt: string }
-  | { active: false; updatedAt: string };
+  | { active: true; mode: "webrtc"; sessionId: string; source: "screen" | "camera"; label: string; startedAt: string; lastSourceUrl?: string }
+  | { active: false; updatedAt: string; lastSourceUrl?: string };
+
+// The owner's last external link, kept while stopped so it does not need pasting again.
+export function getBthSavedLink(state: BthPublicBroadcast | null): string {
+  if (!state) return "";
+  if (state.active && state.mode === "link") return state.sourceUrl;
+  return state.lastSourceUrl ?? "";
+}
+
+function readLastSourceUrl(row: Record<string, unknown>): { lastSourceUrl?: string } {
+  const raw = row["lastSourceUrl"];
+  if (typeof raw !== "string" || raw.length > 1000) return {};
+  const parsed = parseBthStream(raw, "almoghani.net", true);
+  return parsed.ok ? { lastSourceUrl: parsed.stream.sourceUrl } : {};
+}
 
 export function normalizeBthPublicBroadcast(raw: unknown): BthPublicBroadcast | null {
   if (!raw || typeof raw !== "object") return null;
   const row = raw as Record<string, unknown>;
   if (row["active"] !== true) {
-    return { active: false, updatedAt: typeof row["updatedAt"] === "string" ? row["updatedAt"] : "" };
+    return { active: false, updatedAt: typeof row["updatedAt"] === "string" ? row["updatedAt"] : "", ...readLastSourceUrl(row) };
   }
   const startedAt = typeof row["startedAt"] === "string" ? row["startedAt"] : "";
   if (row["mode"] === "link" && typeof row["sourceUrl"] === "string") {
@@ -215,6 +294,7 @@ export function normalizeBthPublicBroadcast(raw: unknown): BthPublicBroadcast | 
       source,
       label: source === "camera" ? "بث الكاميرا المباشر" : "بث الشاشة المباشر",
       startedAt,
+      ...readLastSourceUrl(row),
     };
   }
   return null;

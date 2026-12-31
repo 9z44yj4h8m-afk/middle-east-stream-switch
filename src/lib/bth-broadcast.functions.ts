@@ -13,7 +13,7 @@ import {
   normalizeBthButtonLabels,
   type BthButtonLabels,
 } from "./bth-labels";
-import { parseBthStream, type BthPublicBroadcast } from "./bth-stream";
+import { getBthSavedLink, normalizeBthPublicBroadcast, parseBthStream, type BthPublicBroadcast } from "./bth-stream";
 
 const saveLabelsInput = z.object({
   labels: z.record(z.string(), z.string().max(80)).optional(),
@@ -58,10 +58,14 @@ export const saveBthPublicBroadcast = createServerFn({ method: "POST" })
     if (roleError || !admin) throw new Error("بدء البث للجمهور متاح للمالك فقط.");
 
     const now = new Date().toISOString();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: previous } = await supabaseAdmin.from("site_settings").select("value").eq("key", "bth_public_stream").maybeSingle();
+    const savedLink = getBthSavedLink(normalizeBthPublicBroadcast(previous?.value));
+    const keepLink = savedLink ? { lastSourceUrl: savedLink } : {};
     let state: BthPublicBroadcast;
 
     if (data.action === "stop") {
-      state = { active: false, updatedAt: now };
+      state = { active: false, updatedAt: now, ...keepLink };
     } else if (data.action === "start_link") {
       const parsed = parseBthStream(data.sourceUrl, "almoghani.net", true);
       if (!parsed.ok) throw new Error(parsed.error);
@@ -80,10 +84,10 @@ export const saveBthPublicBroadcast = createServerFn({ method: "POST" })
         source: data.source,
         label: data.source === "camera" ? "بث الكاميرا المباشر" : "بث الشاشة المباشر",
         startedAt: now,
+        ...keepLink,
       };
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("site_settings").upsert({
       key: "bth_public_stream",
       value: state as never,

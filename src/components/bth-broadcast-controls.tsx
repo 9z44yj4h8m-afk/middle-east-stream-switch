@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Maximize2, Mic, MicOff, Minimize2, MonitorPlay, MonitorUp, Radio } from "lucide-react";
+import { Camera, Link2, Maximize2, Mic, MicOff, Minimize2, MonitorPlay, MonitorUp, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BthPlayer, type BthPlayerHandle } from "@/components/bth-player";
 import { saveBthPublicBroadcast } from "@/lib/bth-broadcast.functions";
@@ -10,19 +10,53 @@ import {
   setBthMicEnabled, setBthMinimized, setBthPublicState, setBthStream, startBthSessionBroadcaster,
   stopBthSessionBroadcaster, stopBthSessionLocalMedia, useBthSession,
 } from "@/lib/bth-session";
+import { BTH_PROVIDERS, parseBthStream, type BthProviderChip } from "@/lib/bth-stream";
 import { notifyBthPublicRefresh } from "@/lib/bth-webrtc";
 import { combineBthCaptureAudio, startBthCameraMedia, stopBthCaptureMedia } from "@/lib/bth-media";
 
 // Mounted only after the dashboard's existing owner verification.
-export function BthBroadcastControls({ labels, onPublished }: { labels: BthButtonLabels; onPublished: () => void }) {
+export function BthBroadcastControls({ labels, onPublished, savedLink = "" }: { labels: BthButtonLabels; onPublished: () => void; savedLink?: string }) {
   const session = useBthSession();
   const playerRef = useRef<BthPlayerHandle>(null);
   const saveBroadcast = useServerFn(saveBthPublicBroadcast);
-  const [busy, setBusy] = useState<"capture" | "publish" | null>(null);
+  const [busy, setBusy] = useState<"capture" | "publish" | "link" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [muted, setMuted] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [linkUrl, setLinkUrl] = useState(savedLink);
+  const [pickedProvider, setPickedProvider] = useState<BthProviderChip["id"]>("kick");
+  const linkTouched = useRef(false);
+
+  // Show the owner's saved link once it loads, unless they already started typing.
+  useEffect(() => {
+    if (!linkTouched.current && savedLink) setLinkUrl(savedLink);
+  }, [savedLink]);
+
+  const linkHost = typeof window === "undefined" ? "almoghani.net" : window.location.hostname;
+  const typedLink = linkUrl.trim() ? parseBthStream(linkUrl, linkHost, true) : null;
+  const activeProvider = typedLink?.ok && typedLink.stream.kind === "embed" ? typedLink.stream.provider : pickedProvider;
+  const providerChip = BTH_PROVIDERS.find((provider) => provider.id === activeProvider) ?? BTH_PROVIDERS[0];
+
+  async function publishLink() {
+    const parsed = parseBthStream(linkUrl, linkHost, true);
+    if (!parsed.ok) { setNotice(""); setError(parsed.error); return; }
+    setBusy("link");
+    setError("");
+    setNotice("");
+    try {
+      const result = await saveBroadcast({ data: { action: "start_link", sourceUrl: parsed.stream.sourceUrl } });
+      stopBthSessionLocalMedia();
+      setBthStream(parsed.stream);
+      setBthPublicState(result.state);
+      setBthAudienceLive(true);
+      setRefreshKey((value) => value + 1);
+      await notifyBthPublicRefresh();
+      setNotice("تم تشغيل رابط البث للجمهور على موقعك.");
+      onPublished();
+    } catch (err) { setError(err instanceof Error ? err.message : "تعذر تشغيل رابط البث."); }
+    finally { setBusy(null); }
+  }
 
   async function startPreview() {
     setError("");
@@ -149,6 +183,19 @@ export function BthBroadcastControls({ labels, onPublished }: { labels: BthButto
         <Button className="bth-action-btn bth-action-silver" disabled={busy !== null || session.audienceLive} onClick={() => void startPreview()}>{session.captureSource === "camera" ? <Camera /> : <MonitorPlay />}{busy === "capture" ? "جارٍ التجهيز…" : session.captureSource === "camera" ? "بدء الكاميرا الخلفية" : labels.startBroadcast}</Button>
         <Button className="bth-gold-btn bth-action-btn" disabled={busy !== null || session.audienceLive} onClick={() => void publish()}><Radio />{busy === "publish" ? "جارٍ البدء…" : labels.startAudience}</Button>
         <Button type="button" className="bth-action-btn bth-action-silver" onClick={() => (playerRef.current ? playerRef.current.toggleMinimize() : setBthMinimized(!session.minimized))}>{session.minimized ? <Maximize2 className="h-4 w-4" /> : <Minimize2 className="h-4 w-4" />}<span>{session.minimized ? labels.maximizeScreen : labels.minimizeScreen}</span></Button>
+      </div>
+      <div className="bth-link-source">
+        <label className="bth-label-field">
+          <span>رابط بث من منصة خارجية</span>
+          <input className="bth-label-input" type="url" inputMode="url" dir="ltr" autoComplete="off" value={linkUrl} placeholder={providerChip?.placeholder ?? "https://"} maxLength={1000} onChange={(event) => { linkTouched.current = true; setLinkUrl(event.target.value); }} />
+        </label>
+        <div className="bth-source-switch" role="group" aria-label="منصة البث الخارجية">
+          {BTH_PROVIDERS.map((provider) => (
+            <Button key={provider.id} type="button" className="bth-provider-chip" data-active={provider.id === activeProvider} aria-pressed={provider.id === activeProvider} onClick={() => setPickedProvider(provider.id)}>{provider.name}</Button>
+          ))}
+        </div>
+        <p className="bth-link-hint">{providerChip?.hint} — يُقبل أيضًا رابط m3u8 آمن يبدأ بـ https.</p>
+        <Button type="button" className="bth-gold-btn bth-action-btn" disabled={busy !== null || !linkUrl.trim()} onClick={() => void publishLink()}><Link2 />{busy === "link" ? "جارٍ التشغيل…" : "بث الرابط للجمهور"}</Button>
       </div>
       {error && <p role="alert" className="bth-form-error">{error}</p>}
       {notice && <p role="status" className="bth-studio-notice">{notice}</p>}
