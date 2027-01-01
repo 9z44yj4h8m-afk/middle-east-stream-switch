@@ -6,11 +6,14 @@ type SharePipVideo = HTMLVideoElement & {
 
 export async function openSharePip(video: SharePipVideo | null, doc: Document): Promise<boolean> {
   if (!video || video.videoWidth === 0) return false;
+  // Phones often refuse the standard call but accept Safari's own mode, so try both.
   try {
     if (doc.pictureInPictureEnabled && !video.disablePictureInPicture && video.requestPictureInPicture) {
       await video.requestPictureInPicture();
       return true;
     }
+  } catch { /* Fall through to the Safari mode, then to the in-page miniature. */ }
+  try {
     if (video.webkitSupportsPresentationMode?.("picture-in-picture") && video.webkitSetPresentationMode) {
       video.webkitSetPresentationMode("picture-in-picture");
       return true;

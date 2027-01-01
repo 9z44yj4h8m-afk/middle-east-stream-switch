@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { combineBthCaptureAudio, startBthCameraMedia, stopBthCaptureMedia } from "./bth-media";
+import { combineBthCaptureAudio, restoreBthCameraVideo, startBthCameraMedia, stopBthCaptureMedia } from "./bth-media";
 
 class Track {
   enabled = true;
@@ -10,6 +10,7 @@ class Stream {
   constructor(private tracks: Track[] = []) {}
   getTracks() { return [...this.tracks]; }
   getAudioTracks() { return this.tracks.filter((track) => track.kind === "audio"); }
+  getVideoTracks() { return this.tracks.filter((track) => track.kind === "video"); }
   addTrack(track: Track) { this.tracks.push(track); }
   removeTrack(track: Track) { this.tracks = this.tracks.filter((item) => item !== track); }
 }
@@ -153,5 +154,22 @@ describe("broadcast camera source", () => {
     });
     await expect(startBthCameraMedia(false)).rejects.toThrow("denied");
     expect(getUserMedia).toHaveBeenCalledOnce();
+  });
+});
+
+describe("rear camera recovery", () => {
+  it("swaps a closed camera for a fresh rear one and keeps the microphone", async () => {
+    const dead = new Track("video", "dead");
+    const mic = new Track("audio", "mic");
+    const live = new Stream([dead, mic]);
+    const fresh = new Track("video", "fresh");
+    const getUserMedia = vi.fn(async (_c: MediaStreamConstraints) => new Stream([fresh]) as unknown as MediaStream);
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, enumerateDevices: vi.fn(async () => []) } });
+    const track = await restoreBthCameraVideo(live as unknown as MediaStream);
+    expect(track).toBe(fresh);
+    expect(live.getTracks()).toEqual([mic, fresh]);
+    expect(dead.stop).toHaveBeenCalled();
+    expect(mic.stop).not.toHaveBeenCalled();
+    expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { exact: "environment" } }, audio: false });
   });
 });

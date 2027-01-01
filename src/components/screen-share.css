@@ -9,3 +9,6 @@
 .share-screen.is-minimized{touch-action:none;cursor:grab;user-select:none}
 .share-screen.is-minimized.is-pointing{cursor:crosshair}
 .share-resize{position:absolute;top:8px;left:8px;width:38px;height:38px;padding:8px}
+.share-pip-cta{width:min(100%,650px);display:grid;gap:12px;text-align:center;border:2px solid var(--primary);border-radius:18px;background:var(--card);padding:18px}
+.share-pip-cta p{font-size:14px}
+.share-pip-cta button{min-height:56px;font-size:17px;font-weight:700;width:100%}

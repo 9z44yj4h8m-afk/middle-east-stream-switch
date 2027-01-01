@@ -51,6 +51,7 @@ export function ScreenShare() {
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const autoPip = useRef(false);
+  const [pipBlocked, setPipBlocked] = useState(false);
   const [viewOnlyNotice, setViewOnlyNotice] = useState("");
   const [remotePoint, setRemotePoint] = useState<{ x: number; y: number } | null>(null);
   const [contentBox, setContentBox] = useState<PointerBox>({ left: 0, top: 0, width: 0, height: 0 });
@@ -103,7 +104,7 @@ export function ScreenShare() {
   }
   function cleanup() {
     void closeSharePip(mainVideo.current, document);
-    autoPip.current = false;
+    autoPip.current = false; setPipBlocked(false);
     setMinimized(false); setPipMessage("");
     generation.current++;
     if (timer.current) clearTimeout(timer.current);
@@ -234,12 +235,12 @@ export function ScreenShare() {
     const opened = await openSharePip(video, document);
     if (generation.current !== run) { await closeSharePip(video, document); return; }
     if (opened) { setMinimized(true); setPipMessage("فُتحت صورة داخل صورة مع بدء المشاركة؛ المشاركة مستمرة."); }
-    else setPipMessage("المتصفح لم يفتح صورة داخل صورة تلقائيًا؛ اضغط زر «تصغير الشاشة — صورة داخل صورة».");
+    else setPipBlocked(true);
   }
 
   async function toggleMinimize() {
     const video = mainVideo.current;
-    autoPip.current = false;
+    autoPip.current = false; setPipBlocked(false);
     if (minimized) {
       setMinimized(false); setPipMessage("");
       await closeSharePip(video, document);
@@ -257,7 +258,7 @@ export function ScreenShare() {
     const video = mainVideo.current;
     if (!video) return;
     const restore = () => { setMinimized(false); setPipMessage(""); };
-    const entered = () => setMinimized(true);
+    const entered = () => { setMinimized(true); setPipBlocked(false); };
     const presentation = () => {
       const mode = (video as HTMLVideoElement & { webkitPresentationMode?: string }).webkitPresentationMode;
       if (mode === "picture-in-picture") entered(); else restore();
@@ -343,6 +344,8 @@ export function ScreenShare() {
       if (generation.current !== run) { stream?.getTracks().forEach((t) => t.stop()); return; }
       const current: Session = { id: invitation?.id ?? crypto.randomUUID(), invite: invitation?.invite ?? newCallToken(), token: newCallToken(), role: invitation ? "guest" : "host" };
       session.current = current;
+      // Hosts and viewers alike get the floating picture as soon as there is a picture to float.
+      autoPip.current = true;
       const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
       peer.current = pc;
       if (stream) {
@@ -352,7 +355,6 @@ export function ScreenShare() {
         track.onended = stopCapture;
         media.current = stream;
         sharingRef.current = true; setMySharing(true); setCanShare(true);
-        autoPip.current = true;
       } else {
         pc.addTransceiver("video", { direction: "recvonly" });
       }
@@ -448,6 +450,10 @@ export function ScreenShare() {
         {minimized && <Button className="share-restore" variant="secondary" aria-label="تكبير الشاشة المصغرة" onClick={() => void toggleMinimize()}><Maximize2 aria-hidden="true" /></Button>}
         {minimized && <Button className="share-resize" variant="secondary" aria-label="تغيير حجم الشاشة المصغرة" onClick={() => setMiniSize((size) => (size + 1) % SHARE_MINI_WIDTHS.length)}><MoveDiagonal aria-hidden="true" /></Button>}
       </section>
+      {pipBlocked && !minimized && <div className="share-pip-cta" role="alert">
+        <p>المتصفح منع فتح صورة داخل صورة تلقائيًا. اضغط الزر لفتحها والمشاركة مستمرة.</p>
+        <Button onClick={() => void toggleMinimize()}><PictureInPicture2 aria-hidden="true" />فتح صورة داخل صورة الآن</Button>
+      </div>}
       {mySharing && <video ref={selfVideo} className="share-self" autoPlay muted playsInline aria-label="شاشتك" />}
       <p role="status">{status}</p>
       {viewOnlyNotice && <p role="status" className="share-notice">{viewOnlyNotice}</p>}

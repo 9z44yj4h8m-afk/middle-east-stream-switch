@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { BthPresenceRole, BthPublicBroadcast, BthStream } from "./bth-stream";
 import { startBthBroadcaster, startBthPresence, type BthPresenceHandle } from "./bth-webrtc";
-import { stopBthCaptureMedia } from "./bth-media";
+import { restoreBthCameraVideo, stopBthCaptureMedia } from "./bth-media";
 
 export type BthSessionSnapshot = {
   stream: BthStream | null;
@@ -30,7 +30,7 @@ const initialSnapshot: BthSessionSnapshot = {
 };
 
 let snapshot: BthSessionSnapshot = initialSnapshot;
-let broadcaster: { stop: () => void } | null = null;
+let broadcaster: { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void } | null = null;
 let presence: BthPresenceHandle | null = null;
 let pageMounted = false;
 let monitorMounted = false;
@@ -186,6 +186,59 @@ export function setBthAudienceLive(audienceLive: boolean) {
   emit({ audienceLive });
 }
 
+function whenPageVisible(): Promise<void> {
+  if (typeof document === "undefined" || document.visibilityState === "visible") return Promise.resolve();
+  return new Promise((resolve) => {
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", check);
+      resolve();
+    };
+    document.addEventListener("visibilitychange", check);
+  });
+}
+
+// Phones close the rear camera when the page leaves the screen (floating picture, app switch).
+// Reopen it as soon as the page is back instead of ending the whole broadcast.
+function watchBthCamera(media: MediaStream, track: MediaStreamTrack, onLost: () => void) {
+  let recovering = false;
+  const recover = async () => {
+    if (recovering || snapshot.localMedia !== media) return;
+    recovering = true;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await whenPageVisible();
+      if (snapshot.localMedia !== media) return;
+      try {
+        const next = await restoreBthCameraVideo(media);
+        if (snapshot.localMedia !== media) { next.stop(); return; }
+        broadcaster?.replaceVideoTrack(next);
+        watchBthCamera(media, next, onLost);
+        emit({});
+        return;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+    if (snapshot.localMedia === media) onLost();
+  };
+  track.addEventListener("ended", () => void recover(), { once: true });
+  const onVisible = () => {
+    if (snapshot.localMedia !== media || !media.getVideoTracks().includes(track)) {
+      document.removeEventListener("visibilitychange", onVisible);
+      return;
+    }
+    if (document.visibilityState !== "visible") return;
+    // A camera still frozen a moment after returning will not wake by itself.
+    setTimeout(() => {
+      if (snapshot.localMedia === media && media.getVideoTracks().includes(track) && (track.muted || track.readyState === "ended")) {
+        document.removeEventListener("visibilitychange", onVisible);
+        void recover();
+      }
+    }, 2500);
+  };
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+}
+
 export function setBthLocalMedia(media: MediaStream | null, onTrackEnded?: () => void) {
   if (snapshot.localMedia && snapshot.localMedia !== media) {
     stopBthCaptureMedia(snapshot.localMedia);
@@ -193,7 +246,8 @@ export function setBthLocalMedia(media: MediaStream | null, onTrackEnded?: () =>
   if (media && onTrackEnded) {
     const primaryVideo = media.getVideoTracks()[0];
     if (primaryVideo) {
-      primaryVideo.addEventListener("ended", onTrackEnded, { once: true });
+      if (snapshot.captureSource === "camera") watchBthCamera(media, primaryVideo, onTrackEnded);
+      else primaryVideo.addEventListener("ended", onTrackEnded, { once: true });
     }
   }
   emit({ localMedia: media });

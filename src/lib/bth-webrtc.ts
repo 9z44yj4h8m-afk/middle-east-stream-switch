@@ -23,7 +23,7 @@ export function startBthBroadcaster(
   stream: MediaStream,
   sessionId: string,
   onPeerCountChange?: (count: number) => void,
-): { stop: () => void } {
+): { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void } {
   const peers = new Map<string, RTCPeerConnection>();
   const pendingIce = new Map<string, RTCIceCandidateInit[]>();
   let closed = false;
@@ -114,6 +114,13 @@ export function startBthBroadcaster(
     });
 
   return {
+    // Current viewers keep their connection; only the picture source changes.
+    replaceVideoTrack: (track) => {
+      for (const pc of peers.values()) {
+        const sender = pc.getSenders().find((item) => item.track?.kind === "video") ?? pc.getSenders().find((item) => !item.track);
+        if (sender) void sender.replaceTrack(track).catch(() => {});
+      }
+    },
     stop: () => {
       if (closed) return;
       closed = true;

@@ -22,6 +22,12 @@ describe("screen sharing picture in picture", () => {
     expect(await openSharePip(video, {} as Document)).toBe(true);
     expect(webkitSetPresentationMode).toHaveBeenCalledWith("picture-in-picture");
   });
+  it("falls back to the Safari mode when the standard call is refused", async () => {
+    const webkitSetPresentationMode = vi.fn();
+    const video = { videoWidth: 1280, requestPictureInPicture: vi.fn().mockRejectedValue(new Error("denied")), webkitSupportsPresentationMode: () => true, webkitSetPresentationMode } as unknown as HTMLVideoElement;
+    expect(await openSharePip(video, { pictureInPictureEnabled: true } as Document)).toBe(true);
+    expect(webkitSetPresentationMode).toHaveBeenCalledWith("picture-in-picture");
+  });
   it("closes only this page's floating video", async () => {
     const video = {} as HTMLVideoElement;
     const exitPictureInPicture = vi.fn().mockResolvedValue(undefined);
