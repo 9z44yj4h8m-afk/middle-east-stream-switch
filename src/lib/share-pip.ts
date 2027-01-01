@@ -16,7 +16,11 @@ export async function openSharePip(video: SharePipVideo | null, doc: Document): 
   try {
     if (video.webkitSupportsPresentationMode?.("picture-in-picture") && video.webkitSetPresentationMode) {
       video.webkitSetPresentationMode("picture-in-picture");
-      return true;
+      // Phones ignore this call outside a tap without throwing, so only the mode itself proves it opened.
+      for (let tries = 0; tries < 8 && video.webkitPresentationMode !== "picture-in-picture"; tries++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return video.webkitPresentationMode === "picture-in-picture";
     }
   } catch { /* The in-page miniature remains available after rejection. */ }
   return false;

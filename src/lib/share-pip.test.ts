@@ -17,15 +17,23 @@ describe("screen sharing picture in picture", () => {
     expect(await openSharePip(video, {} as Document)).toBe(false);
   });
   it("uses the Safari presentation mode when available", async () => {
-    const webkitSetPresentationMode = vi.fn();
-    const video = { videoWidth: 1280, webkitSupportsPresentationMode: () => true, webkitSetPresentationMode } as unknown as HTMLVideoElement;
+    const video = { videoWidth: 1280, webkitSupportsPresentationMode: () => true } as unknown as HTMLVideoElement & { webkitPresentationMode?: string };
+    const webkitSetPresentationMode = vi.fn((mode: string) => { video.webkitPresentationMode = mode; });
+    Object.assign(video, { webkitSetPresentationMode });
     expect(await openSharePip(video, {} as Document)).toBe(true);
     expect(webkitSetPresentationMode).toHaveBeenCalledWith("picture-in-picture");
   });
   it("falls back to the Safari mode when the standard call is refused", async () => {
-    const webkitSetPresentationMode = vi.fn();
-    const video = { videoWidth: 1280, requestPictureInPicture: vi.fn().mockRejectedValue(new Error("denied")), webkitSupportsPresentationMode: () => true, webkitSetPresentationMode } as unknown as HTMLVideoElement;
+    const video = { videoWidth: 1280, requestPictureInPicture: vi.fn().mockRejectedValue(new Error("denied")), webkitSupportsPresentationMode: () => true } as unknown as HTMLVideoElement & { webkitPresentationMode?: string };
+    const webkitSetPresentationMode = vi.fn((mode: string) => { video.webkitPresentationMode = mode; });
+    Object.assign(video, { webkitSetPresentationMode });
     expect(await openSharePip(video, { pictureInPictureEnabled: true } as Document)).toBe(true);
+    expect(webkitSetPresentationMode).toHaveBeenCalledWith("picture-in-picture");
+  });
+  it("keeps the shared screen full size when a phone ignores the request", async () => {
+    const webkitSetPresentationMode = vi.fn();
+    const video = { videoWidth: 1280, webkitPresentationMode: "inline", webkitSupportsPresentationMode: () => true, webkitSetPresentationMode } as unknown as HTMLVideoElement;
+    expect(await openSharePip(video, {} as Document)).toBe(false);
     expect(webkitSetPresentationMode).toHaveBeenCalledWith("picture-in-picture");
   });
   it("closes only this page's floating video", async () => {
