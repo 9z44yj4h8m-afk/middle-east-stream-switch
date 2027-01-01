@@ -1,0 +1,3389 @@
+{
+  "meta": {
+    "name": "البث الاساسي",
+    "package": "@ws-42f6e80247d6c51ba85a/f9f1e58e-c3ae-4d95-b441-1670e006b072",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/styles.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "db04d50677c45315b6a5dc6f14b758d496b86d549d0f66f19185831692abcf77",
+      ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
+      ".lovable/migrate-external-project/ledger.json": "4e22eba955c118f8da28f1378fe446fb",
+      ".lovable/north-star/north-star.md": "a23fb4332788e14ba1bc6e800031df1b",
+      ".lovable/plan/البحث-الذكي-عن-القنوات-2026-10-03.md": "92e17cc7cc773695c433416aaf901bae",
+      ".lovable/plan/تحديث-almoghani-live-وتطبيق-المكتبة-2026-10-06.md": "8ca8114b559ea305fcac5e41d82f5188",
+      ".lovable/plan/تنظيم-المكتبة-الخاصة-بالعناوين-2026-10-05.md": "a4e996febf53707c1d7cc66ec1564ce6",
+      ".lovable/plan/لوحة-تحكم-الموقع-للمالك-فقط-2026-10-06.md": "ce7790aabead0ead4ecfbb20b1ca6468",
+      ".lovable/project.json": "9181485a66867684a3e9ea21e96003c1",
+      ".lovable/reviews/seo.md": "c8cb52a84639ec4007e0a9ad0b388a4c",
+      ".prettierignore": "7279a476f196a2da5f7edd18db568dc6",
+      ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
+      "AGENTS.md": "d3083552c4f206d9de3ecc74a42caec5",
+      "README.md": "0e43b8beba292a47700e5a0b0f557f60",
+      "bunfig.toml": "89115995d9de72fdfc894e16b1e75297",
+      "components.json": "30d3d035361ce807021f5c54620962e9",
+      "docs/ai-workspace.md": "3860bc3a5dbddc2f327f832063f81f3e",
+      "docs/vercel-deploy.md": "137c1e58bbd36b2836bb0a8b741fb71e",
+      "drizzle.config.ts": "011f5bf89dcf3d5f2257ad47bad2245b",
+      "drizzle/migrations/0000_grant_owner_admin.sql": "37b8fd4f21724db90875dd946535bf1b",
+      "drizzle/migrations/0001_migration.sql": "e2aebc0e35e6d22d1f184fc4935f2964",
+      "drizzle/migrations/0002_restrict_hidden_movies_and_bot_avatars.sql": "bc04b27ab07b5cb6f17fdfb048cc7962",
+      "drizzle/migrations/0003_bot_avatars_admin_read.sql": "e42f04790e9c60cf5613742f81853788",
+      "drizzle/migrations/0004_ai_workspace_library_contact.sql": "64e27737731575cc41226a8897d1ee0c",
+      "drizzle/migrations/0005_harden_library_and_chat_moderation.sql": "7e908cad7d7b4fc10343c1a8ccab6db6",
+      "drizzle/migrations/0006_allow_longer_library_pin_and_harden_private_settings.sql": "7a23d5cb7340e97bf9b0a318e5914d42",
+      "drizzle/migrations/0007_site_brand_media_owner_access.sql": "144672aca8a4bddf2407c75199678577",
+      "drizzle/migrations/0008_published_brand_artwork_reads.sql": "3e96439e2bd335b7c6b6798aad571d5c",
+      "drizzle/migrations/0009_admin_catalog_overrides_and_updates.sql": "a1bb4f43cb866204cd59e4777fdc54cd",
+      "drizzle/migrations/0010_create_short_links.sql": "fd8553dec24a434edc4d33151c1dcb25",
+      "drizzle/migrations/0011_create_aleem_site_state.sql": "902c9bc66617ea461ff4d2a6ed57eff8",
+      "drizzle/migrations/0012_create_aleem_bookings.sql": "2c2293a81620435fbef89c593acfd2c3",
+      "drizzle/migrations/0013_private_two_person_calls.sql": "caa6fbf765ed2d21d22a1e1937e55775",
+      "drizzle/migrations/0014_lock_private_call_table_grants.sql": "5223d23cb44b294a4893b63b63a26656",
+      "drizzle/migrations/0015_create_code_projects.sql": "63af0cd6926767d66a80f552b0ce3389",
+      "drizzle/migrations/0016_code_projects_policy_speed.sql": "949e98982a4cf384cb4a4c74d24d976d",
+      "drizzle/migrations/0017_create_code_access_requests.sql": "7d2dee3d2cded7f9e522ae87d6b20f39",
+      "drizzle/migrations/0018_create_design_studio.sql": "2ee1ecdadafe897fdfe341d0b2922b47",
+      "drizzle/migrations/0019_create_aleem1_site.sql": "7c0eb57d404a24068a3b621eccc380f4",
+      "drizzle/migrations/0020_create_builder_sites.sql": "394b12c4605da1369ab7e084edf09f15",
+      "drizzle/migrations/0021_builder_site_rpc_empty_values.sql": "eedd9a9249a54c9e14ae86eb0664322b",
+      "drizzle/migrations/0022_builder_site_published_status.sql": "1c5651927b32ebbff334d394b18a038c",
+      "drizzle/migrations/0023_restrict_builder_site_default_grants.sql": "7cb2ad9524dd6e4583591e617876635e",
+      "drizzle/migrations/0024_sign_in_attempt_limits.sql": "e38a0254dad07458796f96ac614f0ea9",
+      "drizzle/migrations/0025_suspended_accounts_lose_roles.sql": "03717457d466046cdb7adde3b78f0885",
+      "drizzle/migrations/meta/0000_snapshot.json": "a8d89fc670382d455c11a1c8d5c1ce80",
+      "drizzle/migrations/meta/0001_snapshot.json": "7e39476a819bc1f9f7afc74a8fb3d47e",
+      "drizzle/migrations/meta/0002_snapshot.json": "c01eee970d33f4c936c80266712d2e76",
+      "drizzle/migrations/meta/0003_snapshot.json": "973a58c0351649996e7426555526f7a8",
+      "drizzle/migrations/meta/0004_snapshot.json": "af709a37c9493ea93625f5484e17b4ca",
+      "drizzle/migrations/meta/0005_snapshot.json": "18b0cf2de4e048823eb8600ff4ccad0b",
+      "drizzle/migrations/meta/0006_snapshot.json": "14308ffed0786560cd8d403d87819663",
+      "drizzle/migrations/meta/0007_snapshot.json": "d10f57d008c3b5b94991a50f115affda",
+      "drizzle/migrations/meta/0008_snapshot.json": "8fff4b5a50f623e7905921df296518dd",
+      "drizzle/migrations/meta/0009_snapshot.json": "fc0eeb77b81b3cd0932b05aa2fd4171c",
+      "drizzle/migrations/meta/0010_snapshot.json": "28f3c4476b30f5142f1f86e40d989b1e",
+      "drizzle/migrations/meta/0011_snapshot.json": "1d7f50c78282512e2f779dd24f921cc2",
+      "drizzle/migrations/meta/0012_snapshot.json": "d407cc247b60460ee984f2dadfc6f2c8",
+      "drizzle/migrations/meta/0013_snapshot.json": "94752dfd861c86ae26e4c20e3115741a",
+      "drizzle/migrations/meta/0014_snapshot.json": "99863c031dceb9642478b2a4b6942908",
+      "drizzle/migrations/meta/0015_snapshot.json": "1b3801c4bba8cb6dc9d5f3633ddec02f",
+      "drizzle/migrations/meta/0016_snapshot.json": "2de7518145cf77eb2f2af8c886d615b8",
+      "drizzle/migrations/meta/0017_snapshot.json": "0cd0b62badf1a7d19784992325554f44",
+      "drizzle/migrations/meta/0018_snapshot.json": "9b98c97f9a9e86682b2c80db786d742a",
+      "drizzle/migrations/meta/0019_snapshot.json": "8be6150f0ea635e9bb4b5e70f45a2570",
+      "drizzle/migrations/meta/0020_snapshot.json": "7e320d8da9ce8042d650fa803bb86f5f",
+      "drizzle/migrations/meta/0021_snapshot.json": "5b56ea14591d4ed33b890dd2526cf530",
+      "drizzle/migrations/meta/0022_snapshot.json": "9b4caca3821c1b949a84123980d88963",
+      "drizzle/migrations/meta/0023_snapshot.json": "20a816aee24815728809b82a3563e7c0",
+      "drizzle/migrations/meta/0024_snapshot.json": "9b4c26e7794d49b13304e893f86182e0",
+      "drizzle/migrations/meta/0025_snapshot.json": "c1291c0c35a8b85e928575d76e4f05b0",
+      "drizzle/migrations/meta/_journal.json": "2585b2ea21293970b62dae8af5057746",
+      "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
+      "eslint.config.js": "345bdd57e188e0e4525edcd00e5003f5",
+      "expo/.gitignore": "e9755f53bb982ccc53209eb5b8a9f395",
+      "expo/.oxlintrc.json": "f1ec61f9fb14bbbf68611a20dbe16b4f",
+      "expo/AGENTS.md": "c074f045dc8f934daf3922a3da461c2f",
+      "expo/app.json": "32a3375ef2b950e1ebd6654e6f7c8c0f",
+      "expo/app/+not-found.tsx": "94111acf3329bb08eff34546cc5c9211",
+      "expo/app/_layout.tsx": "8f7a109b72d8d4a9691ea9285edfcbcb",
+      "expo/app/index.tsx": "9929da51650a1f27231d0a0ff7ec5e07",
+      "expo/app/player.tsx": "e2822ec58af481b6161ff22f662cfda2",
+      "expo/app/subscription.tsx": "2ec46a51f17ffc1d55181f093be526b0",
+      "expo/assets/icon.png": "eb228ad496bcd720fc4508c170e51799",
+      "expo/babel.config.js": "ce0372cc823dc7d3a3e8d2c81907b228",
+      "expo/bun.lock": "738cd1e13094ca3832883b7873096a4e",
+      "expo/components/ChannelRow.tsx": "2dfa26d8100703183de9046a3be627c8",
+      "expo/components/StreamVideo.tsx": "3fb5e3a86e6b1514715515904a5ef890",
+      "expo/components/floating-tab-bar.tsx": "0dbad998a422372268759c68ccc7d1bc",
+      "expo/components/floating-tab-bar.web.tsx": "3ed38e2758e0ec4e69e89aeb3c0e112c",
+      "expo/components/lovable-preview-editor-origin.ts": "4f16bee30f618fcf95c0c33b97aacda1",
+      "expo/components/lovable-preview-error-reporter.tsx": "880f3a16eaadc97f1e6c7baadd945027",
+      "expo/components/lovable-preview-error-reporter.web.tsx": "8e059a07dfe8e683ae0aefd1d0f01bef",
+      "expo/components/lovable-preview-not-found-reporter.tsx": "1b2c20cbba7670cc4e11435b9db6a180",
+      "expo/components/lovable-preview-not-found-reporter.web.tsx": "37dbf39a404165137890cdc83f786c58",
+      "expo/components/lovable-preview-safe-area.tsx": "1636b3f251aa3cd3df9ed64026a13ea8",
+      "expo/components/lovable-preview-safe-area.web.tsx": "fdda0420105a0780ff474f70b84c96dd",
+      "expo/components/lovable-preview-text-selection.tsx": "8543f86bc735871d8419ad34e2f7ceb9",
+      "expo/components/lovable-preview-text-selection.web.tsx": "d38c89515d0ef61251df6848311a4276",
+      "expo/components/lovable-simulator-guard.tsx": "7021f959baa10ada8d368b9194099361",
+      "expo/components/native/AnchoredMenu.android.tsx": "b19df39794858a4f7c62770e8757a6a2",
+      "expo/components/native/AnchoredMenu.tsx": "ae066c5cf23d3ca8ba66c63caee70d13",
+      "expo/components/native/DateField.android.tsx": "c714aac12cf5d378ad9f95bd9b1340e7",
+      "expo/components/native/DateField.ios.tsx": "e689875e6393ece0f5123c79957e1fcd",
+      "expo/components/native/DateField.tsx": "97735a4098e420332683a1e2a3e72b63",
+      "expo/components/native/EmptyState.android.tsx": "5a4e6b96612bd1e55c698a99a2d8ad2a",
+      "expo/components/native/EmptyState.ios.tsx": "cf4aae96db6ea3fb069964d26ec47b4e",
+      "expo/components/native/EmptyState.tsx": "fd532978ceea40c49ca77c4eb57aae59",
+      "expo/components/native/HeaderActions.ios.tsx": "e7dca0569483683850a9ffd68a6c20a0",
+      "expo/components/native/HeaderActions.tsx": "4d48bd27caeb2f7ceb178bb5ed244129",
+      "expo/components/native/LiveTime.ios.tsx": "ed2646d95147256304ae3515f08975d8",
+      "expo/components/native/LiveTime.tsx": "acdef18e109d21e7e9a500e73368236e",
+      "expo/components/native/MaterialHeader.tsx": "b07ba97e1dff5a0a47f32e070d4b5c33",
+      "expo/components/native/MenuButton.android.tsx": "cd9c75364d5e5978ec98dd43b687224a",
+      "expo/components/native/MenuButton.ios.tsx": "daf0363a795f21f74df3f50cc3713c78",
+      "expo/components/native/MenuButton.tsx": "6bc0fcfc4f36f196f4bc52fc37fbdb3f",
+      "expo/components/native/Meter.android.tsx": "ec0a5712e020f6a92dc80e7bec65c6d4",
+      "expo/components/native/Meter.ios.tsx": "6d2d9e8d7f6b1041e681be22f1fc49a5",
+      "expo/components/native/Meter.tsx": "5e277b46a487efb45403967e12bbda99",
+      "expo/components/native/NativeHost.tsx": "34cfd19cbfc7aca880b7c649372c1320",
+      "expo/components/native/PhotoPreview.ts": "915ce3b778bc457a8d3fcd6788b851e5",
+      "expo/components/native/ProgressRing.tsx": "413b5dc7615a771679683895dd9e273b",
+      "expo/components/native/SegmentedControl.android.tsx": "3c4643de37af0ca1c6a568a31f073fa7",
+      "expo/components/native/SegmentedControl.ios.tsx": "ef3eaf158c1c10b81a7c649ea07610c1",
+      "expo/components/native/SegmentedControl.tsx": "df3baaf64535ee52dc736254c8c73eb0",
+      "expo/components/native/Stepper.android.tsx": "0896eff571247fae4a233a971ea21641",
+      "expo/components/native/Stepper.ios.tsx": "3175933657a50d08d364908a198c7ed6",
+      "expo/components/native/Stepper.tsx": "6105be4e75a99a59ed1d4a236d52d997",
+      "expo/components/native/SwipeList.android.tsx": "15ef46df9c84bdbd01fa75d9cc0cbc34",
+      "expo/components/native/SwipeList.ios.tsx": "073a5a2d5b32e831bb5c9a2cfebc76f4",
+      "expo/components/native/SwipeList.tsx": "8bf14cf79f299cf6008ed8e718733fa5",
+      "expo/components/native/Toggle.android.tsx": "755a4019b828affae43414548fa2a06f",
+      "expo/components/native/Toggle.ios.tsx": "ff1669303d85193cd4ab73bccfc57a9c",
+      "expo/components/native/Toggle.tsx": "57f1e55f975854f28c75b831b450623a",
+      "expo/components/native/index.ts": "6e29afb189bab3c570f7b31483871a5e",
+      "expo/components/native/stackOptions.android.tsx": "912cde9ccf2a3d674fc6e21dd48d1023",
+      "expo/components/native/stackOptions.tsx": "1bd91c33cea7c8afa5e577542e39d99b",
+      "expo/components/native/tabsOptions.android.tsx": "815267fc9478603129a9e4f873038725",
+      "expo/components/native/tabsOptions.tsx": "bc3396bc463f8eb220006776a6ad834a",
+      "expo/components/native/types.ts": "65b16ac2bf4326118540e5cdcaa4a249",
+      "expo/components/native/useMaterialIcon.ts": "7c4f6bf0a1e789d4b14db5c290781836",
+      "expo/components/native/useNow.ts": "21399841985726822873149e8f8b8cbb",
+      "expo/components/os/NotificationPrimer.ios.tsx": "7fac27dfb19bfb075c17aa4696d083db",
+      "expo/components/os/NotificationPrimer.tsx": "54713cc7ed490a32f19263b6d587511f",
+      "expo/components/os/OSBridge.tsx": "2792c380fefe249017be232ab7ebf4ee",
+      "expo/components/os/primer.ts": "047149d8557a3091542cc6248bfa458d",
+      "expo/components/tab-action-shared.ts": "f2c493b8f78578aecc86362610f37573",
+      "expo/components/tab-action-trigger.tsx": "6159a05c0fb63b49a463c699ec1f36ca",
+      "expo/components/tab-action.ios.tsx": "2d839042e5a82f86284038b965a91da6",
+      "expo/components/tab-action.tsx": "7f951084a48f3c087dd2abb994c8b733",
+      "expo/components/tab-action.web.tsx": "5094bf1116ab32294e7584196506ee80",
+      "expo/components/ui/Button.tsx": "1491529da0e90e6a61f3e07a84ddad6e",
+      "expo/components/ui/Card.tsx": "fd8e61a2136fafefa5b9c1746de247d7",
+      "expo/components/ui/DepthStack.tsx": "d1a31603386413596020fb868ffbd6e2",
+      "expo/components/ui/DisplayText.tsx": "7618135281ee2bfd9be4f48f78b02540",
+      "expo/components/ui/ExpandCard.tsx": "face04b80a669109df7106fe19886632",
+      "expo/components/ui/FlipCard.tsx": "2539e7aaaab05fb0a3d2180a143fffad",
+      "expo/components/ui/GlassActions.ios.tsx": "6e0b5dd7c92eb66318dca44c112f1016",
+      "expo/components/ui/GlassActions.shared.tsx": "9fa72ae28885fe34a186f69309c19c94",
+      "expo/components/ui/GlassActions.tsx": "8e82fd5b1296a5fda32087e3098ba707",
+      "expo/components/ui/GlassButton.android.tsx": "082ad01e34c723acdab4303d0e01294c",
+      "expo/components/ui/GlassButton.ios.tsx": "3b3feb5fb9789721072a526ee3fdc268",
+      "expo/components/ui/GlassButton.tsx": "3f2cacd9518ef656ba8d4fce81c98302",
+      "expo/components/ui/GlassSurface.android.tsx": "0c0ed2644a03316b78bf6dff62d9309e",
+      "expo/components/ui/GlassSurface.native.tsx": "927595a406e61c9686ea3ecf10b97a71",
+      "expo/components/ui/GlassSurface.tsx": "8ca684db696b54f484dc509a095385e7",
+      "expo/components/ui/Input.tsx": "01ffa6439d605abee34b3e291284f9a0",
+      "expo/components/ui/MonthGrid.tsx": "2d91c37b8f2585485d80a8f9fa70fe80",
+      "expo/components/ui/RatingInput.tsx": "0c9e15e6c9f0b3adfff5a7a13fcb4f24",
+      "expo/components/ui/RollingNumber.ios.tsx": "4d724fb2aeeaae4c8e84ed15f2df941e",
+      "expo/components/ui/RollingNumber.tsx": "3286121c8a6f3cde83a96b6ad6ed69cf",
+      "expo/components/ui/Shelf.tsx": "4c7c44ff8865e6c4abbb72399c356c67",
+      "expo/components/ui/SwipeDeck.tsx": "f647c4befdee152dae65ffd4f249417c",
+      "expo/components/ui/Text.tsx": "34f732d7916a2e96b2565c2a3a756acb",
+      "expo/components/ui/Toast.android.tsx": "c6f1bc5811d0caa59f64e1175301379c",
+      "expo/components/ui/Toast.tsx": "69ebe6726a9bd7fd67cd04b6ceb4f9bb",
+      "expo/components/ui/ZoomLink.android.tsx": "e999781c59ffdfe3800f1b22c467e043",
+      "expo/components/ui/ZoomLink.ios.tsx": "fa6cfb7e3ebb3999e6c8f9a7b33fb491",
+      "expo/components/ui/ZoomLink.tsx": "a42f633d7584fabc058c04a9d6fdd87a",
+      "expo/components/ui/scene.ts": "8af1bd9d84e4f2282b1c6e0c3f4fa3e6",
+      "expo/global.css": "03e5be0a73b5e4ed9fde3936c385dc1b",
+      "expo/index.ts": "cc3395d2be4587e21093428fdb6f69e6",
+      "expo/lib/docked.tsx": "2c47bc1a34b01a1e842d1a6cd344da35",
+      "expo/lib/haptics.ts": "58801e3e3f938054af963bc514d1ac14",
+      "expo/lib/layout.ts": "da7adbf33c0729a5def0b58f7fda76e5",
+      "expo/lib/library.tsx": "53eb8a713acda45c9f780f6bfbd92a9a",
+      "expo/lib/material.android.ts": "312e815d286b108dac22195283d1219f",
+      "expo/lib/material.ts": "d8c4854a9555026816f4b48faefba4ec",
+      "expo/lib/motion.ts": "e77195196708becb616fdf1295fcc2fa",
+      "expo/lib/os/index.ios.ts": "df86c399b2e6913fda6b5969b80a2b0e",
+      "expo/lib/os/index.ts": "a9d6234e552e08f68aefe90c257298cf",
+      "expo/lib/os/notifications.ts": "233bbb03979a9354b46761eafc809a95",
+      "expo/lib/os/os.shared.ts": "72f4c70be4aa506be250f7eae2a554c7",
+      "expo/lib/os/os.types.ts": "cef23853e2a12184437b76a61657d974",
+      "expo/lib/playlist.test.ts": "5c54d4fa58287edeff1e8396950d53f7",
+      "expo/lib/playlist.ts": "675d78966f435fb145a77c15e1483463",
+      "expo/lib/radius.ts": "06de2d44fd579748ffeab320f8b9185a",
+      "expo/lib/relay.ts": "3f48028bfbd865da9350198f0df3d21a",
+      "expo/lib/relay.web.ts": "7e912b62a61e96f5b0cd4e070e61e306",
+      "expo/lib/symbolFill.android.ts": "2d426694396c9f80ee54023b21100519",
+      "expo/lib/symbolFill.ts": "57c05dfe9689c7351ef1d949a694fbbc",
+      "expo/lib/symbolFill.web.ts": "2d426694396c9f80ee54023b21100519",
+      "expo/lib/symbols.ts": "208a456935457b587524374c1a3ac02a",
+      "expo/lib/theme.ts": "8a2753dd5ea4f056276d60b5feefc9c6",
+      "expo/lib/toast-clearance.ts": "5df3161fd032a72c7ec895995bdd2edb",
+      "expo/lib/utils.ts": "4a7953e1bb3547c291b8a2b469b625c7",
+      "expo/lib/vault.ts": "e668208e745bc2ba5f9043669099f22b",
+      "expo/lib/vault.web.ts": "45ae21213c04084a1d46e91292956ef4",
+      "expo/lovable-native-globals.d.ts": "60b4f9467374e3889246f519d1bd7bb0",
+      "expo/metro.config.js": "47424ca8764a1758d4f6723cbdeac49c",
+      "expo/modules/lovable-game-controller/index.ios.ts": "b6941f71bd252769ff2284780d8ed932",
+      "expo/modules/lovable-game-controller/index.ts": "eed3b7d1bc3c80b6bb38d2e407d804e8",
+      "expo/modules/lovable-game-controller/types.ts": "92a7054e3337df15b088bc2304d4b210",
+      "expo/nativewind-env.d.ts": "054bd1da4f092804cb221b8beeea70b5",
+      "expo/package.json": "b3a0e81b90d521f38251b0d551aea4d0",
+      "expo/plugins/lovable-android-min-sdk.js": "dc35fc37c7b13fbb5a10129f75397167",
+      "expo/tailwind.config.ts": "77b71343f409955d5163e7856f850005",
+      "expo/tsconfig.json": "3992b7795908d27b14dcf2204b94b5c9",
+      "expo/tsconfig.web.json": "7d830cd64dd6aebf907b895d0482b7fa",
+      "package.json": "d546fe1ed10fbf064ee53de2f1ebe669",
+      "public/.well-known/assetlinks.json": "d1f75652b3cbcefbd8e7d4d761af09db",
+      "public/22.webmanifest": "653bda82965254b48eb8ef47f7dc3065",
+      "public/a.html": "227b76109be822b86d507dd7e6fa5b5f",
+      "public/admin-chat.webmanifest": "65b57a809e2c25cecc3b70843e8ec9c8",
+      "public/admin.webmanifest": "1fd402dd66c8814f1e97349bcbd46a8a",
+      "public/ahmed.html": "227b76109be822b86d507dd7e6fa5b5f",
+      "public/ai1.html": "30928ccc171ec2b2a7127b1c859b3403",
+      "public/almoghani-favicon.png": "d7956e769233696a8bdec76e3d328c2e",
+      "public/almoghani-icon-192.png": "ec85c5c83c6760ade47dce389e6bea41",
+      "public/almoghani-icon-512.png": "8f9b9f8b462a7f9bdd3d44af5004883a",
+      "public/app.html": "227b76109be822b86d507dd7e6fa5b5f",
+      "public/apple-touch-icon.png": "c6507aa84f6fbce293bb1c9050fc8e5d",
+      "public/bein.html": "c69a9fee72f9bbae43221bb352d05bee",
+      "public/download/almoghani-smarter.apk": "ffb4ea504babc020def397c9261b8e00",
+      "public/favicon-32.png": "feeb771f118d85a823e07a83aefc463e",
+      "public/favicon.png": "ab95c64fd961db9e0bdc9ae4b5d68706",
+      "public/icon-192.png": "30d697682df0becde768e2102dd832e5",
+      "public/icon-512.png": "ac123b44be4b08c9d7f34dad19e6cedf",
+      "public/icon-maskable-192.png": "28f74aef7b5507e47f9da3ead3aee391",
+      "public/icon-maskable-512.png": "3132e7b3252414c9f7f273a563f72b6d",
+      "public/iptv.webmanifest": "77749d69a76cee4598eaeff731ccf75e",
+      "public/manifest.webmanifest": "32e004fdcb43aff8d559c117023074cd",
+      "public/opus/LICENSE.md": "444982fdefdd3929781a6da1d8a7d973",
+      "public/opus/libopus-encoder.js": "a1ca254d32d6c5893f508816e6e540ef",
+      "public/opus/ogg-worker.js": "4135eb95abfbdd816a6d2cf0561c350a",
+      "public/opus/oggOpusEncoder.js": "3436aea926f7b06002bb8b4dd94c47ff",
+      "public/panel.html": "f6d2948c3f9c22e740cd273954f05871",
+      "public/player-app/_expo/static/css/web-15d9f46c5168e50fdcd8663b35dfc6ff.css": "15d9f46c5168e50fdcd8663b35dfc6ff",
+      "public/player-app/_expo/static/js/web/+not-found-767d662f5ac9a9f51baef866e3a6efeb.js": "767d662f5ac9a9f51baef866e3a6efeb",
+      "public/player-app/_expo/static/js/web/__common-3645355f3a4862455b5a103cbccf3d2b.js": "3645355f3a4862455b5a103cbccf3d2b",
+      "public/player-app/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js": "6e3724ee93cf01d4fc4eda69f1d718fc",
+      "public/player-app/_expo/static/js/web/_layout-5cee6158511589951773d08cfbd2f032.js": "5cee6158511589951773d08cfbd2f032",
+      "public/player-app/_expo/static/js/web/index-024c60d2cc75274b751f552ebb3473ef.js": "4f98794ef6a00d89a72591163c6852ea",
+      "public/player-app/_expo/static/js/web/index-134e2b8e47350a377dbeb3e25c4c0645.js": "134e2b8e47350a377dbeb3e25c4c0645",
+      "public/player-app/_expo/static/js/web/player-7a92583e329a3c6ba8305c3c1e059cdf.js": "7a92583e329a3c6ba8305c3c1e059cdf",
+      "public/player-app/_expo/static/js/web/subscription-1012b5e66d55f97607cfda2e478cfeb9.js": "1012b5e66d55f97607cfda2e478cfeb9",
+      "public/player-app/index.html": "3cf39966570bd716799314607eafef16",
+      "public/robots.txt": "73a9a172f152fb7b511216e4d6ed3941",
+      "public/share-page.html": "3eaf6d51a8d5b8511623acbe1757d15c",
+      "public/youtube.html": "227b76109be822b86d507dd7e6fa5b5f",
+      "roadmap.md": "2b6d230856e214aca5ed0b45c76bffd3",
+      "src/ai-gateway.types.ts": "052c89f386ce8f08143cd377e5f3f7fc",
+      "src/assets/ai-assistant-icon.png": "1b919f98476c7c7b60067100ea7130cb",
+      "src/assets/akho-sadaa/0yyfGASIVeo.jpg.asset.json": "4a19d32fa29cc758f8e6bc26f1afdbb5",
+      "src/assets/akho-sadaa/1629olCuGes.jpg.asset.json": "e1e113dd03c0cd02b18311bbea7bb7a1",
+      "src/assets/akho-sadaa/HF7Tznz8LB8.jpg.asset.json": "3365825f96e05070b27386441d1f3856",
+      "src/assets/akho-sadaa/OXF1_5AL8Kg.jpg.asset.json": "f831b87eca4d740116d79df0aa49c61b",
+      "src/assets/akho-sadaa/Ui7s83Svd20.jpg.asset.json": "72d7562213948d62719340aa1dda01bf",
+      "src/assets/akho-sadaa/Vek2PmkR8D0.jpg.asset.json": "594350db300cf97e3791e45e18f002ca",
+      "src/assets/akho-sadaa/_a2OFtNhIUQ.jpg.asset.json": "c63c81b9ce833495162b70b3d0956ae5",
+      "src/assets/akho-sadaa/amS7ZFdq8O0.jpg.asset.json": "95970355510aa503e60597cbfd6b9ea7",
+      "src/assets/akho-sadaa/aqI0egd3_gw.jpg.asset.json": "7c9c1c3f2bcd6e1c7fc5922e3fdeee60",
+      "src/assets/akho-sadaa/avBeo705S1Q.jpg.asset.json": "74cfd0202a121905527f75b3641c7d22",
+      "src/assets/akho-sadaa/fCoP5X4GsTc.jpg.asset.json": "3d856c9b58349466b69d10e401a043a7",
+      "src/assets/akho-sadaa/gJYUW3nSKEM.jpg.asset.json": "c19aecac1856a63d2e24e761a01a29f8",
+      "src/assets/akho-sadaa/hBtO3y0GiYQ.jpg.asset.json": "026d51d00565cdbffe9a2f6571f0fed9",
+      "src/assets/akho-sadaa/prqDgestuoE.jpg.asset.json": "f6ffcf124ac99178b48763ced95a9f82",
+      "src/assets/akho-sadaa/rto58wZD3Sw.jpg.asset.json": "b34a6ec28a69c8b83dc9b20fd5caebb5",
+      "src/assets/akho-sadaa/ufxHPLoRp8k.jpg.asset.json": "4aaeb362c48dcd3fa36eccb8071d50d4",
+      "src/assets/akho-sadaa/zIzmAKJ05u4.jpg.asset.json": "f3483ac4e77ee8228d3849648394a829",
+      "src/assets/al-natheer/34jvsBp4KGg.jpg.asset.json": "d7302f0869a5a60f8c7a96f001d85dc6",
+      "src/assets/al-natheer/5xe6tVabxsU.jpg.asset.json": "a8cbe9ca70881215840c0b3005163af5",
+      "src/assets/al-natheer/A5oXLiWu1QI.jpg.asset.json": "d7837d426549741536c8f07935a165a8",
+      "src/assets/al-natheer/CLTUE8-OisQ.jpg.asset.json": "186eabe475bff651b925e29bbec4cda7",
+      "src/assets/al-natheer/D32wq9swH44.jpg.asset.json": "d18a4914b7763e43f78662040eb34a95",
+      "src/assets/al-natheer/DFvMaLx3KHU.jpg.asset.json": "7b2bb55a154ebc1162b402da80f2a75e",
+      "src/assets/al-natheer/EZkIzMMNJRw.jpg.asset.json": "a890805648a75465be1fac73cfeb519c",
+      "src/assets/al-natheer/KRhhYb5NExY.jpg.asset.json": "9ec4bc4f754348021fa82aa0fe30ff48",
+      "src/assets/al-natheer/M9ZRTC18RkU.jpg.asset.json": "a032e7070fafd75e3a0c74b45a384515",
+      "src/assets/al-natheer/OH8kBuMtEqY.jpg.asset.json": "89f437b0fd094ee1d0e08ddf0bc2fec2",
+      "src/assets/al-natheer/UKakplZvQf0.jpg.asset.json": "0c66a1050acad5e91ee9e603bf74de75",
+      "src/assets/al-natheer/bzcJjQQEa4I.jpg.asset.json": "36da306f25932ce956c748ec544d2054",
+      "src/assets/al-natheer/drTg2K8G8Lk.jpg.asset.json": "681fb71df8bb7c6af24d348706ac97cf",
+      "src/assets/al-natheer/hGcUUFX7-OA.jpg.asset.json": "2c4fda7c2626d7c8f7933a528af6e7c5",
+      "src/assets/al-natheer/mDt0eHGMUQc.jpg.asset.json": "062af94d335b658e568abe8fbe3bd872",
+      "src/assets/al-qaseer/829Lni9hJ6M.jpg.asset.json": "a3cff848adeaa33feec14072adb988b9",
+      "src/assets/al-qaseer/EqatBl8Av1Y.jpg.asset.json": "78a1b3f2cdcf4f171628090a3590e225",
+      "src/assets/al-qaseer/FLNJptN99J0.jpg.asset.json": "70ad0219f689f050aec3213527e4cb56",
+      "src/assets/al-qaseer/Sfwos92IrRQ.jpg.asset.json": "e08ef8f15b4a3dad3e9bf2f54fc900b1",
+      "src/assets/al-qaseer/TbmZU1WnBzE.jpg.asset.json": "3fadf3bcf5dfe391120165f609811303",
+      "src/assets/al-qaseer/XhRmzAzeY3w.jpg.asset.json": "2e3716b910ccf83fc1cc603f792e580c",
+      "src/assets/al-qaseer/aN8t2EvinsI.jpg.asset.json": "f0569602fbedf3f062293eef157a0402",
+      "src/assets/al-raheel/0s0SPYSu8Ek.jpg.asset.json": "2043c389ae1d9eaee58445234d561cf7",
+      "src/assets/al-raheel/1j_Vx3A1sJ0.jpg.asset.json": "a0c8728e55357fe4abaf4dbc1a8e7174",
+      "src/assets/al-raheel/3-8MLil_DUE.jpg.asset.json": "ece9f04a30f84d75f925f5a8f2de5133",
+      "src/assets/al-raheel/6n2TckWOvWc.jpg.asset.json": "ff065c7fb5455eecf47ed290e3f6f86e",
+      "src/assets/al-raheel/6pUNkdUhi78.jpg.asset.json": "2c5c8937547ae66b8e5c243f296cb5b9",
+      "src/assets/al-raheel/9He1fnuiI9k.jpg.asset.json": "e97a59384ddf3d6d7930bb811a9139a2",
+      "src/assets/al-raheel/CErh7qZSyeI.jpg.asset.json": "f7945bbfab01a3c7156be298f9ab14ca",
+      "src/assets/al-raheel/D_exiM1Qh1c.jpg.asset.json": "b23bfa1e6a1c08373667311ceb789943",
+      "src/assets/al-raheel/FCnBT4QoGZg.jpg.asset.json": "06149adee4055a755bdf1a1cd7b876f0",
+      "src/assets/al-raheel/FU4vMVp7bsI.jpg.asset.json": "c2dd6cc7188960d7a6850528898221ab",
+      "src/assets/al-raheel/JKwp51nlWro.jpg.asset.json": "f8c5d4818c8043e37844f34e787a0ac9",
+      "src/assets/al-raheel/JyY-5eY_JwM.jpg.asset.json": "2bbc40bc87938ca92e98112ffb10a29c",
+      "src/assets/al-raheel/K1i5W4EZhbI.jpg.asset.json": "de6b167bfe154bb39fad1d3efe7e3b41",
+      "src/assets/al-raheel/L_9dgg0x28s.jpg.asset.json": "b4dfa7382fd75fca7f2267bce6028be7",
+      "src/assets/al-raheel/QL5UMrRT0UY.jpg.asset.json": "db5be4c5b02244455c05e5cee8398915",
+      "src/assets/al-raheel/VELgZQkLESU.jpg.asset.json": "411e8aa9faa716e4c8be4d4203d33231",
+      "src/assets/al-raheel/Y7fU1Y0n7iY.jpg.asset.json": "1945b372823c59292f95b910c49ea705",
+      "src/assets/al-raheel/_3nPBPzGfEg.jpg.asset.json": "140a34ae7d85593b5ddf5585a018d164",
+      "src/assets/al-raheel/_Sxqy8hLiUE.jpg.asset.json": "c2c0e401cc50d0ed95ad8920fb39184b",
+      "src/assets/al-raheel/d5lqAuRI8pY.jpg.asset.json": "3f8ffe35f685141919b958d07ccee02f",
+      "src/assets/al-raheel/dypjlk4ZlCE.jpg.asset.json": "eae40c0491139eb113efce70076d849c",
+      "src/assets/al-raheel/eRfGmelE1SI.jpg.asset.json": "22e3d79c5f0bdd0bb76b9ae048506797",
+      "src/assets/al-raheel/fENZLc4XB0s.jpg.asset.json": "84266f29fe7541710cb29c1a5030a36f",
+      "src/assets/al-raheel/fj9vdixERFU.jpg.asset.json": "5664ea3989225016759018e03de1a44e",
+      "src/assets/al-raheel/hQXo2dPxxG8.jpg.asset.json": "8c8653da1a51cb9c92e2d069f6fcbc5e",
+      "src/assets/al-raheel/lbpDuK-tXJ4.jpg.asset.json": "10d9f004065e2ce867ab3df7735158cc",
+      "src/assets/al-raheel/nlvZiqx3iKg.jpg.asset.json": "b843719f4c12aa8c0b43db0079240c23",
+      "src/assets/al-raheel/tJduQB3Jksc.jpg.asset.json": "2d70c7c88ae2116124e34d1c818d1b3c",
+      "src/assets/al-raheel/tbg0YM6j8ts.jpg.asset.json": "c22997764220aa792b7b9c284021baaf",
+      "src/assets/al-raheel/woCaSvTCZqg.jpg.asset.json": "e5730c69bda02b9d94a21da2222cc871",
+      "src/assets/aleem/property-0.jpg.asset.json": "e587822cfea2316fad402ebce6360545",
+      "src/assets/aleem/property-1.jpg.asset.json": "d83e346bd4ddf6a86c3f588b4bf276d2",
+      "src/assets/aleem/property-2.jpg.asset.json": "eec4fca5636bf858449389b30aa72437",
+      "src/assets/aleem/property-3.jpg.asset.json": "cf68793d4807332413b9d42794032f1e",
+      "src/assets/aleem/property-4.jpg.asset.json": "ad2499d9e3de65b6ea2300ce8c1db7ba",
+      "src/assets/aleem/property-5.jpg.asset.json": "f182ccab64d670a588a7e57463a71764",
+      "src/assets/aleem/property-6.jpg.asset.json": "586f54cb56126711122593d11d2a2125",
+      "src/assets/aleem/property-7.jpg.asset.json": "cb3c6a3927a68047f05cfefadb5a99cf",
+      "src/assets/almoghani-home.png.asset.json": "64305f1caca3a1902a8b4c006d9a2b10",
+      "src/assets/awda-abu-tayeh/-ud8yof72iw.jpg.asset.json": "fae59bc757c8b5ba39dc6f4b246042de",
+      "src/assets/awda-abu-tayeh/0k4PX1yF4pM.jpg.asset.json": "35a22115fe6d835846a0a06c0f939b0b",
+      "src/assets/awda-abu-tayeh/0nP1Iu4PFHY.jpg.asset.json": "0911ed48be2efed458a7da94e0c27a4a",
+      "src/assets/awda-abu-tayeh/20W4Kf2JR3w.jpg.asset.json": "32ffa4c837248bd844ac2d3236497fb8",
+      "src/assets/awda-abu-tayeh/8jHbAtAapzw.jpg.asset.json": "c0ede3828c09a7bd7df808f6d5c31f01",
+      "src/assets/awda-abu-tayeh/BqM-xH4_V4c.jpg.asset.json": "a23934fce8e1d604a1c95e5da80f2c47",
+      "src/assets/awda-abu-tayeh/CHIQWiprKJc.jpg.asset.json": "4856b9b6db3d7a994e2bafd0aaaf48ab",
+      "src/assets/awda-abu-tayeh/F4SiTqDXU2c.jpg.asset.json": "797ac2ef085d53a4d6c7f6255d920921",
+      "src/assets/awda-abu-tayeh/Kjb9nBMvBWU.jpg.asset.json": "ecac28b44aaab367cbfdc7e1c7f8b1c9",
+      "src/assets/awda-abu-tayeh/M1u6WySvLEk.jpg.asset.json": "6803538352d551ab3ee4966ec1e233ea",
+      "src/assets/awda-abu-tayeh/SnNgjQrw-rQ.jpg.asset.json": "0624b8c8e057cdcb2aa3c7fde6bf5777",
+      "src/assets/awda-abu-tayeh/V8L0yz9RLVo.jpg.asset.json": "5bc113764b361c069d4c31d1426715fe",
+      "src/assets/awda-abu-tayeh/WHFedUZvs9M.jpg.asset.json": "3d9d43f7088cc8c431551dfe9a818c5d",
+      "src/assets/awda-abu-tayeh/X3FLZPw3zis.jpg.asset.json": "3e5ced440c845d8ee679d8769e633a7a",
+      "src/assets/awda-abu-tayeh/XZR2fwY3Jno.jpg.asset.json": "4a0abab622c25b9ffbfce4769e84bfef",
+      "src/assets/awda-abu-tayeh/ZLH_vy9C9u8.jpg.asset.json": "513cc14289e1b01fdb8ba39e440c419d",
+      "src/assets/awda-abu-tayeh/d3qteiG9qTQ.jpg.asset.json": "cbf083e4ebb7b04e1666e3d913a2affe",
+      "src/assets/awda-abu-tayeh/fgDdpiE9uuQ.jpg.asset.json": "2e6239198f668f549cf966d4c99626d4",
+      "src/assets/awda-abu-tayeh/gwOYMAcMa6A.jpg.asset.json": "0fe38af56df110fb2b618b2641feb287",
+      "src/assets/awda-abu-tayeh/hqm3MOc4KOE.jpg.asset.json": "2c23b28d471fe748f7df20376286b39e",
+      "src/assets/awda-abu-tayeh/jdkQnza4d14.jpg.asset.json": "634e0aa152414f46170d0c5f268eb6bb",
+      "src/assets/awda-abu-tayeh/neYjNbwEdzs.jpg.asset.json": "d6e8231c19e121975a2f4eaf58d4da40",
+      "src/assets/awda-abu-tayeh/nkfaLRNdNbw.jpg.asset.json": "71c4013e72a0c4670a306bc85111a6c7",
+      "src/assets/awda-abu-tayeh/ohVz91yi1Lw.jpg.asset.json": "5348e4b36d013cc70f27f0818940f867",
+      "src/assets/awda-abu-tayeh/rTZNfAnmuso.jpg.asset.json": "918b077dd1f8497da8894c9d64ea9ea3",
+      "src/assets/awda-abu-tayeh/tX0q7J2K0gs.jpg.asset.json": "b8ff1536333276b6e2d9e341acccc54d",
+      "src/assets/awda-abu-tayeh/vX1UDua56-g.jpg.asset.json": "37376b30716efa56500b07c42037fe2d",
+      "src/assets/awda-abu-tayeh/zw9u2KDQaJc.jpg.asset.json": "e94f330c97cd3b5362bc2c6e97e3a52f",
+      "src/assets/bedouin-covers/akho-sadaa.png.asset.json": "8a3332dc6dcb68c139a9a0ec06327569",
+      "src/assets/bedouin-covers/al-natheer.png.asset.json": "999894d55115b39874d3819a016cd4e6",
+      "src/assets/bedouin-covers/al-qaseer.png.asset.json": "9c789a74c2b04a276382c93443aa1c39",
+      "src/assets/bedouin-covers/al-raheel.png.asset.json": "253aa1c4365db0058e4353764b40b374",
+      "src/assets/bedouin-covers/awda-abu-tayeh.png.asset.json": "2b886f4d029bec36fc8d0fc969b4112e",
+      "src/assets/bedouin-covers/dawas-al-layl.png.asset.json": "49997e6dd3dc44f22c0c809296464916",
+      "src/assets/bedouin-covers/dhiab-habab-al-reeh.png.asset.json": "d52d77e9587453844ca08c0eaf83b183",
+      "src/assets/bedouin-covers/ghadr-al-zaman.png.asset.json": "746677879ecbfb1e53d6f8f3eadafa2a",
+      "src/assets/bedouin-covers/jalwat-rakan.png.asset.json": "f012d45e3491b9a0096c2f7f249dd173",
+      "src/assets/bedouin-drama-banner.jpg": "aa7278aee5eeddb8b8a2710c21e2be43",
+      "src/assets/bedouin-drama-home.png.asset.json": "e8e7cb65eb13a00aafe519c2f9a8c80d",
+      "src/assets/bedouin-drama/27HWjqDmAKs.jpg.asset.json": "39f67fc2fdcfd0404b1717d5c33d03ff",
+      "src/assets/bedouin-drama/3eacu9uK-4w.jpg.asset.json": "bc3a6e67bf36be8f60d6a3106d44e939",
+      "src/assets/bedouin-drama/4NxyeTBliQU.jpg.asset.json": "070b993db1509c29d5944256ab31f499",
+      "src/assets/bedouin-drama/4T49jwNODaY.jpg.asset.json": "8e6cb28e3868e56f35c912c1181d00fb",
+      "src/assets/bedouin-drama/DWJRg_9YJSE.jpg.asset.json": "b2cf06b865806577f51c8c91779b7af5",
+      "src/assets/bedouin-drama/JiFBbINrPVU.jpg.asset.json": "b14f97060869d03d974155b1c9fb40b2",
+      "src/assets/bedouin-drama/Our8cMYbabU.jpg.asset.json": "dfade2ca6511eb04b6f9b6bc2139ae1e",
+      "src/assets/bedouin-drama/PuVtWhhdfdw.jpg.asset.json": "a05dbba25d08c1e70d1ec0a5eb2a11b5",
+      "src/assets/bedouin-drama/Vi9b1vICSKc.jpg.asset.json": "dc9f2746cc704287e7ef9614852f1863",
+      "src/assets/bedouin-drama/_fZZvOwy-XA.jpg.asset.json": "1ab0231b7f24bec8ebfc14f502bc06d1",
+      "src/assets/bedouin-drama/hovJQahDKYc.jpg.asset.json": "2aad16be71ffa28332df9a4a24d16b16",
+      "src/assets/bedouin-drama/n0LkfGSzYs4.jpg.asset.json": "d5620a65e6b518ecbc79bfe1fd7a1d1e",
+      "src/assets/bedouin-drama/t73vq7kH7r8.jpg.asset.json": "ab6469409517ab5c5df5759412d07a91",
+      "src/assets/bedouin-drama/ttt3F5XcE78.jpg.asset.json": "b185436c8559027337ed1c3431084e19",
+      "src/assets/broadcast-arena.jpg": "5471ec6b2586d0745d9911044fd45c36",
+      "src/assets/broadcast-headphones.jpg": "c029ccaf535116c19fd0339ceb956364",
+      "src/assets/broadcast-light.jpg": "9f6e7cf8fb887d2fcc682abb7048e319",
+      "src/assets/broadcast-microphone.jpg": "99d2ed0616654025c396b70c5c39c3be",
+      "src/assets/chat-roses.jpg": "b4184f7cbffd83065907bbfef83f857c",
+      "src/assets/chat/contact-banner.jpg.asset.json": "463e3d1db4601cae540316071042b257",
+      "src/assets/dhiab-habab-al-reeh/0Q2vGWUxZ7U.jpg.asset.json": "5af271eed3cd4bf7491ab122b3a791e7",
+      "src/assets/dhiab-habab-al-reeh/0r3q9eX7rF4.jpg.asset.json": "a5a6d9e35ec2dff876acafee6ef945a0",
+      "src/assets/dhiab-habab-al-reeh/6AxwquYrAAo.jpg.asset.json": "50b581c6d6d9bf23aeef886faea30415",
+      "src/assets/dhiab-habab-al-reeh/7OT0aH8uuJ0.jpg.asset.json": "99cabb685eb05bc498d1d8726b624346",
+      "src/assets/dhiab-habab-al-reeh/Ai85dBgcxKg.jpg.asset.json": "7ed5f8d612bb03c5886288ff0fd5b7fb",
+      "src/assets/dhiab-habab-al-reeh/BCWCmQY_v9o.jpg.asset.json": "0748590a5e8681b4da1cc6dee0fb84c5",
+      "src/assets/dhiab-habab-al-reeh/HeaECgw3SjA.jpg.asset.json": "cfa75ed997b21ce5da1e6792ccd8f25a",
+      "src/assets/dhiab-habab-al-reeh/IXpwQZz1Bew.jpg.asset.json": "7d532a74b873f6cb468802033f469e7d",
+      "src/assets/dhiab-habab-al-reeh/IpVxxHZwiL0.jpg.asset.json": "ec643fb10829c6c483e1259f3dfc7b72",
+      "src/assets/dhiab-habab-al-reeh/M4d7HTrR2W4.jpg.asset.json": "2e43f6d2cebb20c09c7b88c587b33219",
+      "src/assets/dhiab-habab-al-reeh/NDwCTlFoD-A.jpg.asset.json": "dd30c2bfcb8a7d25ef11e40f0abd043f",
+      "src/assets/dhiab-habab-al-reeh/QJ9Nm7MDOj0.jpg.asset.json": "52468b57007c6452722c060f38126c5f",
+      "src/assets/dhiab-habab-al-reeh/QsDiReXorEU.jpg.asset.json": "ebfd5ae86a37589ec103d457d05b89e9",
+      "src/assets/dhiab-habab-al-reeh/RV12G307bnM.jpg.asset.json": "2880327684b93e034d3aff627c4fb7c1",
+      "src/assets/dhiab-habab-al-reeh/S7txWHVCQrw.jpg.asset.json": "8b245db73d149957e87ac75ef92d7e93",
+      "src/assets/dhiab-habab-al-reeh/Tc6qc5Kk1t0.jpg.asset.json": "314b34d591110c94713da074f2ecf7d4",
+      "src/assets/dhiab-habab-al-reeh/XYX9hUGFLMI.jpg.asset.json": "38ddcdbc4b280203a9b7cd601f32c1e5",
+      "src/assets/dhiab-habab-al-reeh/XaX85Z5lXzQ.jpg.asset.json": "de0477a3496dd361dad4c4cbff3ead11",
+      "src/assets/dhiab-habab-al-reeh/YYshqAAXNXI.jpg.asset.json": "211d9e3a8c5efbecf29e6d51759a1427",
+      "src/assets/dhiab-habab-al-reeh/bCNj8OUxn8g.jpg.asset.json": "64328d54e0e022a11d31e664155177bf",
+      "src/assets/dhiab-habab-al-reeh/bjQKu-fCoNA.jpg.asset.json": "cad4f06c1755725b794eb8242f597a1a",
+      "src/assets/dhiab-habab-al-reeh/bjj16jUtt-I.jpg.asset.json": "50fd3b67ead7403b127a94157def9787",
+      "src/assets/dhiab-habab-al-reeh/cYhyVMi6rZU.jpg.asset.json": "588f1ff7d2138b0df4c5336562c69b7d",
+      "src/assets/dhiab-habab-al-reeh/hqedAwA4F74.jpg.asset.json": "a552c3023e1a42392f5f518657f05a08",
+      "src/assets/dhiab-habab-al-reeh/kxHSOcFx6rI.jpg.asset.json": "df0d022ced9fc9887d3d29f704653dc4",
+      "src/assets/dhiab-habab-al-reeh/mO_RTVzz4fA.jpg.asset.json": "2577058e66477b4f62e58f79b84d5300",
+      "src/assets/dhiab-habab-al-reeh/mhingesANW8.jpg.asset.json": "d17339f181632534c004c69c4142214d",
+      "src/assets/dhiab-habab-al-reeh/syDjB1C8EeM.jpg.asset.json": "87bcedea93920e22a4f2e00fb00a5602",
+      "src/assets/dhiab-habab-al-reeh/vElWMakZwkw.jpg.asset.json": "96a3bd015dc938d8f73d49969fc6f703",
+      "src/assets/dhiab-habab-al-reeh/xH1le7rQWNY.jpg.asset.json": "d5dafe6fa2bba913d033b55bc8ec4025",
+      "src/assets/dhiab-habab-al-reeh/xaFqaFRkk4s.jpg.asset.json": "a3ca675ef81c4981551c7816033e43a2",
+      "src/assets/ghadr-al-zaman/Ge98iOM3IQ8.jpg.asset.json": "fac90f75101df878b93802b536b87230",
+      "src/assets/ghadr-al-zaman/H3hrxBAfuYA.jpg.asset.json": "0b10204e50b4f9bb61e7b7c30ef9438e",
+      "src/assets/ghadr-al-zaman/HXXH1VUy_1U.jpg.asset.json": "7c9763fee7ed483a5593f156d1f8461c",
+      "src/assets/ghadr-al-zaman/PNfYItHFa6U.jpg.asset.json": "7b63f652af45898947f9ccd755233610",
+      "src/assets/ghadr-al-zaman/b-WzOMeMdjE.jpg.asset.json": "166d9cdb8cd8c2f88a57b5ab4710d7b7",
+      "src/assets/ghadr-al-zaman/e3bhi0xGB_s.jpg.asset.json": "ddef83c582f48d442261795632684c2c",
+      "src/assets/ghadr-al-zaman/hhXODOlY-14.jpg.asset.json": "2f3d84aa6f472d204b9d57f1cb72f8f5",
+      "src/assets/ghadr-al-zaman/k_VKOtQlsJk.jpg.asset.json": "4dc2e53f43952abfda810bc1af174cae",
+      "src/assets/ghadr-al-zaman/lyr3DzoBVOk.jpg.asset.json": "e5ef0d15f8d89739f8669eb3219a5963",
+      "src/assets/ghadr-al-zaman/pwYOuie56NE.jpg.asset.json": "aaa22e599bbed5dfbfed06ad58d3a76c",
+      "src/assets/ghadr-al-zaman/uTvqtp_F418.jpg.asset.json": "4078b70223919bab61aceb4c6346b688",
+      "src/assets/ghadr-al-zaman/yONkXp3P3Sw.jpg.asset.json": "6f79b0a93c75e5d3223cdd25d6d6547a",
+      "src/assets/ghadr-al-zaman/ymjabPKB7IU.jpg.asset.json": "4599b33c79c23bd7cd70c6678f520825",
+      "src/assets/gold/chat-entry.jpg": "ce6b244679bf7373eff0b83ae11a2e90",
+      "src/assets/gold/general-studio.jpg": "f8ac7b09059ef48ff8b725b7da71a61a",
+      "src/assets/gold/islamic-mosque.jpg": "4790c892e29138fd344c3b36b0759c56",
+      "src/assets/gold/member-entry.jpg": "34221b4265bd180d8efa8620a5c4183a",
+      "src/assets/gold/news-studio.jpg": "af4590f888b37135c5eb3c70a831ee4b",
+      "src/assets/gold/sports-stadium.jpg": "462af411c5cc4bc76ed5ab7f0144e45e",
+      "src/assets/home-categories/arabic-movies.png.asset.json": "4d1df0e7879a983774b1c473e05e9ceb",
+      "src/assets/home-categories/foreign-movies.png.asset.json": "ba558594f6852cb96f90a2d0e144bebb",
+      "src/assets/home-categories/general.png.asset.json": "441de7398b68d6a7a2b37825c9a530e9",
+      "src/assets/home-categories/islamic.png.asset.json": "77cda133ff1e5a989ec7b4b058d16cfb",
+      "src/assets/home-categories/kids.png.asset.json": "c9c8f8335538a1e2cde2460a6d8b9f4e",
+      "src/assets/home-categories/news.png.asset.json": "e7ff9d5c339bcf3b800388562c8fe265",
+      "src/assets/home-categories/sports.png.asset.json": "73219d03b6c4308aa9dcb2b06253db9f",
+      "src/assets/home-entry/chat.png.asset.json": "84bd3dbf58e09de696e4524002b2eb5d",
+      "src/assets/home-entry/member.png.asset.json": "0baad5c5672b5c07219f97f7862c0f86",
+      "src/assets/jalwat-rakan/DkmLFnlOdaE.jpg.asset.json": "6b2697ff4b169425396c617ca817b763",
+      "src/assets/jalwat-rakan/EGA_6eWXc2I.jpg.asset.json": "1872772dc40cea1dbbd6470bd49475eb",
+      "src/assets/jalwat-rakan/I4GM53dSUnM.jpg.asset.json": "6f6d059922b0f087841a27a85ce964bb",
+      "src/assets/jalwat-rakan/Liec38g0Us4.jpg.asset.json": "da5e95c3fc9a131a8391afbed7c55a9d",
+      "src/assets/jalwat-rakan/NY05UFY7wpc.jpg.asset.json": "e745500bcf5df2651516c8cbed378cc5",
+      "src/assets/jalwat-rakan/R80MB94IJ84.jpg.asset.json": "51900e46186c0e4cf2736536b8d7ab7d",
+      "src/assets/jalwat-rakan/WmXWyLAFhdo.jpg.asset.json": "617d17f80cf374e40b83c67310cb7398",
+      "src/assets/jalwat-rakan/Z2F1XlsvbLg.jpg.asset.json": "a1377b9c8a0ab6889bd3e62ceb43e426",
+      "src/assets/jalwat-rakan/bRjDz0ufdnk.jpg.asset.json": "dfe8eef1e7b0c632365130489ee8455b",
+      "src/assets/jalwat-rakan/jDJjleGv2Ns.jpg.asset.json": "2b98833973c3b97c67a68a652824af63",
+      "src/assets/jalwat-rakan/pY88BhxMoG4.jpg.asset.json": "5c5fe5a53671e3d86509eb7e2364b057",
+      "src/assets/jalwat-rakan/xo4EpFRz8Zk.jpg.asset.json": "69ead598a8b0d9cbffe6a31524fa6c6a",
+      "src/assets/kaaba-emblem.jpg": "0ab0206112387d20e6279c7aace7406a",
+      "src/assets/logo-abu-dhabi-sports.png.asset.json": "78be5fcdc92d3dd3598ceb6f72d244c5",
+      "src/assets/logo-alkass.png.asset.json": "f117b1fdd7670ae40dc0e7dbc69a7e35",
+      "src/assets/logo-bein-sports-1.png.asset.json": "fe9917493086d62f5e59d875b922fa1c",
+      "src/assets/logo-netflix.png.asset.json": "91cc053b8b1179058755a82b7335bdea",
+      "src/assets/logo-shahid.png.asset.json": "7a1b17cf68bb7647b873b5f581d9475b",
+      "src/assets/logo-ssc-1.png.asset.json": "77b7a90b6cc60ea2c4cde34be2ea54a3",
+      "src/assets/member-screen/contact-art.jpg.asset.json": "0d15d0f537b9628d466572efccbc6e03",
+      "src/assets/member-screen/login-art.jpg.asset.json": "15e63846169056c757c6a21765ed335a",
+      "src/assets/mosque-bg.png.asset.json": "2156fc1f9e7553249d82790977f21632",
+      "src/assets/movies-ad.png.asset.json": "b8ceec7f1d9b28c0eb86064cc61cf7e2",
+      "src/assets/news-world.jpg": "ef5f2a63b4d83bb78eeec75c11356fae",
+      "src/assets/quran-icon.jpg": "916e92cfe2fc4bf3f5da44d9c3e4bd1f",
+      "src/assets/riyadh-bg.png.asset.json": "8a78288e13430840b90f022cc989d110",
+      "src/assets/room-cover.avif.asset.json": "1106aa485a82add4e4d9cf75cdbd7273",
+      "src/assets/satellite-mark.jpg": "7fad66af0837b076c4345f18eae1ed44",
+      "src/assets/satellite-world.jpg": "f22850d51802d94ad0b6a2c9dec3ef68",
+      "src/assets/section-live.jpg": "23b7dcff6e81611014cceb93c77bd89e",
+      "src/assets/section-movies.jpg": "ab67c7532b0cd32a4e52d5d80d2e5c64",
+      "src/assets/section-private.jpg": "785ef026de46944837879606b1c0e5d9",
+      "src/assets/section-series.jpg": "fecbe4c8e7a98018fb459cb0d0772b46",
+      "src/assets/smarters-abudhabi-banner.jpg": "0639ce676f595e1facc6390f2f40aa49",
+      "src/assets/smarters-alkass-banner.jpg": "c2bc80cd327db11b77006e8936c22c28",
+      "src/assets/smarters-bein-banner.png.asset.json": "525855c10a9afbb8ce6c74ace33dd476",
+      "src/assets/smarters-netflix-banner.png.asset.json": "f26f00c386209b476097832d234bd5bb",
+      "src/assets/smarters-shahid-banner.jpg": "81638431ae132a5c1fb2426ffac5df50",
+      "src/assets/smarters-ssc-banner.jpg": "2acb3e1e26566cb48d4bc7354dc9f837",
+      "src/assets/subscription-request-header.jpg.asset.json": "5fefebb8dd1b9c4e7d25db04dd8588b5",
+      "src/assets/voice-anime-avatar-v2.jpg.asset.json": "10ba843f2f96d80a6c5809125e5cdb6f",
+      "src/assets/voice-anime-avatar.jpg.asset.json": "9713d2ece4832fa2649d07791d26bb87",
+      "src/assets/voice-anime-header-v2.jpg.asset.json": "4b1d9757188fdfb4dd49c4e8d8a4c344",
+      "src/assets/voice-anime-header.jpg.asset.json": "cc44ea4195fb0f7e067dee3c1e1b2012",
+      "src/assets/voice-neon-header.jpg.asset.json": "1c4dc3603b71a86c4c85c3f6b6f42e27",
+      "src/assets/voice-studio-hero.jpg": "972544ada6e96b49834b35f0b0e2e711",
+      "src/components/AGENTS.md": "27b72dac791750e24ee2d3c3104a32a5",
+      "src/components/admin/brand-links-manager.tsx": "81a66e95cbce21a9ab27c05a7913d1e7",
+      "src/components/admin/channel-dashboard.tsx": "6aef3c078ed4dc74a4dad7baec8ee8ed",
+      "src/components/admin/chat-appearance-editor.tsx": "7b589ba76655f43c1ccd41bb379b267e",
+      "src/components/admin/chat-bots-manager.tsx": "bedbf94078a1c1e3416905eafc32ccfc",
+      "src/components/admin/chat-moderation-manager.tsx": "1fa9a84e2a1d2a7a1135e357bc7fd28e",
+      "src/components/admin/chat-rooms-manager.tsx": "4e91044b3a25302fca02fa2abb54ff45",
+      "src/components/admin/chat-tab.tsx": "b33e6069a30217a7b3b391c7d219987f",
+      "src/components/admin/content-manager.tsx": "77ba8d6073168973dbe4e4a3e934b15c",
+      "src/components/admin/dashboard-shell.tsx": "5a70b3f65828e5b22ee4d7a8e31d5e35",
+      "src/components/admin/dashboard.css": "eafa8eea03c469fbcbec30661d097809",
+      "src/components/admin/easy-channel-panel.tsx": "ac293291c42b7547b954de607d708f18",
+      "src/components/admin/film-writing-assistant.tsx": "b9cb5e106dcc317e922113941b304e97",
+      "src/components/admin/mic-voice-changer.tsx": "2a524f9938dc6f31d71d5f8fd6e6361e",
+      "src/components/admin/movie-manager.tsx": "0df8e019699723f9733eb52163612974",
+      "src/components/admin/password-login.tsx": "326cb614ac9c300d4ae0cfb11883d79e",
+      "src/components/admin/real-girl-voice.tsx": "4307e522c65a2a84fcc419cf34a7d8c2",
+      "src/components/admin/royal-dashboard.tsx": "fff632e1bb9eaf0643679994ceb1a602",
+      "src/components/admin/schedule-manager.tsx": "902dabbd1301dac093832501dbf5922a",
+      "src/components/admin/section-editor.tsx": "093f502e7253fffba96b88f67fd39258",
+      "src/components/admin/studio-broadcast-panel.tsx": "22faf3ad8b271e553e678d2d443c375d",
+      "src/components/admin/studio-layout-panel.tsx": "ade3e824071da667f42103fad1a88221",
+      "src/components/admin/studio-security-backup.tsx": "998fe4d763d0e58d0385f9d492af4d6f",
+      "src/components/admin/studio-theme-panel.tsx": "b23df9b57d4a5aac8ea77cf17f80844b",
+      "src/components/admin/voice-chat-manager.tsx": "d1db85be3e8c902b5ebe9dee9e669f14",
+      "src/components/admin/voice-panel-editor.tsx": "dea34237ad72b556c367f4ea13bd8aea",
+      "src/components/admin/voice-pin-gate.tsx": "8a5c72264d5d734ce74965f7b6038915",
+      "src/components/ai-admin-page.tsx": "c371043020e689335d3d96317173b5c5",
+      "src/components/ai-attachment-picker.tsx": "782a7b2209c521939a1d395d2ecd62b8",
+      "src/components/ai-chat-panel.tsx": "a7254ea40ec188e18a67b29af4fbb2ed",
+      "src/components/ai-control-fields.tsx": "32016cccc1c4e7d1892579058ee5b975",
+      "src/components/ai-design-result.tsx": "30f9941ab40c8a904b06893a5f55f2ad",
+      "src/components/ai-elements/conversation.tsx": "51f053cb2c206062ef0c61a819281b0f",
+      "src/components/ai-elements/message.tsx": "831ffb872d7ba925782a164f59981215",
+      "src/components/ai-elements/prompt-input.tsx": "a8390101b2dc9e551b9da8d71e1652b4",
+      "src/components/ai-elements/shimmer.tsx": "771984006fb261e2a624c02f67469f61",
+      "src/components/ai-message-body.tsx": "3326f3a5653a953e9a27d5193a221e65",
+      "src/components/ai-output-cards.tsx": "b4ade98c242d73557d055290631fb672",
+      "src/components/ai-video-studio.tsx": "4f34bd07d5a0acc9d9702900d15677e9",
+      "src/components/ai-workspace-dialogs.tsx": "8653a7fa713c7820b80c8423d96d12c8",
+      "src/components/almoghani-ai-page.tsx": "aece40309bc76a96ddff9ce0a1cc96be",
+      "src/components/app-sidebar.tsx": "e47a60a64bb363a2b3c72a5f6bab706a",
+      "src/components/bedouin-drama-banner.tsx": "a5bf8c1e78b0c06d804541f4a1376751",
+      "src/components/bot-avatar.tsx": "63370252f329408f2284b788c779ebc0",
+      "src/components/broadcast-hero.tsx": "5ec42e7b54b2f32a002274755489128f",
+      "src/components/broadcast-page.tsx": "29664dbb061037742941d6f2ddfb9f6d",
+      "src/components/broadcast-shell.tsx": "a253a3b2c81a78b5753c1a19020c018d",
+      "src/components/bth-ai-chat.tsx": "08d0477c1a69f1e410a58376594aba7b",
+      "src/components/bth-app-name-editor.tsx": "583ecf368eee91e73c2c284b6a539520",
+      "src/components/bth-broadcast-controls.tsx": "3dca5ffb5a761c7a001cbb891aab2607",
+      "src/components/bth-floating-dock.tsx": "8c84089100304d753451fc8b06928537",
+      "src/components/bth-labels-editor.tsx": "dff4a41c5f96a7944f2e9e76022d9dd6",
+      "src/components/bth-logo.test.tsx": "1f0d32439d81a485b42931ac56f0e32c",
+      "src/components/bth-logo.tsx": "9afe82bf9481eefb62b96a242d5170ec",
+      "src/components/bth-player.test.tsx": "a650cc80e44fd22b69f23a8c4fa736b0",
+      "src/components/bth-player.tsx": "a815719a420ab7c50dbee8c6ae338fcb",
+      "src/components/bth-site-buttons-editor.test.tsx": "4b52f62ed62b0a0a661114760e45f552",
+      "src/components/bth-site-buttons-editor.tsx": "5b481294ccd3d91ddbd30874020801ad",
+      "src/components/channel-schedule.tsx": "0b6dcaedfbae83757de76331864b934f",
+      "src/components/chat-appearance-style.tsx": "5debfbeec2086f46661fdb9cb4f59d88",
+      "src/components/code-access-gate.tsx": "8ed5e5ace2e8ad6eda666cb2610aef76",
+      "src/components/code-access-requests.tsx": "a9d6a8c718e83d0cc0a3079e9707edc2",
+      "src/components/code-studio.css": "f39c9e65e9b94aff9a75e1e893aea6cb",
+      "src/components/code-studio.tsx": "f4dc3d6d40df035888733324cc20ee33",
+      "src/components/design-studio.css": "022c2ceec0b7ac572ea3afe3da02fe9a",
+      "src/components/design-studio.tsx": "17df3401ab517c7adaebe8ab8bc6dc6a",
+      "src/components/design-template-gallery.tsx": "3758885e2cfad14ca92a43fa473c60aa",
+      "src/components/design-template-previews.tsx": "d8579e25f2eea8046761ee22290ac5ab",
+      "src/components/home-category-banners.tsx": "d9cc1cee684dfcab61943e37bac80b13",
+      "src/components/inline-stream.tsx": "0afe15e9852e589302adf010babc7198",
+      "src/components/install-app-button.tsx": "0e785044a75bc7da0af3b8a49d566fd1",
+      "src/components/ios-install-banner.tsx": "594ba261f927d8a03dc911cd2fcf7d94",
+      "src/components/iptv-app.tsx": "89e21cab8c3d8f4bb7290a2fae973f68",
+      "src/components/live-chat.tsx": "781d2720c94cc42cae7057b0dbbd6acb",
+      "src/components/live-console.tsx": "1751c36dcb486fe4fe3d1716f100cc30",
+      "src/components/live-player.tsx": "038678ab9f4d8815801a8d6537a71fb5",
+      "src/components/member-library-gate.tsx": "6c8695a14588767e12a7ad6f8b76d2aa",
+      "src/components/member-platforms.tsx": "50258dd890c5036fd85f4f18f78e7cb6",
+      "src/components/member-provider.tsx": "6eb00809d17b68927e036fbdfede881f",
+      "src/components/mobile-bottom-nav.tsx": "efcf4c81ffeb13549f2df7ae14714f20",
+      "src/components/owner-hub.css": "7bc937984fcab2b71f17cfd7a3c3e59f",
+      "src/components/owner-hub.tsx": "435c7047f202c49e61e68bd6690cfb15",
+      "src/components/owner-only.tsx": "17f4e1808d871cfa7ff960b6345c9103",
+      "src/components/paint-board.tsx": "6d863988947a1ab4e6d62aeea7614791",
+      "src/components/paywall.tsx": "5bf4b42ab9637bcb6529ced3f2baa6be",
+      "src/components/portal-page.tsx": "5e9d06adef908bdb9387b001a368336b",
+      "src/components/private-call.css": "25f2f79d8b773f3ce4553b6aef94843b",
+      "src/components/private-call.tsx": "6d4a119074d051f7f5e4cac783f31c7f",
+      "src/components/raw-html-page.tsx": "73d89c8e9f4354ce143680cbbbca50f2",
+      "src/components/royal-home.test.tsx": "3387fd1b1a2e1e65cc1d0c20be53a105",
+      "src/components/royal-home.tsx": "cabcaadab82d5008c041b6bbeda9cc5a",
+      "src/components/royal-red.css": "b1e367f54ed49d519dcb493036dd8ea0",
+      "src/components/royal.css": "205619f0e6d5569fb0b04a524e09977d",
+      "src/components/screen-share.css": "e268737e96967ce8153b15d2350a1dea",
+      "src/components/screen-share.tsx": "0148cdaa05877a79cebbdb95db0c6d49",
+      "src/components/section-card-style.tsx": "b3fa06e0bf31522d97c547e6ec910ef3",
+      "src/components/share-access-gate.tsx": "96ac75271a63a2936d99ce923c3492f7",
+      "src/components/site-admin-home.tsx": "339494582c5e11a5dfdda2bd6aa6d9d2",
+      "src/components/site-builder-panel.tsx": "c60bdda3f989b36ebe259b5091665746",
+      "src/components/site-builder-publish.tsx": "fa803f65786dca4094ec247a4cafc067",
+      "src/components/site-builder.css": "e2454230386fd4531f0780de65fa6bd2",
+      "src/components/site-builder.tsx": "567685585424e8de6285a6cabb40e572",
+      "src/components/site-content-updates.tsx": "dfb8f1daa1b865f13b17817bbe907b8f",
+      "src/components/site-language-control.css": "a917f18ef135d992310c26e7ab144c3a",
+      "src/components/site-language-control.tsx": "b4dd21fbd56fa3b7ae4244aedec4c0fa",
+      "src/components/site-live-chrome.tsx": "8e2dc0fa15ae76ef523f5db0b1ee98ab",
+      "src/components/site-templates/cinema-and-royal.tsx": "c8ee0a65719e4fe350c0ab88ffe80b01",
+      "src/components/site-templates/design-showcase.tsx": "adc6ee63f06084f9dd561ae861d08a07",
+      "src/components/site-templates/site-templates.css": "775742a4efea49111c2571509045f486",
+      "src/components/site-templates/studio-glass-app.tsx": "29f23558c8809b4fb3094d1bc3f9c0d6",
+      "src/components/site-templates/template-data.ts": "a3806d0e157b30f2134bbe5c0e01c05a",
+      "src/components/site-tools.tsx": "98d411f51a45bc662353c18eb3a62828",
+      "src/components/smarters-banners.tsx": "c10c719f4fe594bcd9d1ea1404f46fa0",
+      "src/components/smarters-catalog.tsx": "ef961e6ecd764231158f8e5dfaa7abf5",
+      "src/components/smarters-player.tsx": "60af5a0da042c9685464ffd44405c6c6",
+      "src/components/sms-receiver-page.tsx": "3d38a6ae02b14fd996ca295fe1ef2026",
+      "src/components/sport-schedule.tsx": "5eda5198ecc6e21df0c8d1b27f832546",
+      "src/components/temp-mail-app.tsx": "942737c602d5b88d9d9a956fde9d954d",
+      "src/components/temp-mail-viewer.tsx": "d1a7da24d12a4347b5117bd07ea60130",
+      "src/components/ui/accordion.tsx": "55f9dda62b4e3913c9b23e5015a86aef",
+      "src/components/ui/alert-dialog.tsx": "96350e949e9b7b674545430a410ab89c",
+      "src/components/ui/alert.tsx": "f993d7e96b1e25ce50e68ed97e11d2a8",
+      "src/components/ui/aspect-ratio.tsx": "c5c364545e1b25a94e9e752cd67ad048",
+      "src/components/ui/avatar.tsx": "72989cd32f72c4122802540ef32525a5",
+      "src/components/ui/badge.tsx": "81cade001fc4260f9943e18dcd79449b",
+      "src/components/ui/breadcrumb.tsx": "bb9ac254f12662b20d5d50b84308bf3a",
+      "src/components/ui/button-group.tsx": "f10e07c96e62161432c70e75d4e0c4b9",
+      "src/components/ui/button.tsx": "8767bba79a42f75d571980a4ebcb24d5",
+      "src/components/ui/calendar.tsx": "d849cc610e2683271f3f1c47d093cf30",
+      "src/components/ui/card.tsx": "d6c48ea36221b9cdc3576d305d12d5d5",
+      "src/components/ui/carousel.tsx": "e324c68ae00cd5aed49317638abd429a",
+      "src/components/ui/chart.tsx": "6a3baf94f2e89f1f97d4d7a28f3622d2",
+      "src/components/ui/checkbox.tsx": "f78aac270ca482c8c2cb907ef6260462",
+      "src/components/ui/collapsible.tsx": "767631bbc344945c236f185f4078d71d",
+      "src/components/ui/command.tsx": "014782599cc838b021ec68b07ad4ea02",
+      "src/components/ui/context-menu.tsx": "3ba8244ea23df34a1dba92f3a1230dad",
+      "src/components/ui/dialog.tsx": "ef4fe8e7de8675730afe3d633b260e09",
+      "src/components/ui/drawer.tsx": "8be333e8fd8e42576b1b5f72f07f4337",
+      "src/components/ui/dropdown-menu.tsx": "28d6e98d3c7811fc0514bfa69416f087",
+      "src/components/ui/form.tsx": "1b0aa6302b9017ea2a1307c22a1d2983",
+      "src/components/ui/hover-card.tsx": "1442794c5ca2a78d69e4e613b315ed3d",
+      "src/components/ui/input-group.tsx": "2c3fcb29ad6181afc9d0e4d353d7b4dc",
+      "src/components/ui/input-otp.tsx": "65625f2f1c4d731a760aeed7b54459d1",
+      "src/components/ui/input.tsx": "1d4cc52a4cd8afb3e18e45bda942bb8a",
+      "src/components/ui/label.tsx": "7e35df4ca8edd0835efd97ca7937ef92",
+      "src/components/ui/menubar.tsx": "3c4121a1e78d3f424a7295381a8997d3",
+      "src/components/ui/navigation-menu.tsx": "e85351147a02b29577ff83d188b63c24",
+      "src/components/ui/pagination.tsx": "fac6cdbb4bbf78b273d85cd36d6cbb49",
+      "src/components/ui/popover.tsx": "f18aa1da2144f25ee60795c539c51bcd",
+      "src/components/ui/progress.tsx": "55c462e5c9dd678dcf2c0c510b014ac4",
+      "src/components/ui/radio-group.tsx": "0e1ace237a5da3197e3eb1e6683faba9",
+      "src/components/ui/resizable.tsx": "d9fcb9203c749fcab4e125a99bb12a86",
+      "src/components/ui/scroll-area.tsx": "87b65d3eb26f2b02ff35a7acea585ba5",
+      "src/components/ui/select.tsx": "31ea1bbd6671833b010b2e852c8a55d0",
+      "src/components/ui/separator.tsx": "433d163c4ffa00b59398a0c293198b5e",
+      "src/components/ui/sheet.tsx": "0221fbf97b69611b47fcbc10bb27669a",
+      "src/components/ui/sidebar.tsx": "83c1623eb50ebc370d7b1b84a542e369",
+      "src/components/ui/skeleton.tsx": "41b182e6e2fc3805960d41e767d4a972",
+      "src/components/ui/slider.tsx": "4752f1bfa26426988d325599e01c335b",
+      "src/components/ui/sonner.tsx": "97f59f60be3413196d095fcbf7383216",
+      "src/components/ui/spinner.tsx": "28b695734ef3b6840b47d713ae3d31ce",
+      "src/components/ui/switch.tsx": "82f5d8b0c59bb7ff305caa9f502e79ff",
+      "src/components/ui/table.tsx": "7cc889989d53894b659903c73aded96e",
+      "src/components/ui/tabs.tsx": "56e725558c2ce72c18243bf51717f385",
+      "src/components/ui/textarea.tsx": "c7aad96fb9545210d53135a96c76ed6b",
+      "src/components/ui/toggle-group.tsx": "ac26383acf721d116ca8e3ab5c5355d5",
+      "src/components/ui/toggle.tsx": "ee8c5adac74e7242b85b544db1a8fbad",
+      "src/components/ui/tooltip.tsx": "67d71db5a1ab935695d1def497f5b8a6",
+      "src/components/voice-room.tsx": "9e61f7a2a104a20e0ec3e28148d56c03",
+      "src/features/aleem/AGENTS.md": "d887ef3fe8116786a38be3f1c5f93b2d",
+      "src/features/aleem/dashboard.html": "008a8298cca3af4b38fddcbb67cddb97",
+      "src/features/aleem/document.html": "116d9e2dc0f773da6471d918d4577b5d",
+      "src/features/aleem/gate.functions.ts": "829bf91e8e6fbc912ae5185fb3ec9684",
+      "src/features/aleem/page.tsx": "58d65398a9427efd759b87670eec08d0",
+      "src/features/aleem/palette.ts": "4c3b27b0ef1734f9d759f8331b3ab67f",
+      "src/features/aleem/panel.server.ts": "f900f3cf828120622842b03037e86aa8",
+      "src/features/aleem/storage.test.ts": "73f2290c8870a51db841ae1947456d36",
+      "src/features/aleem/storage.ts": "0e65914050be16c1de9675f2fb0af159",
+      "src/features/aleem1/AGENTS.md": "1af875ab84d9a0e6fda807c0491672b6",
+      "src/features/aleem1/document.html": "6b423f98500a6af4d8bd7860f32885f7",
+      "src/features/aleem1/gate.functions.ts": "25f931e1e5a2d2d138c92aed7ce68984",
+      "src/features/aleem1/page.tsx": "34a6ce5cf936c348f57020a3d1302b7e",
+      "src/features/aleem1/panel.server.ts": "8c513351ae28d745b713d8e9976d29dd",
+      "src/features/aleem1/storage.ts": "515585317fdf5be8e4e4ce4df7984cda",
+      "src/generated/ai-gateway/models.d.cts": "32c7db6faed88b3f0ba946138b0add57",
+      "src/generated/ai-gateway/models.d.ts": "32c7db6faed88b3f0ba946138b0add57",
+      "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
+      "src/integrations/lovable/index.ts": "e9cf6e6968dd0392b2222ee0745ecece",
+      "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
+      "src/integrations/supabase/auth-middleware.ts": "eabaf8c8ba32205717921ce5f255185e",
+      "src/integrations/supabase/client.server.ts": "23f838ab7633e0a97e695f3c500d91aa",
+      "src/integrations/supabase/client.ts": "2e72a87ed578e0084537f2646f2d7e6a",
+      "src/integrations/supabase/cron-auth.ts": "6c04781ff98ada5977945fae55d39385",
+      "src/integrations/supabase/previewAuthStorage.ts": "7cdafad5272902b4d6c93a03ff5e7f6d",
+      "src/integrations/supabase/types.ts": "ecfaeb701b5af816eb9cf1cdde48c843",
+      "src/lib/admin-login.functions.ts": "599265a260060bda51335a8fa44b8dc1",
+      "src/lib/admin-login.server.ts": "01943fdf26bb338dfa56994462182404",
+      "src/lib/admin.functions.ts": "6422f7dc061245eb96da030462de958f",
+      "src/lib/ai-admin-access.test.ts": "bd3ec3e30b551571decc5022d0510987",
+      "src/lib/ai-admin-access.ts": "95ab65ddf8fb65f4c65be2f0f75c0b5a",
+      "src/lib/ai-attachments.test.ts": "8b963798c1b5ff2e571681f9500c4c1c",
+      "src/lib/ai-attachments.ts": "f527688959f7cc34cc22c590df031a68",
+      "src/lib/ai-media-outputs.test.ts": "e92fed0850f02e594393c16be81be1c3",
+      "src/lib/ai-media-outputs.ts": "3a6dfb96823c9f4b3261a1fb2bd5c54d",
+      "src/lib/ai-page-config.test.ts": "0c486b89d39b7ff22ea04bf67aded307",
+      "src/lib/ai-page-config.ts": "b6eae12445b7c444b5e918e4421b04fd",
+      "src/lib/ai-page.functions.ts": "29f5686832f35377fa2cfe71ee33c5fe",
+      "src/lib/ai-studio.test.ts": "6cafc3f5803f2a16aa0ff656a621f1cd",
+      "src/lib/ai-studio.ts": "7e6db789172214a2880e80f3e50458ab",
+      "src/lib/ai-tools.server.ts": "9aacb0e4d78b76433792e197316e9f9a",
+      "src/lib/ai-video-token.server.ts": "8b07dfb2542317cb749ef19cb3c3911c",
+      "src/lib/ai-workspace.functions.ts": "fc6d7ac80ccedbc2b80b1626f254c603",
+      "src/lib/ai-workspace.test.ts": "83858256cd4215b66421f653c1e32fe7",
+      "src/lib/ai-workspace.ts": "dd9fc782cadd057b533a736cf8b561a8",
+      "src/lib/ai/run-id.server.ts": "0b0fddb7f636825fd938a2e4331f65f0",
+      "src/lib/akho-sadaa.ts": "71990498a5905989cbc51e73075619ea",
+      "src/lib/al-natheer.ts": "4cf1df43ca363a543287fb8666cc2744",
+      "src/lib/al-qaseer.ts": "8f7e3cab1b9317a447696a2d7cdd4bed",
+      "src/lib/al-raheel.ts": "d0639f79ac8d4cf9b32960344b6b1b90",
+      "src/lib/app-manifest.test.ts": "c6f33691e409cd231958c8671ab9000d",
+      "src/lib/auth-request.server.ts": "9201841a4bd42cb36e0d3209bed15e87",
+      "src/lib/awda-abu-tayeh.ts": "3ac3ea8eb5829d925c653b9ab62cc8ae",
+      "src/lib/bedouin-series.ts": "0ea53a01cbc0841cb09ed7b751b67d2f",
+      "src/lib/bein-palette.ts": "226771083fe2e71e4a23c8381aa44b58",
+      "src/lib/bot-avatars.ts": "eeecb1c5bae75be6bb1401b218c8b20a",
+      "src/lib/brand-upload.ts": "6ae6fa4ff8c48227f0e5b282714b57be",
+      "src/lib/broadcast-art.ts": "d635ff66b5baaad24d7b23b4221b4a5e",
+      "src/lib/bth-app-name.test.ts": "bba5e16f21bd6330b6d3018d22b2c1f0",
+      "src/lib/bth-app-name.ts": "00e52771fd2e42675cf60d99d5219226",
+      "src/lib/bth-broadcast.functions.ts": "4067239c70a6160537d0c67528466097",
+      "src/lib/bth-card-origin.functions.ts": "717943010c8134c002d1c4c927cb82cc",
+      "src/lib/bth-ice.test.ts": "ab59b637f6a396c35385d52992ba8207",
+      "src/lib/bth-ice.ts": "11f306fada91a796e7fdfd7026a0a6af",
+      "src/lib/bth-labels.test.ts": "a2cf6d97a865468a075d2b677679e9b2",
+      "src/lib/bth-labels.ts": "e323fa02553081b9385bd3cef070bb9b",
+      "src/lib/bth-logo.test.ts": "fe677241b5b4f218130e6df53f6658cb",
+      "src/lib/bth-logo.ts": "231a4659de4068bd79213b1941a2981f",
+      "src/lib/bth-media.test.ts": "683ddbfe1f622c735d6ce70646b25d90",
+      "src/lib/bth-media.ts": "eab42f1c6903df9d79268cffce5e698a",
+      "src/lib/bth-player-card.ts": "84a663da7737187a582019b2e06d19fb",
+      "src/lib/bth-private.functions.ts": "f4adcffa11ffad351acac168585c7f7e",
+      "src/lib/bth-private.server.ts": "65b6acd3a268d753674c00f66ac88a2c",
+      "src/lib/bth-session.ts": "e32bcc291892eba72be51f0e3f9816fe",
+      "src/lib/bth-stream.test.ts": "cf7dcc85ede0c59565e80c432a070e8e",
+      "src/lib/bth-stream.ts": "2298a0aac4c1e6119d8febde5d15abe9",
+      "src/lib/bth-webrtc.ts": "d1940f11fdf2a95912abc2d0274d401f",
+      "src/lib/channel-order.ts": "9ca6b0f78f4e3700b1400f5741418f3e",
+      "src/lib/channel-panel-stats.ts": "0b4f51d98c282514955f3c64fd5c0fee",
+      "src/lib/channel-playlist.functions.ts": "94c340749748ce2d2859f0c98d0404ae",
+      "src/lib/channel-playlist.ts": "715cd31f4a33e9ccf692349baac20ba4",
+      "src/lib/channel-search.functions.ts": "f53176227cdd972680f6223472dbd747",
+      "src/lib/channel-search.server.ts": "dd48643d323c1e37ce4c6f0030eb19da",
+      "src/lib/channels.ts": "bd7f49b47672f928b8871f4fbfe2a8dc",
+      "src/lib/chat-appearance.ts": "acfd20b9d16622168b02cf69ebb3780b",
+      "src/lib/chat-bots.functions.ts": "a480f241373724a242bd753309478f55",
+      "src/lib/chat-control.ts": "7fbe486c331b6c9446bea6260b84bf2c",
+      "src/lib/chat-text.ts": "24ab6dbcdf54f8d8a99be1b4e3ce7752",
+      "src/lib/code-access.functions.ts": "8a903354d9d41ae996404f1102e6ee43",
+      "src/lib/code-access.server.ts": "bd5a313b8173713cc98f07145ce8ad7d",
+      "src/lib/code-access.test.ts": "18e9c7ce7df817486650d520d9e42be6",
+      "src/lib/code-access.ts": "f0c46c79d55ca5786426119f707d2fa3",
+      "src/lib/code-assistant.functions.ts": "7aeb5a41cd0a5cc787441c2338e9a72d",
+      "src/lib/code-assistant.server.ts": "3e89a4e268a6e4c2a65b6043456e1b36",
+      "src/lib/code-assistant.ts": "69310fd34e16e6149ea228a90826d51e",
+      "src/lib/code-project.test.ts": "b885a0c5582b29d69371b8c7a6f04df7",
+      "src/lib/code-project.ts": "cb363b43c939e9ad2ed04197bc68378a",
+      "src/lib/code-zip.test.ts": "dd51b1524e4f819d8a7f3fcb2b5658e8",
+      "src/lib/code-zip.ts": "105c5b6138eba020de666fda0c84ec48",
+      "src/lib/content-updates.ts": "ce790b8ef7bc0792b757df558dfe44ce",
+      "src/lib/design-studio.functions.ts": "bafdf245c5eee6fd19854d7373e8c4c8",
+      "src/lib/design-studio.server.ts": "d06ee0f21cf1e9043463ee530ad54992",
+      "src/lib/design-studio.ts": "44e3738630e5e6b878bff1f622c23a36",
+      "src/lib/design-templates.test.ts": "5d5442818437cbf40bb9f71c67fe3d7d",
+      "src/lib/design-templates.ts": "0c9db629f8457e6bb53128aa9f97d24c",
+      "src/lib/dhiab-habab-al-reeh.ts": "0810a352552423320471760253d2bdb6",
+      "src/lib/email-templates/new-member-request.tsx": "a925570c5584aaf883b0be8be287d304",
+      "src/lib/email-templates/registry.ts": "ca266edbd0d6b2b526e58c1d54cb63b2",
+      "src/lib/email-templates/send-email.ts": "d2d776303788bb3ad690331f24d80f13",
+      "src/lib/error-capture.ts": "f630d9686a9a989170f22eff4de7b30d",
+      "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
+      "src/lib/featured-channel.functions.ts": "0e39e5dc9ca3b8b020edabc92ec2cc42",
+      "src/lib/featured-channels.ts": "7e2bf5f2d16a53d977f60cf2c5876009",
+      "src/lib/featured-logos.ts": "95ac3b9a52f8ccdf26cfeed0d480de98",
+      "src/lib/featured-movies.functions.ts": "0983ddfe267e6420111e9c8886187b50",
+      "src/lib/film-writing.functions.ts": "7dff8e18202ef35d10f97dec1247b3a5",
+      "src/lib/film-writing.ts": "963aa5f3c0e4d85bc5efcf70abc63056",
+      "src/lib/ghadr-al-zaman.ts": "6c9b1bb65deab9e84e6a6443f1abef02",
+      "src/lib/inactive-channels.ts": "8040c95fadcd886811345643e210b921",
+      "src/lib/iptv-app.ts": "e571ba2855ff4f0b7749bba0fb91c52e",
+      "src/lib/iptv-playlist-parser.d.ts": "a19f64ae485295b46b64285e20b2ac23",
+      "src/lib/iptv/library.functions.ts": "296b7ec76a9f34cf12eb0d7a3706837d",
+      "src/lib/iptv/library.server.ts": "b6a2c6b15c47df7d0b78651e752584a9",
+      "src/lib/iptv/live-data.server.ts": "50954610068c30205332d7544d4248fb",
+      "src/lib/iptv/movie-data.server.ts": "1e9a24088ede2a7f214acc89913da877",
+      "src/lib/iptv/relay-token.server.ts": "bd1528da206e347f7787c7e074f46fbb",
+      "src/lib/iptv/series-data.server.ts": "d3a5926d068cb7cd34a0b05b1b9779d0",
+      "src/lib/jalwat-rakan.ts": "480397186c37caece29ea949112a1d4f",
+      "src/lib/lovable-error-reporting.ts": "0367e03b7d71917510e4dc1cdae172ec",
+      "src/lib/member.functions.ts": "48254fc6ce8b8a9e1736ed4984419450",
+      "src/lib/mic-voice.functions.ts": "87513b92d25c1fa20efa4212b3f4d755",
+      "src/lib/module-reload.test.ts": "e95e94b7599dc01b7739130d0bc8b3c2",
+      "src/lib/module-reload.ts": "04ef8ce9e4f531bda6abc6ea6821a8bc",
+      "src/lib/movie-overrides.ts": "c0c5faa42cd7ab3e304b2ad51429839f",
+      "src/lib/movies.ts": "2bae2789b125c59bb704c4f58ae7fb70",
+      "src/lib/ogg-opus.ts": "7ad2b2c0591463170690c49f474888c6",
+      "src/lib/paint-board.ts": "49c853cbafdbee64e3d4a4a5abd43234",
+      "src/lib/player/gate.functions.ts": "1d95395eb022b9a9c1cbe09e9fb9d8d0",
+      "src/lib/player/gate.server.ts": "b02220d744e3936f0a1687561dbd100b",
+      "src/lib/player/relay.server.ts": "ef434bac2f5383233a9a095bc9535153",
+      "src/lib/private-call-media.test.ts": "038f6af724c877bbe7adab7ba5769f07",
+      "src/lib/private-call-media.ts": "bf3f9288dffe4e7fa3777b666e0d2103",
+      "src/lib/private-call.functions.ts": "7a9315b5d2145b6f460b5dcd3ad5719e",
+      "src/lib/private-call.test.ts": "195d943660d616b9fb8f868b54612944",
+      "src/lib/private-call.ts": "fb6526a8da95db2773cd6344a9431770",
+      "src/lib/private-movies.functions.ts": "27dd0b06f13721b5ac0168ca6f61079f",
+      "src/lib/private-movies.server.ts": "64c02622ef4b36519f7474482995ab01",
+      "src/lib/royal-config-query.ts": "6988420e1b22dacc17fec9455e57c12d",
+      "src/lib/royal-config.functions.ts": "f8aa9ca48a008c54821461293c3b556b",
+      "src/lib/royal-config.server.ts": "f8cd82aeb7c222edd1607a24073d4944",
+      "src/lib/royal-config.test.ts": "57e94bd24f25f571eee51c33b877373f",
+      "src/lib/royal-config.ts": "6769a6d431deb039f48af32ab70843da",
+      "src/lib/royal-host.ts": "d9c2b79aaa746829a48ec534c7e32bc8",
+      "src/lib/section-content.ts": "9001c3fb526ff508f7cbde84e8a4bc57",
+      "src/lib/share-gate.functions.ts": "a0f6dda0d8136deb505510bcf35e332c",
+      "src/lib/share-gate.server.ts": "1b48c5ba0774e55d519ac914749b196d",
+      "src/lib/share-gate.test.ts": "f18d0fc48e51d49094f83b8321a869f4",
+      "src/lib/share-invite.test.ts": "3580b447ec9419d62689756034289859",
+      "src/lib/share-invite.ts": "2553ae303a5caadeaad096e8118e2ca2",
+      "src/lib/share-media.test.ts": "0e2d79765ede34d441ccece187701a6e",
+      "src/lib/share-media.ts": "597ddb3decb88ac0e17e67c621567218",
+      "src/lib/share-pip.test.ts": "5b1335861c039ad6bea676f3b960d711",
+      "src/lib/share-pip.ts": "e73b36d6539a96d0760ca2a94191cad8",
+      "src/lib/share-pointer.test.ts": "3ade18cbc3e6f10a94018bcf4c7c0f78",
+      "src/lib/share-pointer.ts": "718bd941ae2fa0208f1734dad3c155a1",
+      "src/lib/share-stage.test.ts": "af3fa2ce97b9c9b4db42c7c66f5a35a3",
+      "src/lib/share-stage.ts": "452d356b16a08c2c5b1888db8c771779",
+      "src/lib/site-admin-catalog.ts": "c5ad5516187bbd044d94549ea464f707",
+      "src/lib/site-builder-publishing.functions.ts": "8af0c9a4ad1b4bcd818f82b134faf0db",
+      "src/lib/site-builder-publishing.ts": "b1c78ff0963fd42e13b41f8350e5cffe",
+      "src/lib/site-builder.ts": "c52d7b7a9f71a6744968e34ef26430bc",
+      "src/lib/site-config.ts": "1708144b1ef2e2317cb5e00a774398d6",
+      "src/lib/site-gate.functions.ts": "01ed75c16204362e6c93490cda4c2b8f",
+      "src/lib/site-language-dom.test.ts": "de1ce0c48adefbf056e506f3df2ff261",
+      "src/lib/site-language-dom.ts": "1dce232b05c7ec50dfb40be909fd728d",
+      "src/lib/site-palette.ts": "57451cd732286fc689b26384a0014d18",
+      "src/lib/site-templates.ts": "b0dd5e515b3db8df05178eeabe1ff94f",
+      "src/lib/site-tools.ts": "9bcd882b8aacca7482b930218941ed64",
+      "src/lib/sitemap.test.ts": "be040f37f458ddbb9d1ef9a5c6f3c050",
+      "src/lib/sitemap.ts": "e93c318a54723ce8e1d0c2530e446002",
+      "src/lib/sms-receiver.test.ts": "42233d720154815a990b93513425f930",
+      "src/lib/sms-receiver.ts": "2246a67f19327152cf60cae2fc09079a",
+      "src/lib/sport-catalog.ts": "330068ae55f9472a192c9b9b2f95b79b",
+      "src/lib/sport-matches.functions.ts": "7d196194123bcad47da7d170cea227d9",
+      "src/lib/sport-matches.server.ts": "8ce96f98e621fa975f706b149cb27c88",
+      "src/lib/sport-schedule.ts": "71f2163b7736d5cbc55bbe2c0120f3f1",
+      "src/lib/sport-teams.ts": "d722e02f97eb9bb97e58f468db29c1c4",
+      "src/lib/sport-watch.functions.ts": "55b98bc845bee7f015c348cda0c29746",
+      "src/lib/sport-watch.ts": "85dea2c7a847f06204f6f3bffab90b97",
+      "src/lib/subscription.ts": "ad34dec40987b6540ce922cdc62b573a",
+      "src/lib/temp-mail-providers.server.ts": "8768663d5509be0d37be14362fa6ce25",
+      "src/lib/temp-mail.test.ts": "55b2ad60fcb921b8949a8cc95516a4f3",
+      "src/lib/temp-mail.ts": "d3e17e1df39c8c4ae53a41b9a9cbf085",
+      "src/lib/ui-translations.json": "9cabe6c703071f21724fd1c2fb99c20a",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/lib/voice-config.ts": "f95a4d4456b7001a51556a82ecba2893",
+      "src/lib/voice-fx.ts": "604a2efb6e3ab31c26ea631a110faf57",
+      "src/lib/voice-panel.ts": "71253540898c4eb039224050cdc5367d",
+      "src/lib/voice-preview.functions.ts": "35439ca57456b47029813fe7b6463fcc",
+      "src/lib/youtube-live.functions.ts": "5c10e7e330562827a1ee02a0ed14705b",
+      "src/routeTree.gen.ts": "9603124a1394100fac25f7ba382ddba9",
+      "src/router.tsx": "8f905e713b0eba7fa8148b7995a708c9",
+      "src/routes/100.tsx": "01530c031cd815e46a689c4ae598b1a1",
+      "src/routes/100_.admin.tsx": "4e5d1e2797c79e11c92d5783299e9088",
+      "src/routes/22.tsx": "7be0ae6622b65c52a4d1473f7899d90b",
+      "src/routes/22_.admin.tsx": "b004478b2c627066a4402823123fc4a6",
+      "src/routes/AGENTS.md": "85ac35f8c4efa6f99fce8f657a774f38",
+      "src/routes/README.md": "b3a2f259b66fd1a11f54b6d5ac83bf57",
+      "src/routes/Share.tsx": "3bf84e76189aede3ff095851e94724b6",
+      "src/routes/Share_.admin.tsx": "0f8e3e681c6b7c2f2e375b8325215826",
+      "src/routes/__root.tsx": "9ef1bd50b4832adb5160c0bf3522ac09",
+      "src/routes/a.tsx": "b2686c6924b625686d009aae6137f455",
+      "src/routes/admin-chat.tsx": "cc1f37fc33e45df286eb68744ec5a2f2",
+      "src/routes/admin.tsx": "1e31b547d777efb3d83f968e8999cdca",
+      "src/routes/admin_ai.tsx": "0c7c51e5b9b2cebf97969c46df2f4096",
+      "src/routes/ahmed.tsx": "4e70ed0ca1a3f9e2158780a24b6bbbbf",
+      "src/routes/ai.tsx": "ac35f094138201ededece4ea05e32bb0",
+      "src/routes/ai1.tsx": "460537a5b9acb6d76087813c17610b96",
+      "src/routes/ai_.admin.tsx": "ba08aa86833baa2a1ad830a8a48ec106",
+      "src/routes/aleem.tsx": "f78680477fcb4784b23f756db1445315",
+      "src/routes/aleem1.tsx": "3750c55166d28cf884636ad82419dc12",
+      "src/routes/aleem_.admin.tsx": "06c9d1e91722557ab9e8a32e7fb8b2df",
+      "src/routes/api/bth-private-stream[.]m3u8.ts": "07be176bcfac04da1b05bac44b0169c2",
+      "src/routes/api/public/ai-chat.ts": "4332eecaf11cf7625601607793ead195",
+      "src/routes/api/public/ai-logo.ts": "8509cb8639562b3664c2eb9646a444a4",
+      "src/routes/api/public/ai-proxy.ts": "0d30344e2f933cc715c84c753c8bb768",
+      "src/routes/api/public/ai-video.ts": "94238eb5cd1006fdd24fbbe8b3c9ed73",
+      "src/routes/api/public/almoghani-ai.ts": "d23944a990b0bbe34e15c557c90ad758",
+      "src/routes/api/public/app-manifest.ts": "f14e9cfb28de40b3a2e32bd4da857eea",
+      "src/routes/api/public/bot-avatar.ts": "f76c30dc3fbadef91737b68caf9d3e10",
+      "src/routes/api/public/bot-voice-turn.ts": "370c34ccadd5a22da0fab0b61d6e47dc",
+      "src/routes/api/public/bot-voice.ts": "5c10a52bd682c9aa1f062d1cf4c7814c",
+      "src/routes/api/public/brand-media.ts": "98bd5fc55697a06ea91cdee6351a0e0b",
+      "src/routes/api/public/hls.ts": "caa53917d77c579a88e75d5381a978a4",
+      "src/routes/api/public/iptv.ts": "05edab86a0757b0611379da73f5f0001",
+      "src/routes/api/public/player-relay.ts": "a6301c9648401fe669e572e1a2325bc2",
+      "src/routes/api/public/sms-receiver.ts": "fb50e3b0f0d1b29d40fb6c0776efee17",
+      "src/routes/api/public/speed-test.ts": "2398a101320019dc053e5f648421e5b5",
+      "src/routes/api/public/studio-chat.ts": "0ff008da1b08ddf7263e0b2dd5eb2b35",
+      "src/routes/api/public/temp-mail.ts": "cd77b15e914ecf9d84ae752c1bd21fe9",
+      "src/routes/api/public/voice-listen.ts": "68823e3ab8547296721d1da2aec0de85",
+      "src/routes/app.tsx": "51a2bb80e6de7e7352bd61a7ee6bc0ce",
+      "src/routes/auth.tsx": "fd70ef302bfd363849bb89c4da640161",
+      "src/routes/bedouin-drama.tsx": "d6b00c51db39fd388d85faab5355826d",
+      "src/routes/bedouin-drama_.admin.tsx": "bcd93ec3b613fb35b58ef8748c623809",
+      "src/routes/bein.tsx": "0f889376fb8eb9c4aaee42df2be9782f",
+      "src/routes/bein_.admin.tsx": "13926672c022e1cacbe465836ca76b02",
+      "src/routes/bth-dashboard.tsx": "dcf1e8530b84fa62923f6e63e4b01365",
+      "src/routes/bth-dashboard_.admin.tsx": "7dd05720cb22bebf46da5d1641298cf9",
+      "src/routes/bth-embed.tsx": "7c15125d0e189bd984a4e9cb5bf1ef5e",
+      "src/routes/bth-private-embed.tsx": "561858fe4644ce198bf8e55020721217",
+      "src/routes/bth.tsx": "a717da13d9f3183e37098db209352714",
+      "src/routes/bth_.admin.tsx": "90076b899742203c70b12280e57e8640",
+      "src/routes/call.tsx": "6b2c51ec09514ddb8e6b67ad0dae72a4",
+      "src/routes/call_.admin.tsx": "8729d260dd597807e4541ea4d3e01afb",
+      "src/routes/channels.$section.tsx": "97ab9665c34965284c85f3abbbc6af05",
+      "src/routes/chat.tsx": "f341450ee1dd93f9dc551ee64e67c2a6",
+      "src/routes/chat_.admin.tsx": "fe24b1ddbbc445ff57e7dd0b78a4d0a2",
+      "src/routes/code-requests.tsx": "e78cb07de3ab27b0a6279f817164f8fb",
+      "src/routes/code.tsx": "d456d7898b6310e92bc31532d6d35f14",
+      "src/routes/code_.admin.tsx": "b2d2e08ca42e15d812d8ebbfd4f40789",
+      "src/routes/contact.tsx": "7a675528438f180f310146e265db362e",
+      "src/routes/control.tsx": "fb3a0fa4439f3f751e39038e41441aa5",
+      "src/routes/dashboard.tsx": "8fda179fad172ea4152d49a3692bd425",
+      "src/routes/designs.tsx": "eb36f58844db66131839ac91a2885ba4",
+      "src/routes/featured.$channel.tsx": "f25bea8d07ea7f8dec2b35706721d439",
+      "src/routes/featured.index.tsx": "dba30d710a6357c713e9a1796eaa6dd7",
+      "src/routes/html.tsx": "d2ae9fd61c29c0ae4269df9edd3f0945",
+      "src/routes/index.tsx": "92a51c4d68dc703c88f245c3bc157aea",
+      "src/routes/iptv.tsx": "9ebe7807aa70fc17c4265d457a972a95",
+      "src/routes/iptv_.admin.tsx": "c2ed8d5cef2181035639fa4b225b98cb",
+      "src/routes/links.tsx": "e8a4d43c20e51669005224eb60aa4fa2",
+      "src/routes/links_.admin.tsx": "8836a86e09124178a04bc4e8c2d1234a",
+      "src/routes/live-chat.tsx": "a0a91cf196c751f9b7f680f919a9bf60",
+      "src/routes/live.tsx": "461533ef030fcd34eb9119d254d9db9a",
+      "src/routes/live_.admin.tsx": "b57808930f8848ab9097e69a125f9a9f",
+      "src/routes/lovable/email/transactional/preview.ts": "307444bf4c3c5210dd4a0c2dc2039296",
+      "src/routes/mail.tsx": "34dfe03a71958c98eff388404c0ffe84",
+      "src/routes/mail_.admin.tsx": "22eb6248556e1baf7bf788440e6b8117",
+      "src/routes/manage-channels.tsx": "23608420d819ab41cb318b83947eebdc",
+      "src/routes/mic.tsx": "d83e7ea140992293b16abc996e380dfa",
+      "src/routes/mic_.admin.tsx": "f073bc9c8ec1a7f0b42bd9823f10f389",
+      "src/routes/movies.tsx": "998748e623350a4945916f89e592179a",
+      "src/routes/movies_.admin.tsx": "18fcffe4effb6e587015387831dd7563",
+      "src/routes/my-account.tsx": "caad8066a5cc538471bf17d346cb6c2f",
+      "src/routes/paint.tsx": "e6663d39db86e0f7dc9d1158b2bd9060",
+      "src/routes/panel.tsx": "4704e9a9213626015df38754dfdf76c8",
+      "src/routes/panel_.admin.tsx": "81c6c3731bdfdc22318157e2717c0630",
+      "src/routes/platform-admin.tsx": "bd74ddb544387144d3f1c7af0a4e05fd",
+      "src/routes/player.tsx": "c102142d4904b529976e44687d130049",
+      "src/routes/portal.tsx": "98ecbc16110b70928698eb797a4dece3",
+      "src/routes/portal_.admin.tsx": "544bbeef7c989a3a5566b755c471ff62",
+      "src/routes/quran.tsx": "5a78c5a0d555d3a4863737e7433a19d8",
+      "src/routes/quran_.admin.tsx": "94ceacae2678f75eb03e05c96724522f",
+      "src/routes/reset-password.tsx": "d4c2e28b95afbcb6fc1610a68b4c0027",
+      "src/routes/s.$code.ts": "a9481bb65a370c3aa12d8a885ff91f6f",
+      "src/routes/schedule-admin.tsx": "e81023e907ea3a21fdf733ea39226668",
+      "src/routes/sections.tsx": "a599cb9b940722e818abeddc2cb9b084",
+      "src/routes/sitemap[.]xml.ts": "6e466a1369187ce0539d6f6a8bf4d677",
+      "src/routes/sites.$slug.ts": "982add54e5283f9cf8ebb38669466bfe",
+      "src/routes/sms.tsx": "fe0c9408a867f8fdb55c5ec4cd494e66",
+      "src/routes/sms_.admin.tsx": "42ef9a979fe4678551b661ec4aa383a0",
+      "src/routes/sport.tsx": "478bf462060a27de1fdcb3d566434f21",
+      "src/routes/sport_.admin.tsx": "9adeada3535aa65d89d5a6af50e4e5b8",
+      "src/routes/studio.tsx": "982e80ac7bc84b2f9dd4764671350e73",
+      "src/routes/subscription.tsx": "c04cdc6e656f2ad48a549f83abf05d27",
+      "src/routes/templates.tsx": "dd0f0cd30cc5055155a47e5e87eb3615",
+      "src/routes/tools.tsx": "1b906f6265cf6d12a2352775e18b19a5",
+      "src/routes/unlock.tsx": "a3eed81800cb0762b13be3b1370c90a3",
+      "src/routes/vip.tsx": "7d57354a9f867e4357d6c02b95449875",
+      "src/routes/vip_.admin.tsx": "0fa8a94024e43e063a170d334524fde3",
+      "src/routes/voice-chat.tsx": "e1e59737ca5299cc3cf6be90873be82f",
+      "src/routes/voice-chat_.admin.tsx": "7cc45c8f9cda85f565ea78a2f29aaae4",
+      "src/routes/w.$slug.ts": "674fa186587e75b4f8e7ca48ac9d12c6",
+      "src/routes/youtube.tsx": "5c1990cb704ade424600d68af617ba30",
+      "src/routes/youtube_.admin.tsx": "79173322f545edacab70b2c3a82ab3e5",
+      "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
+      "src/site-palette.css": "688f6229dea206c84ce6c4a14792cf89",
+      "src/start.ts": "d77c1c12904be5077c6955d9b30071af",
+      "src/styles.css": "8596c6979e7554b09d259bc676d09002",
+      "src/test/admin-content-updates.test.ts": "24b7bb3056f19ebd4b8444a1a02cecf6",
+      "src/test/admin-controls.test.ts": "c6ebd27b2075e44ba921934ad9c51fc1",
+      "src/test/aleem1-storage.test.ts": "b7a3743dddcbf57f3adb1dd6c2d7c2b0",
+      "src/test/app-routing.test.tsx": "419a49b7735f00246aa62fbb6236ec1a",
+      "src/test/bot-avatar-path.test.ts": "891d690a8bf2772444c20d0db54b052f",
+      "src/test/bot-voice-turn-auth.test.ts": "fe7923f4bff6f85eaa497aa8b08f9d7c",
+      "src/test/bth-private.test.ts": "336e312309d1a8b0c21a9228602ae20e",
+      "src/test/channel-order.test.ts": "404fc8a15cdb7bc7d166d42598f540e3",
+      "src/test/channel-panel-stats.test.ts": "ee0a6d4cf70329887e7f825870573751",
+      "src/test/channel-playlist.test.ts": "19bf8ab279f572375854e2b5d8ebe7bf",
+      "src/test/code-assistant.test.ts": "b2a7c76e12259e451dc23116fcbe458d",
+      "src/test/design-studio.test.ts": "763ae54fb60fd544e53c34cf9b9e51ae",
+      "src/test/film-writing.test.ts": "7b7b2c1e0ea98d88b43c147e17fe6587",
+      "src/test/home-broadcast-redirect.test.ts": "3a6ab7eb70dadb02d02442add83322a6",
+      "src/test/iptv-app.test.ts": "fb6a30db4ad3a4d8e8fdf1180c82203e",
+      "src/test/iptv-relay.test.ts": "5782fc36f23647f728d270ab41386a52",
+      "src/test/owner-hub.test.ts": "9468758720d9f25e10b158cc36377276",
+      "src/test/paint-board.test.ts": "9c866fa615e311198c9afc3132be14c0",
+      "src/test/player-relay.test.ts": "fdfd84235167328e8720e338594bc794",
+      "src/test/setup.ts": "ef5807c07db57482ab718e40246688a2",
+      "src/test/site-builder-publishing.test.ts": "51bd91e547adbaeea9b5c3891e69239f",
+      "src/test/site-builder.test.ts": "1106a9345b6d24b7677a83a220af1e4f",
+      "src/test/site-tools.test.ts": "67adc188614bb703b362d34e22f90807",
+      "src/test/soft-voices.test.ts": "e75d2979853d59e0fbe0d79e88ba5066",
+      "src/test/sport-schedule.test.ts": "e12dae9a83ad81e69cca4873838bf246",
+      "src/test/sport-watch.test.ts": "18b1b6b9bbb179037201f8cb15657dbc",
+      "src/test/studio-generation-paused.test.ts": "6a96bb3827da534796efc90b7bad5aae",
+      "src/test/unified-admin-studio.test.ts": "30a5c4b23ff1111aace0b8a8fd7933c5",
+      "src/test/voice-panel.test.tsx": "2fb6f79ed578b529b5f5a904455b19e2",
+      "supabase/config.toml": "ef1b199fd3171cd88b180c44a87230f0",
+      "tsconfig.json": "3d34aff71739a382bec105bad1c6948f",
+      "vite.config.ts": "9c8a6cfea319d4e2a9d1029671816336",
+      "vitest.config.ts": "cdf9aff9538e6bc3eb92842264b030a9"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--color-whatsapp",
+        "raw": "oklch(0.7 0.2 145)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-mail",
+        "raw": "oklch(0.6 0.2 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-snap",
+        "raw": "oklch(0.92 0.18 100)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-xbrand",
+        "raw": "oklch(0.12 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--background",
+        "raw": "oklch(0.13 0.028 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "oklch(0.97 0.01 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--surface",
+        "raw": "oklch(0.17 0.032 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--surface-deep",
+        "raw": "oklch(0.105 0.025 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card",
+        "raw": "oklch(0.16 0.032 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "oklch(0.97 0.01 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "oklch(0.58 0.245 23)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "oklch(0.98 0.005 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "oklch(0.21 0.045 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.93 0.015 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "oklch(0.21 0.04 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.74 0.085 265)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "oklch(0.62 0.2 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.12 0.012 280)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--border",
+        "raw": "oklch(0.49 0.075 260 / 70%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.3 0.09 262)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "oklch(0.62 0.2 258)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--live",
+        "raw": "oklch(0.62 0.24 20)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--live-foreground",
+        "raw": "oklch(0.99 0.005 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--signal",
+        "raw": "oklch(0.62 0.24 20)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sky",
+        "raw": "oklch(0.68 0.19 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--vip-background",
+        "raw": "oklch(0.13 0.028 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--vip-surface",
+        "raw": "oklch(0.17 0.032 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--vip-purple",
+        "raw": "oklch(0.5 0.22 22)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--vip-cyan",
+        "raw": "oklch(0.68 0.19 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--vip-foreground",
+        "raw": "oklch(0.98 0.01 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-paper",
+        "raw": "oklch(0.98 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-ink",
+        "raw": "oklch(0.18 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-steel",
+        "raw": "oklch(0.3 0.02 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-edge",
+        "raw": "oklch(0.48 0.015 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-name",
+        "raw": "oklch(0.38 0.15 270)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-dark",
+        "raw": "#111216",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-light",
+        "raw": "#fafafa",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-red",
+        "raw": "#db2637",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-cyan",
+        "raw": "#67bee5",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-smile",
+        "raw": "#ffd83d",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-blue",
+        "raw": "#0765e7",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-blue-deep",
+        "raw": "#0344ad",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-deep",
+        "raw": "#843e4c",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-edge",
+        "raw": "#633b48",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-highlight",
+        "raw": "#d897a0",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-paper",
+        "raw": "#eeeeee",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-compose",
+        "raw": "#f2d7d9",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-button",
+        "raw": "#dedede",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-ink",
+        "raw": "#171717",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-light",
+        "raw": "#ffffff",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-muted",
+        "raw": "#888888",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-maroon",
+        "raw": "#7d1a2c",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-maroon-2",
+        "raw": "#9b2639",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-deep",
+        "raw": "#5a0f1e",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-pink",
+        "raw": "#e7b9c0",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-soft",
+        "raw": "#f6e6e8",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-name",
+        "raw": "#8b1a2e",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-night",
+        "raw": "oklch(0.135 0.025 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-panel",
+        "raw": "oklch(0.18 0.023 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-ink",
+        "raw": "oklch(0.96 0.006 90)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-muted",
+        "raw": "oklch(0.72 0.035 265)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-gold",
+        "raw": "oklch(0.8 0.13 85)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-gold-light",
+        "raw": "oklch(0.92 0.12 92)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-gold-dark",
+        "raw": "oklch(0.62 0.11 78)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-purple",
+        "raw": "oklch(0.63 0.25 295)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-cyan",
+        "raw": "oklch(0.8 0.15 215)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-blue",
+        "raw": "oklch(0.69 0.17 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-edge",
+        "raw": "oklch(0.4 0.025 255)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-record",
+        "raw": "oklch(0.67 0.2 40)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-stop",
+        "raw": "oklch(0.63 0.23 25)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-bg",
+        "raw": "oklch(0.17 0.01 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-card",
+        "raw": "oklch(0.23 0.015 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-red",
+        "raw": "oklch(0.6 0.22 25)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-green",
+        "raw": "oklch(0.75 0.19 150)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-blue",
+        "raw": "oklch(0.5 0.2 262)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-teal",
+        "raw": "oklch(0.52 0.09 220)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-violet",
+        "raw": "oklch(0.55 0.24 295)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-slate",
+        "raw": "oklch(0.45 0.03 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-graphite-0",
+        "raw": "oklch(0.115 0.009 264)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-graphite-1",
+        "raw": "oklch(0.155 0.012 264)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-graphite-2",
+        "raw": "oklch(0.205 0.015 264)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-silver",
+        "raw": "oklch(0.93 0.009 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-silver-mid",
+        "raw": "oklch(0.76 0.014 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-silver-dim",
+        "raw": "oklch(0.58 0.015 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-gold",
+        "raw": "oklch(0.79 0.125 80)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-gold-bright",
+        "raw": "oklch(0.89 0.11 85)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-gold-deep",
+        "raw": "oklch(0.61 0.125 74)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-gold-ink",
+        "raw": "oklch(0.14 0.018 74)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-indigo",
+        "raw": "oklch(0.60 0.19 262)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-electric",
+        "raw": "oklch(0.72 0.15 248)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-live",
+        "raw": "oklch(0.62 0.23 24)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-border",
+        "raw": "oklch(0.42 0.018 262 / 36%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-border-strong",
+        "raw": "oklch(0.62 0.022 260 / 34%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--bth-border-gold",
+        "raw": "oklch(0.79 0.125 80 / 38%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-background",
+        "raw": "oklch(0.89 0.11 85)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-muted-foreground",
+        "raw": "oklch(0.58 0.015 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-bg",
+        "raw": "#0c0d0e",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-panel",
+        "raw": "#141618",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-muted",
+        "raw": "#a4a6a8",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-gold",
+        "raw": "#d7bb7b",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-bg",
+        "raw": "#111",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-panel",
+        "raw": "#1a1a1a",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-muted",
+        "raw": "#aaa",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-accent",
+        "raw": "#d6b66a",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-accent-ink",
+        "raw": "#111",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-soft",
+        "raw": "#222",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-bg",
+        "raw": "#090709",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-glow",
+        "raw": "#35111d",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-panel",
+        "raw": "#121015",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-card-from",
+        "raw": "#201a22",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-card-to",
+        "raw": "#17141a",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-accent",
+        "raw": "#a8324c",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-accent-border",
+        "raw": "#d04b68",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-accent-bg",
+        "raw": "#51212e",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-pink",
+        "raw": "#ef9eae",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-muted",
+        "raw": "#aaa1ac",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-green",
+        "raw": "#65d6a0",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-warn-bg",
+        "raw": "#251d16",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-warn-border",
+        "raw": "#684b31",
+        "source": "src/styles.css"
+      }
+    ],
+    "spacing": [
+      {
+        "name": "space.inline",
+        "raw": "4",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.stack",
+        "raw": "8",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.item",
+        "raw": "12",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.inset",
+        "raw": "16",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.margin",
+        "raw": "20",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.group",
+        "raw": "32",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.pause",
+        "raw": "48",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "space.hero",
+        "raw": "96",
+        "source": "expo/lib/theme.ts"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--font-sans",
+        "raw": "\"Figtree\", \"IBM Plex Sans Arabic\", sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-display",
+        "raw": "\"Outfit\", \"Cairo\", sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-body",
+        "raw": "#b45b68",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mg-line",
+        "raw": "#ecdfe1",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--color-console-line",
+        "raw": "oklch(0.32 0.015 260)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ai-heading",
+        "raw": "#e6be4c",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ai-font",
+        "raw": "\"Cairo\", sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-text",
+        "raw": "#f4f1e9",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gallery-line",
+        "raw": "#303235",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-text",
+        "raw": "#fff",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-line",
+        "raw": "#333",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-line",
+        "raw": "#382d36",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-text",
+        "raw": "#faf6f8",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sms-warn-text",
+        "raw": "#e7c99d",
+        "source": "src/styles.css"
+      }
+    ],
+    "shadow": [
+      {
+        "name": "--shadow-live",
+        "raw": "0 0 28px color-mix(in oklab, var(--live) 42%, transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--broadcast-shadow",
+        "raw": "0 4px 20px color-mix(in oklab, var(--primary) 12%, transparent)",
+        "source": "src/styles.css"
+      }
+    ],
+    "other": [
+      {
+        "name": "navigationThemes.light",
+        "raw": "navigationTheme(\"light\", DefaultTheme)",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "navigationThemes.dark",
+        "raw": "navigationTheme(\"dark\", DarkTheme)",
+        "source": "expo/lib/theme.ts"
+      },
+      {
+        "name": "--broadcast-gradient",
+        "raw": "linear-gradient(100deg, var(--primary), var(--vip-purple))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--gleam-sweep",
+        "raw": "linear-gradient(110deg, transparent 38%, color-mix(in oklab, var(--foreground) 24%, transparent) 50%, transparent 62%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--arena-overlay",
+        "raw": "linear-gradient(to bottom, color-mix(in oklab, var(--background) 25%, transparent), color-mix(in oklab, var(--background) 38%, transparent) 65%, var(--background)), linear-gradient(90deg, color-mix(in oklab, var(--background) 80%, transparent), transparent 70%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-metal",
+        "raw": "linear-gradient(180deg, var(--chat-steel), var(--surface-deep))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-bevel",
+        "raw": "inset 0 1px 2px var(--chat-edge), inset 0 -2px 3px var(--surface-deep)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-metal",
+        "raw": "linear-gradient(180deg, #424b58, #171a20)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-reference-bevel",
+        "raw": "inset 0 1px 3px #87919e, 0 0 0 1px #252a32",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--studio-glow",
+        "raw": "0 0 5px var(--sky), 0 0 20px color-mix(in oklab, var(--sky) 65%, transparent), inset 0 0 15px color-mix(in oklab, var(--sky) 18%, transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--studio-red-glow",
+        "raw": "0 0 22px color-mix(in oklab, var(--primary) 70%, transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--studio-panel",
+        "raw": "linear-gradient(145deg, color-mix(in oklab, var(--accent) 22%, var(--surface-deep)), var(--surface-deep))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chat-window-bevel",
+        "raw": "inset 1px 1px 0 var(--chat-window-highlight), inset -1px -1px 0 var(--chat-window-edge)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-gold-fill",
+        "raw": "linear-gradient(160deg, var(--voice-gold-light), var(--voice-gold), var(--voice-gold-dark))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-glow",
+        "raw": "0 0 18px color-mix(in oklab, var(--voice-gold) 15%, transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-hero-shade",
+        "raw": "linear-gradient(to bottom, color-mix(in oklab, var(--voice-night) 48%, transparent), transparent 45%, var(--voice-night))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-record-fill",
+        "raw": "radial-gradient(circle, var(--voice-record), var(--voice-gold-dark))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-metal",
+        "raw": "linear-gradient(145deg, var(--voice-panel), var(--voice-night))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-neon-fill",
+        "raw": "linear-gradient(125deg,var(--voice-panel),var(--voice-night))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-neon-action",
+        "raw": "linear-gradient(120deg,color-mix(in oklab,var(--voice-purple) 38%,var(--voice-night)),var(--voice-night) 55%,color-mix(in oklab,var(--voice-cyan) 25%,var(--voice-night)))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-neon-glow",
+        "raw": "0 0 10px color-mix(in oklab,var(--voice-purple) 65%,transparent), inset 0 0 7px color-mix(in oklab,var(--voice-purple) 25%,transparent)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-test-fill",
+        "raw": "linear-gradient(160deg,var(--voice-cyan),var(--voice-blue) 70%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--voice-download-fill",
+        "raw": "linear-gradient(160deg,var(--voice-purple),color-mix(in oklab,var(--voice-purple) 55%,var(--voice-blue)))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--reference-control-shade",
+        "raw": "linear-gradient(transparent,var(--surface-deep))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--reference-gold-fill",
+        "raw": "linear-gradient(110deg,oklch(0.89 0.1 90),var(--primary),oklch(0.75 0.11 80))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--iptv-art-shade",
+        "raw": "linear-gradient(transparent,color-mix(in oklab,var(--background) 75%,transparent))",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--dt-display",
+        "raw": "\"El Messiri\", \"Cairo\", sans-serif",
+        "source": "src/styles.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "CodeStudio",
+      "file": "src/components/code-studio",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "DesignStudio",
+      "file": "src/components/design-studio",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "PaintBoard",
+      "file": "src/components/paint-board",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "SiteBuilderPanel",
+      "file": "src/components/site-builder-panel",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "options",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "set",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "SiteBuilderPublish",
+      "file": "src/components/site-builder-publish",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "SiteBuilder",
+      "file": "src/components/site-builder",
+      "import_path": "",
+      "is_default": true
+    }
+  ],
+  "assets": [
+    {
+      "file": "src/assets/ai-assistant-icon.png",
+      "kind": "image",
+      "format": "png"
+    },
+    {
+      "file": "src/assets/akho-sadaa/0yyfGASIVeo.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/1629olCuGes.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/HF7Tznz8LB8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/OXF1_5AL8Kg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/Ui7s83Svd20.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/Vek2PmkR8D0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/_a2OFtNhIUQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/amS7ZFdq8O0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/aqI0egd3_gw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/avBeo705S1Q.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/fCoP5X4GsTc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/gJYUW3nSKEM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/hBtO3y0GiYQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/prqDgestuoE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/rto58wZD3Sw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/ufxHPLoRp8k.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/akho-sadaa/zIzmAKJ05u4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/34jvsBp4KGg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/5xe6tVabxsU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/A5oXLiWu1QI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/CLTUE8-OisQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/D32wq9swH44.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/DFvMaLx3KHU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/EZkIzMMNJRw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/KRhhYb5NExY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/M9ZRTC18RkU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/OH8kBuMtEqY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/UKakplZvQf0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/bzcJjQQEa4I.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/drTg2K8G8Lk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/hGcUUFX7-OA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-natheer/mDt0eHGMUQc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/829Lni9hJ6M.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/EqatBl8Av1Y.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/FLNJptN99J0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/Sfwos92IrRQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/TbmZU1WnBzE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/XhRmzAzeY3w.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-qaseer/aN8t2EvinsI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/0s0SPYSu8Ek.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/1j_Vx3A1sJ0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/3-8MLil_DUE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/6n2TckWOvWc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/6pUNkdUhi78.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/9He1fnuiI9k.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/CErh7qZSyeI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/D_exiM1Qh1c.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/FCnBT4QoGZg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/FU4vMVp7bsI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/JKwp51nlWro.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/JyY-5eY_JwM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/K1i5W4EZhbI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/L_9dgg0x28s.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/QL5UMrRT0UY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/VELgZQkLESU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/Y7fU1Y0n7iY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/_3nPBPzGfEg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/_Sxqy8hLiUE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/d5lqAuRI8pY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/dypjlk4ZlCE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/eRfGmelE1SI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/fENZLc4XB0s.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/fj9vdixERFU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/hQXo2dPxxG8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/lbpDuK-tXJ4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/nlvZiqx3iKg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/tJduQB3Jksc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/tbg0YM6j8ts.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/al-raheel/woCaSvTCZqg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-1.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-2.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-3.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-5.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-6.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/aleem/property-7.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/almoghani-home.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/-ud8yof72iw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/0k4PX1yF4pM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/0nP1Iu4PFHY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/20W4Kf2JR3w.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/8jHbAtAapzw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/BqM-xH4_V4c.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/CHIQWiprKJc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/F4SiTqDXU2c.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/Kjb9nBMvBWU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/M1u6WySvLEk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/SnNgjQrw-rQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/V8L0yz9RLVo.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/WHFedUZvs9M.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/X3FLZPw3zis.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/XZR2fwY3Jno.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/ZLH_vy9C9u8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/d3qteiG9qTQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/fgDdpiE9uuQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/gwOYMAcMa6A.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/hqm3MOc4KOE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/jdkQnza4d14.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/neYjNbwEdzs.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/nkfaLRNdNbw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/ohVz91yi1Lw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/rTZNfAnmuso.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/tX0q7J2K0gs.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/vX1UDua56-g.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/awda-abu-tayeh/zw9u2KDQaJc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/akho-sadaa.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/al-natheer.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/al-qaseer.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/al-raheel.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/awda-abu-tayeh.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/dawas-al-layl.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/dhiab-habab-al-reeh.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/ghadr-al-zaman.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-covers/jalwat-rakan.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama-banner.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/bedouin-drama-home.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/27HWjqDmAKs.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/3eacu9uK-4w.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/4NxyeTBliQU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/4T49jwNODaY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/DWJRg_9YJSE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/JiFBbINrPVU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/Our8cMYbabU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/PuVtWhhdfdw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/Vi9b1vICSKc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/_fZZvOwy-XA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/hovJQahDKYc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/n0LkfGSzYs4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/t73vq7kH7r8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/bedouin-drama/ttt3F5XcE78.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/broadcast-arena.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/broadcast-headphones.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/broadcast-light.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/broadcast-microphone.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/chat-roses.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/chat/contact-banner.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/0Q2vGWUxZ7U.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/0r3q9eX7rF4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/6AxwquYrAAo.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/7OT0aH8uuJ0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/Ai85dBgcxKg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/BCWCmQY_v9o.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/HeaECgw3SjA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/IXpwQZz1Bew.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/IpVxxHZwiL0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/M4d7HTrR2W4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/NDwCTlFoD-A.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/QJ9Nm7MDOj0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/QsDiReXorEU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/RV12G307bnM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/S7txWHVCQrw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/Tc6qc5Kk1t0.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/XYX9hUGFLMI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/XaX85Z5lXzQ.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/YYshqAAXNXI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/bCNj8OUxn8g.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/bjQKu-fCoNA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/bjj16jUtt-I.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/cYhyVMi6rZU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/hqedAwA4F74.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/kxHSOcFx6rI.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/mO_RTVzz4fA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/mhingesANW8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/syDjB1C8EeM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/vElWMakZwkw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/xH1le7rQWNY.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/dhiab-habab-al-reeh/xaFqaFRkk4s.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/Ge98iOM3IQ8.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/H3hrxBAfuYA.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/HXXH1VUy_1U.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/PNfYItHFa6U.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/b-WzOMeMdjE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/e3bhi0xGB_s.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/hhXODOlY-14.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/k_VKOtQlsJk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/lyr3DzoBVOk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/pwYOuie56NE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/uTvqtp_F418.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/yONkXp3P3Sw.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/ghadr-al-zaman/ymjabPKB7IU.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/gold/chat-entry.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/gold/general-studio.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/gold/islamic-mosque.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/gold/member-entry.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/gold/news-studio.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/gold/sports-stadium.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/home-categories/arabic-movies.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/foreign-movies.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/general.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/islamic.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/kids.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/news.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-categories/sports.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-entry/chat.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/home-entry/member.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/DkmLFnlOdaE.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/EGA_6eWXc2I.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/I4GM53dSUnM.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/Liec38g0Us4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/NY05UFY7wpc.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/R80MB94IJ84.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/WmXWyLAFhdo.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/Z2F1XlsvbLg.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/bRjDz0ufdnk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/jDJjleGv2Ns.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/pY88BhxMoG4.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/jalwat-rakan/xo4EpFRz8Zk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/kaaba-emblem.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/logo-abu-dhabi-sports.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/logo-alkass.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/logo-bein-sports-1.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/logo-netflix.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/logo-shahid.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/logo-ssc-1.png.asset.json",
+      "kind": "logo",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/member-screen/contact-art.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/member-screen/login-art.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/mosque-bg.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/movies-ad.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/news-world.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/quran-icon.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/riyadh-bg.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/room-cover.avif.asset.json",
+      "kind": "image",
+      "format": "avif",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/satellite-mark.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/satellite-world.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/section-live.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/section-movies.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/section-private.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/section-series.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/smarters-abudhabi-banner.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/smarters-alkass-banner.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/smarters-bein-banner.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/smarters-netflix-banner.png.asset.json",
+      "kind": "image",
+      "format": "png",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/smarters-shahid-banner.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/smarters-ssc-banner.jpg",
+      "kind": "image",
+      "format": "jpg"
+    },
+    {
+      "file": "src/assets/subscription-request-header.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-anime-avatar-v2.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-anime-avatar.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-anime-header-v2.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-anime-header.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-neon-header.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/voice-studio-hero.jpg",
+      "kind": "image",
+      "format": "jpg"
+    }
+  ]
+}
