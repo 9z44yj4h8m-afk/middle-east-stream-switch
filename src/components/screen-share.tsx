@@ -7,9 +7,9 @@ import { newCallToken, readCallInvite, type CallSignal, type CallState, type Cal
 import { addBthIceCandidate, flushBthIceCandidates } from "@/lib/bth-ice";
 import { replaceShareScreen, requestShareScreen } from "@/lib/share-media";
 import { shareScreenInvite } from "@/lib/share-invite";
-import { closeSharePip, openSharePip } from "@/lib/share-pip";
+import { SHARE_MINI_WIDTHS, closeSharePip, openSharePip, shareMiniBox } from "@/lib/share-pip";
 import { shareStageState } from "@/lib/share-stage";
-import { Maximize2, PictureInPicture2 } from "lucide-react";
+import { Maximize2, MoveDiagonal, PictureInPicture2 } from "lucide-react";
 import {
   encodePointerMessage,
   normalizedPointer,
@@ -46,6 +46,11 @@ export function ScreenShare() {
   const [pointing, setPointing] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [pipMessage, setPipMessage] = useState("");
+  const [miniPos, setMiniPos] = useState<{ x: number; y: number } | null>(null);
+  const [miniSize, setMiniSize] = useState(1);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
+  const autoPip = useRef(false);
   const [viewOnlyNotice, setViewOnlyNotice] = useState("");
   const [remotePoint, setRemotePoint] = useState<{ x: number; y: number } | null>(null);
   const [contentBox, setContentBox] = useState<PointerBox>({ left: 0, top: 0, width: 0, height: 0 });
@@ -98,6 +103,7 @@ export function ScreenShare() {
   }
   function cleanup() {
     void closeSharePip(mainVideo.current, document);
+    autoPip.current = false;
     setMinimized(false); setPipMessage("");
     generation.current++;
     if (timer.current) clearTimeout(timer.current);
@@ -196,8 +202,44 @@ export function ScreenShare() {
     if (!next) sendPointer({ kind: "pointer-off" });
   }
 
+  function startDrag(event: ReactPointerEvent<HTMLElement>) {
+    if (!minimized || pointing || (event.target as Element).closest("button")) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    drag.current = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function moveDrag(event: ReactPointerEvent<HTMLElement>) {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    setMiniPos({ x: event.clientX - current.dx, y: event.clientY - current.dy });
+  }
+  function endDrag(event: ReactPointerEvent<HTMLElement>) {
+    if (drag.current?.id === event.pointerId) drag.current = null;
+  }
+
+  useEffect(() => {
+    if (!minimized) { drag.current = null; return; }
+    const update = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [minimized]);
+
+  // Starting a share floats the picture right away, so it stays visible while you use other apps.
+  async function tryAutoPip() {
+    const video = mainVideo.current;
+    if (!autoPip.current || !video || video.videoWidth === 0) return;
+    autoPip.current = false;
+    const run = generation.current;
+    const opened = await openSharePip(video, document);
+    if (generation.current !== run) { await closeSharePip(video, document); return; }
+    if (opened) { setMinimized(true); setPipMessage("فُتحت صورة داخل صورة مع بدء المشاركة؛ المشاركة مستمرة."); }
+    else setPipMessage("المتصفح لم يفتح صورة داخل صورة تلقائيًا؛ اضغط زر «تصغير الشاشة — صورة داخل صورة».");
+  }
+
   async function toggleMinimize() {
     const video = mainVideo.current;
+    autoPip.current = false;
     if (minimized) {
       setMinimized(false); setPipMessage("");
       await closeSharePip(video, document);
@@ -207,7 +249,7 @@ export function ScreenShare() {
     const run = generation.current;
     const opened = await openSharePip(video, document);
     if (generation.current !== run) { await closeSharePip(video, document); return; }
-    setPipMessage(opened ? "فُتحت صورة داخل صورة؛ المشاركة مستمرة. مؤشر الليزر يظهر داخل الصفحة فقط." : "المتصفح لم يفتح صورة داخل صورة؛ صغّرنا الشاشة داخل الصفحة والمشاركة مستمرة.");
+    setPipMessage(opened ? "فُتحت صورة داخل صورة؛ المشاركة مستمرة. مؤشر الليزر يظهر داخل الصفحة فقط." : "صغّرنا الشاشة داخل الصفحة والمشاركة مستمرة؛ اسحبها لأي مكان وغيّر حجمها من الزر الذي عليها.");
   }
 
   useEffect(() => {
@@ -223,7 +265,13 @@ export function ScreenShare() {
     video.addEventListener("enterpictureinpicture", entered);
     video.addEventListener("leavepictureinpicture", restore);
     video.addEventListener("webkitpresentationmodechanged", presentation);
+    // Lets supporting browsers float the picture by themselves when you leave the tab.
+    const setAuto = (handler: (() => void) | null) => {
+      try { navigator.mediaSession?.setActionHandler("enterpictureinpicture" as MediaSessionAction, handler); } catch { /* Not supported here. */ }
+    };
+    setAuto(() => { void openSharePip(video, document); });
     return () => {
+      setAuto(null);
       video.removeEventListener("enterpictureinpicture", entered);
       video.removeEventListener("leavepictureinpicture", restore);
       video.removeEventListener("webkitpresentationmodechanged", presentation);
@@ -271,6 +319,7 @@ export function ScreenShare() {
       if (generation.current !== run) { stream.getTracks().forEach((t) => t.stop()); return; }
       media.current?.getTracks().forEach((t) => t.stop()); media.current = stream;
       sharingRef.current = true; setMySharing(true); notifySharing();
+      if (!minimized) { autoPip.current = true; void tryAutoPip(); }
       const track = stream.getVideoTracks()[0]; if (track) track.onended = stopCapture;
     } catch (e) { setError(e instanceof Error ? e.message : "تعذّرت المشاركة."); }
     finally { setBusy(false); }
@@ -303,6 +352,7 @@ export function ScreenShare() {
         track.onended = stopCapture;
         media.current = stream;
         sharingRef.current = true; setMySharing(true); setCanShare(true);
+        autoPip.current = true;
       } else {
         pc.addTransceiver("video", { direction: "recvonly" });
       }
@@ -362,6 +412,10 @@ export function ScreenShare() {
     } finally { setSendingInvite(false); }
   }
 
+  const miniBox = minimized && viewport.width > 0 ? shareMiniBox(miniPos, SHARE_MINI_WIDTHS[miniSize] ?? 280, viewport) : null;
+  // The pointer maths reads the frame's place on screen, which moves with the miniature.
+  useEffect(() => { measure(); }, [minimized, miniBox?.left, miniBox?.top, miniBox?.width]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const laser = remotePoint ? pointerPixel(contentBox, remotePoint.x, remotePoint.y) : null;
 
   return <main className="screen-share" dir="rtl">
@@ -381,14 +435,18 @@ export function ScreenShare() {
         className={`share-screen${pointing ? " is-pointing" : ""}${minimized ? " is-minimized" : ""}`}
         aria-label={stage.main === "remote" ? "شاشة الطرف الآخر" : "شاشتك"}
         ref={screenFrame}
-        onPointerMove={sendPointerFromEvent}
-        onPointerDown={sendPointerFromEvent}
+        style={miniBox ? { left: miniBox.left, top: miniBox.top, width: miniBox.width, bottom: "auto" } : undefined}
+        onPointerMove={(event) => { sendPointerFromEvent(event); moveDrag(event); }}
+        onPointerDown={(event) => { sendPointerFromEvent(event); startDrag(event); }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
         onPointerLeave={() => { if (pointing) sendPointer({ kind: "pointer-off" }); }}
       >
-        <video ref={mainVideo} autoPlay muted playsInline aria-label={stage.main === "remote" ? "فيديو شاشة الطرف الآخر" : "معاينة شاشتك"} onLoadedMetadata={measure} />
+        <video ref={mainVideo} autoPlay muted playsInline aria-label={stage.main === "remote" ? "فيديو شاشة الطرف الآخر" : "معاينة شاشتك"} onLoadedMetadata={() => { measure(); void tryAutoPip(); }} />
         {stage.placeholder && <div className="share-placeholder">{stage.placeholder}</div>}
         {laser && <span className="share-laser" aria-hidden="true" style={{ left: laser.left, top: laser.top }} />}
         {minimized && <Button className="share-restore" variant="secondary" aria-label="تكبير الشاشة المصغرة" onClick={() => void toggleMinimize()}><Maximize2 aria-hidden="true" /></Button>}
+        {minimized && <Button className="share-resize" variant="secondary" aria-label="تغيير حجم الشاشة المصغرة" onClick={() => setMiniSize((size) => (size + 1) % SHARE_MINI_WIDTHS.length)}><MoveDiagonal aria-hidden="true" /></Button>}
       </section>
       {mySharing && <video ref={selfVideo} className="share-self" autoPlay muted playsInline aria-label="شاشتك" />}
       <p role="status">{status}</p>

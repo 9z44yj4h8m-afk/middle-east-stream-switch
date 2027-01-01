@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { closeSharePip, openSharePip } from "./share-pip";
+import { closeSharePip, openSharePip, shareMiniBox } from "./share-pip";
 
 describe("screen sharing picture in picture", () => {
   it("opens the displayed video without changing its stream", async () => {
@@ -30,5 +30,20 @@ describe("screen sharing picture in picture", () => {
     exitPictureInPicture.mockClear();
     await closeSharePip(video, { pictureInPictureElement: {}, exitPictureInPicture } as unknown as Document);
     expect(exitPictureInPicture).not.toHaveBeenCalled();
+  });
+});
+
+describe("in-page miniature placement", () => {
+  const phone = { width: 440, height: 807 };
+  it("starts in the bottom corner", () => {
+    expect(shareMiniBox(null, 280, phone)).toEqual({ left: 14, top: 807 - 157.5 - 14, width: 280, height: 157.5 });
+  });
+  it("follows the drag but never leaves the screen", () => {
+    expect(shareMiniBox({ x: 100, y: 200 }, 200, phone)).toMatchObject({ left: 100, top: 200 });
+    expect(shareMiniBox({ x: -50, y: -50 }, 200, phone)).toMatchObject({ left: 14, top: 14 });
+    expect(shareMiniBox({ x: 9999, y: 9999 }, 200, phone)).toMatchObject({ left: 440 - 200 - 14, top: 807 - 112.5 - 14 });
+  });
+  it("shrinks a size wider than the screen", () => {
+    expect(shareMiniBox(null, 360, { width: 320, height: 600 }).width).toBe(292);
   });
 });
