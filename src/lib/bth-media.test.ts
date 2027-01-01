@@ -172,4 +172,20 @@ describe("rear camera recovery", () => {
     expect(mic.stop).not.toHaveBeenCalled();
     expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { exact: "environment" } }, audio: false });
   });
+
+  it("releases a frozen camera the phone still holds, then opens the rear camera again", async () => {
+    const frozen = new Track("video", "frozen");
+    const mic = new Track("audio", "mic");
+    const live = new Stream([frozen, mic]);
+    const fresh = new Track("video", "fresh");
+    const getUserMedia = vi.fn(async (_c: MediaStreamConstraints) => {
+      if (!frozen.stop.mock.calls.length) throw new DOMException("camera busy", "NotReadableError");
+      return new Stream([fresh]) as unknown as MediaStream;
+    });
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia, enumerateDevices: vi.fn(async () => []) } });
+    const track = await restoreBthCameraVideo(live as unknown as MediaStream);
+    expect(track).toBe(fresh);
+    expect(live.getTracks()).toEqual([mic, fresh]);
+    expect(mic.stop).not.toHaveBeenCalled();
+  });
 });

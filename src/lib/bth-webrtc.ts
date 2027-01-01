@@ -7,6 +7,11 @@ export const BTH_SIGNAL_CHANNEL = "almoghani-bth-live-signal";
 export const BTH_NOTIFY_CHANNEL = "almoghani-bth-public-notify";
 export const BTH_PRESENCE_CHANNEL = "almoghani-bth-live-presence";
 const MAX_PEERS = 12;
+// A phone switching networks or leaving the screen drops out for a moment; wait before giving a viewer up.
+const PEER_GRACE_MS = 15000;
+const VIEWER_GRACE_MS = 6000;
+const FIRST_JOIN_TRIES = 5;
+const REJOIN_TRIES = 36;
 const ICE_SERVERS: RTCIceServer[] = [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: "stun:stun1.l.google.com:19302" },
@@ -23,8 +28,9 @@ export function startBthBroadcaster(
   stream: MediaStream,
   sessionId: string,
   onPeerCountChange?: (count: number) => void,
-): { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void } {
+): { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void; announce: () => void } {
   const peers = new Map<string, RTCPeerConnection>();
+  const dropTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const pendingIce = new Map<string, RTCIceCandidateInit[]>();
   let closed = false;
   const emitCount = () => onPeerCountChange?.(peers.size);
@@ -34,6 +40,9 @@ export function startBthBroadcaster(
     if (!pc) return;
     peers.delete(viewerId);
     pendingIce.delete(viewerId);
+    const timer = dropTimers.get(viewerId);
+    if (timer) clearTimeout(timer);
+    dropTimers.delete(viewerId);
     try {
       pc.close();
     } catch {
@@ -70,7 +79,20 @@ export function startBthBroadcaster(
         });
       };
       pc.onconnectionstatechange = () => {
-        if (["failed", "closed", "disconnected"].includes(pc.connectionState)) dropPeer(viewerId);
+        if (peers.get(viewerId) !== pc) return;
+        const state = pc.connectionState;
+        if (state === "failed" || state === "closed") { dropPeer(viewerId); return; }
+        const pending = dropTimers.get(viewerId);
+        if (state !== "disconnected") {
+          if (pending) clearTimeout(pending);
+          dropTimers.delete(viewerId);
+          return;
+        }
+        if (pending) return;
+        dropTimers.set(viewerId, setTimeout(() => {
+          dropTimers.delete(viewerId);
+          if (peers.get(viewerId) === pc && pc.connectionState !== "connected") dropPeer(viewerId);
+        }, PEER_GRACE_MS));
       };
 
       try {
@@ -110,10 +132,18 @@ export function startBthBroadcaster(
     .subscribe((status) => {
       if (status === "SUBSCRIBED" && !closed) {
         void notifyBthPublicRefresh();
+        announce();
       }
     });
 
+  // Tells viewers who lost the picture that the host is reachable again, so they reconnect by themselves.
+  function announce() {
+    if (closed) return;
+    void channel.send({ type: "broadcast", event: "host-online", payload: { sessionId } });
+  }
+
   return {
+    announce,
     // Current viewers keep their connection; only the picture source changes.
     replaceVideoTrack: (track) => {
       for (const pc of peers.values()) {
@@ -146,6 +176,42 @@ export function startBthViewer(
   const pendingIce: RTCIceCandidateInit[] = [];
   let gotStream = false;
   let retryTimer: ReturnType<typeof setInterval> | null = null;
+  let graceTimer: ReturnType<typeof setTimeout> | null = null;
+  let subscribed = false;
+
+  const stopJoinLoop = () => {
+    if (retryTimer) clearInterval(retryTimer);
+    retryTimer = null;
+  };
+  // Asks the host for the picture until it arrives; the last picture stays on screen meanwhile.
+  const startJoinLoop = (maxTries: number) => {
+    if (closed || !subscribed) return;
+    stopJoinLoop();
+    gotStream = false;
+    const requestJoin = () => {
+      void room.send({ type: "broadcast", event: "viewer-join", payload: { sessionId, viewerId } });
+    };
+    requestJoin();
+    let tries = 0;
+    retryTimer = setInterval(() => {
+      tries += 1;
+      if (closed || gotStream || tries >= maxTries) {
+        stopJoinLoop();
+        if (!closed && !gotStream) callbacks.onError("البث غير متصل حالياً أو انتهى من جهاز المذيع.");
+        return;
+      }
+      requestJoin();
+    }, 2500);
+  };
+  const connectionLost = () => {
+    const state = pc?.connectionState;
+    return !pc || state === "failed" || state === "disconnected" || state === "closed";
+  };
+  const onVisible = () => {
+    if (closed || document.visibilityState !== "visible" || retryTimer) return;
+    if (connectionLost()) startJoinLoop(REJOIN_TRIES);
+  };
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
 
   const cleanupPc = () => {
     if (!pc) return;
@@ -194,10 +260,7 @@ export function startBthViewer(
           ev.track.enabled = true;
         }
         gotStream = true;
-        if (retryTimer) {
-          clearInterval(retryTimer);
-          retryTimer = null;
-        }
+        stopJoinLoop();
         if (!delivered) {
           delivered = true;
           callbacks.onStream(activeStream);
@@ -214,9 +277,16 @@ export function startBthViewer(
         });
       };
       nextPc.onconnectionstatechange = () => {
-        if (closed) return;
-        if (nextPc.connectionState === "failed") {
-          callbacks.onError("تعذر الاتصال بالبث المباشر؛ أعد التحديث للمحاولة.");
+        if (closed || pc !== nextPc) return;
+        const state = nextPc.connectionState;
+        if (graceTimer) { clearTimeout(graceTimer); graceTimer = null; }
+        if (state === "failed") {
+          startJoinLoop(REJOIN_TRIES);
+        } else if (state === "disconnected") {
+          graceTimer = setTimeout(() => {
+            graceTimer = null;
+            if (!closed && pc === nextPc && nextPc.connectionState !== "connected") startJoinLoop(REJOIN_TRIES);
+          }, VIEWER_GRACE_MS);
         }
       };
 
@@ -245,37 +315,30 @@ export function startBthViewer(
       if (closed) return;
       const data = (payload ?? {}) as SignalPayload;
       if (data.sessionId === sessionId) {
+        stopJoinLoop();
         cleanupPc();
         callbacks.onEnded();
       }
     })
+    .on("broadcast", { event: "host-online" }, ({ payload }) => {
+      if (closed) return;
+      const data = (payload ?? {}) as SignalPayload;
+      if (data.sessionId !== sessionId || retryTimer) return;
+      if (connectionLost()) startJoinLoop(REJOIN_TRIES);
+    })
     .subscribe((status) => {
-      if (status !== "SUBSCRIBED" || closed) return;
-      const requestJoin = () => {
-        if (closed || gotStream) return;
-        void room.send({ type: "broadcast", event: "viewer-join", payload: { sessionId, viewerId } });
-      };
-      requestJoin();
-      let tries = 0;
-      retryTimer = setInterval(() => {
-        tries += 1;
-        if (closed || gotStream || tries >= 5) {
-          if (retryTimer) clearInterval(retryTimer);
-          retryTimer = null;
-          if (!closed && !gotStream) {
-            callbacks.onError("البث غير متصل حالياً أو انتهى من جهاز المذيع.");
-          }
-          return;
-        }
-        requestJoin();
-      }, 2500);
+      subscribed = status === "SUBSCRIBED";
+      if (!subscribed || closed) return;
+      if (!gotStream || connectionLost()) startJoinLoop(gotStream ? REJOIN_TRIES : FIRST_JOIN_TRIES);
     });
 
   return {
     stop: () => {
       if (closed) return;
       closed = true;
-      if (retryTimer) clearInterval(retryTimer);
+      stopJoinLoop();
+      if (graceTimer) clearTimeout(graceTimer);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
       cleanupPc();
       void supabase.removeChannel(room);
     },

@@ -135,7 +135,14 @@ export async function startBthCameraMedia(micEnabled: boolean): Promise<MediaStr
 
 /** Reopens the rear camera after the phone closed it, keeping the same stream so viewers and the preview carry on. */
 export async function restoreBthCameraVideo(media: MediaStream): Promise<MediaStreamTrack> {
-  const fresh = await startBthCameraMedia(false);
+  let fresh: MediaStream;
+  try {
+    fresh = await startBthCameraMedia(false);
+  } catch {
+    // Some phones refuse to open the camera again while the frozen one still holds it.
+    media.getVideoTracks().forEach((old) => old.stop());
+    fresh = await startBthCameraMedia(false);
+  }
   const next = fresh.getVideoTracks()[0];
   if (!next) { fresh.getTracks().forEach((track) => track.stop()); throw new Error("تعذر إعادة تشغيل الكاميرا الخلفية."); }
   for (const old of media.getVideoTracks()) { media.removeTrack(old); old.stop(); }

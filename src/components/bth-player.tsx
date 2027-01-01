@@ -337,7 +337,11 @@ export function BthPlayer({
     const video = videoRef.current as FloatingVideoEl | null;
     if (!video) return;
     const enter = () => onMinimizedChange(true);
-    const leave = () => onMinimizedChange(false);
+    // Closing the floating window pauses the video in some browsers; a live picture must carry on.
+    const leave = () => {
+      onMinimizedChange(false);
+      if (mediaStream && video.paused) void video.play().catch(() => {});
+    };
     const syncPresentation = () => onMinimizedChange(video.webkitPresentationMode === "picture-in-picture");
     video.addEventListener("enterpictureinpicture", enter);
     video.addEventListener("leavepictureinpicture", leave);

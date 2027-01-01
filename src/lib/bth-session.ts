@@ -30,7 +30,7 @@ const initialSnapshot: BthSessionSnapshot = {
 };
 
 let snapshot: BthSessionSnapshot = initialSnapshot;
-let broadcaster: { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void } | null = null;
+let broadcaster: { stop: () => void; replaceVideoTrack: (track: MediaStreamTrack) => void; announce: () => void } | null = null;
 let presence: BthPresenceHandle | null = null;
 let pageMounted = false;
 let monitorMounted = false;
@@ -75,6 +75,8 @@ function handleVisibilityChange() {
   if (typeof document === "undefined") return;
   if (document.visibilityState === "visible" && (snapshot.audienceLive || snapshot.localMedia)) {
     void requestWakeLock();
+    // Viewers who lost the picture while this phone was away reconnect on this call.
+    broadcaster?.announce();
   }
 }
 
@@ -202,10 +204,19 @@ function whenPageVisible(): Promise<void> {
 // Reopen it as soon as the page is back instead of ending the whole broadcast.
 function watchBthCamera(media: MediaStream, track: MediaStreamTrack, onLost: () => void) {
   let recovering = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const current = () => snapshot.localMedia === media && media.getVideoTracks().includes(track);
+  const cleanup = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    track.removeEventListener("mute", schedule);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
+  };
   const recover = async () => {
     if (recovering || snapshot.localMedia !== media) return;
     recovering = true;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    cleanup();
+    for (let attempt = 0; attempt < 8; attempt++) {
       await whenPageVisible();
       if (snapshot.localMedia !== media) return;
       try {
@@ -216,26 +227,27 @@ function watchBthCamera(media: MediaStream, track: MediaStreamTrack, onLost: () 
         emit({});
         return;
       } catch {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, Math.min(1000 * (attempt + 1), 4000)));
       }
     }
     if (snapshot.localMedia === media) onLost();
   };
-  track.addEventListener("ended", () => void recover(), { once: true });
-  const onVisible = () => {
-    if (snapshot.localMedia !== media || !media.getVideoTracks().includes(track)) {
-      document.removeEventListener("visibilitychange", onVisible);
-      return;
-    }
-    if (document.visibilityState !== "visible") return;
-    // A camera still frozen a moment after returning will not wake by itself.
-    setTimeout(() => {
-      if (snapshot.localMedia === media && media.getVideoTracks().includes(track) && (track.muted || track.readyState === "ended")) {
-        document.removeEventListener("visibilitychange", onVisible);
-        void recover();
-      }
+  // A camera still frozen a moment after the page is on screen will not wake by itself.
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (!current()) { cleanup(); return; }
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      if (track.muted || track.readyState === "ended") void recover();
     }, 2500);
-  };
+  }
+  function onVisible() {
+    if (!current()) { cleanup(); return; }
+    if (document.visibilityState === "visible") schedule();
+  }
+  track.addEventListener("ended", () => void recover(), { once: true });
+  track.addEventListener("mute", schedule);
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
 }
 
